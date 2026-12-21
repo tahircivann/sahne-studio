@@ -63,8 +63,11 @@ def load(path):
     for k in ("accent","highlight"):
         require(re.fullmatch("#[0-9a-fA-F]{6}",r[k]),k)
     a = doc["audio"]
-    fields(a,"mode language speed gap music","audio")
-    require(a["mode"] in ("espeak","takes","silent"),"Ses modu hatalı")
+    fields(a,"mode language speed gap music voicebox","audio")
+    require(a["mode"] in ("espeak","takes","silent","voicebox"),"Ses modu hatalı")
+    if a["mode"]=="voicebox" or "voicebox" in a:
+        from .voicebox import settings
+        settings(a.get("voicebox",{}))
     require(a.get("language","tr") in ("tr","pl") and type(a.get("speed",157)) is int
             and number(a.get("speed",157),100,220),"Ses dili veya hız hatalı")
     require(number(a.get("gap",.23),0,2) and number(a.get("music",0),0,1),"Ses boşluğu veya müzik seviyesi hatalı")

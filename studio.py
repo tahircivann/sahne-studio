@@ -102,7 +102,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(config.read_bytes(),'text/plain;charset=utf-8')
         if k=='status':return self.send({'tts':CAN_TTS or voice_assets.available(),'piper':CAN_TTS,'espeak':voice_assets.available(),'whisper':assistant_local.installed(),'mp4':bool(FF)})
         if re.fullmatch('Sahne-[0-9]{8}-[0-9]{6}-[a-f0-9]{5}[.]mp4',k):p=OUT/k
-        elif k in {'jsyaml.js','recipe.js','workshop.js','jsyaml.LICENSE.txt','studio.yaml','meshio.js','research.js','stock.js','producer.js','motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
+        elif k in {'esp32.json','jsyaml.js','recipe.js','workshop.js','jsyaml.LICENSE.txt','studio.yaml','meshio.js','research.js','stock.js','producer.js','motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
         else:return self.send_error(404)
         if not p.is_file():return self.send_error(404)
         self.headers_out({'js':'text/javascript','ttf':'font/ttf','mp3':'audio/mpeg'}.get(p.suffix[1:]) or mimetypes.guess_type(k)[0] or 'application/octet-stream',p.stat().st_size)

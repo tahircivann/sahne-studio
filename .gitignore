@@ -42,3 +42,7 @@ dist/
 # Yayımlanmamış bölümler ve kişisel kayıtlar
 /episodes/
 **/takes/
+
+# Voicebox yerel çıktıları
+.voicebox/
+Studio-Ozel.html

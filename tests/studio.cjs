@@ -11,11 +11,11 @@ const music=new Float32Array(samples.length).fill(1);
 Voice.duck(samples,music,160,rate);
 assert(music[0]===1 && music[rate]<.3 && music.at(-1)>music[rate]);
 const code=['motion','model','workspace'].map(f=>fs.readFileSync('web/'+f+'.js','utf8')).join('\n');
-const {Motion,Model3D,srtText}=Function('Voice',`
+const {Motion,Model3D,srtText,droneProject}=Function('Voice',`
 const clip=(x,l=0,h=1)=>Math.max(l,Math.min(x,h));
 const offset=(p,i)=>p.scenes.slice(0,i).reduce((a,s)=>a+s.sure,0);
 ${code}
-return {Motion,Model3D,srtText}`)(Voice);
+return {Motion,Model3D,srtText,droneProject}`)(Voice);
 const keys=[0,1].map(at=>({at,x:100*at,y:0,yaw:25,zoom:100}));
 const s=Model3D.readProps({keys,section:'Z',plane:-10});
 assert.equal(Motion.pose(s,.25).x,15.625);
@@ -46,3 +46,10 @@ assert.deepEqual(Producer.split(take,1000,3),[[0,1500],[1500,3500],[3500,5000]])
 assert.throws(()=>Producer.split(take,1000,4));
 assert(Producer.credits({scenes:[{speech:'Merhaba',reference:found[0]}]}).includes('oldid=15'));
 console.log('Kaynak, atıf ve ses bölme testleri geçti.');
+const drone=droneProject(JSON.parse(fs.readFileSync('web/esp32.json','utf8')));
+assert.equal(drone.scenes.length,13);
+for(const scene of drone.scenes){
+ assert.equal(scene.voice,undefined);
+ assert.ok(Model3D.parseObj(scene.obj).length>0);
+}
+console.log('ESP32 şablonunun 13 modeli açıldı.');

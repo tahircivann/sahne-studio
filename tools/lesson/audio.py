@@ -1,6 +1,7 @@
-"""Build a frame-aligned edit from human takes, offline formant speech or silence."""
+"""Build a frame-aligned edit from takes, Voicebox, offline formant speech or silence."""
 import io
 import math
+import shutil
 import subprocess
 import wave
 
@@ -9,6 +10,17 @@ import numpy as np
 from ..voice_assets import synthesize
 
 RATE = 24000
+
+
+def ffmpeg():
+    binary = shutil.which("ffmpeg")
+    if binary:
+        return binary
+    try:
+        from imageio_ffmpeg import get_ffmpeg_exe
+        return get_ffmpeg_exe()
+    except (ImportError,RuntimeError) as exc:
+        raise RuntimeError("FFmpeg veya imageio-ffmpeg gerekli.") from exc
 
 
 def wav_bytes(pcm):
@@ -38,11 +50,15 @@ def stamp(seconds):
     return f"00:{minutes:02d}:{s:02d},{ms:03d}"
 
 
-def plan(doc,folder,out):
+def plan(doc,folder,out,voice=None):
     opts = doc["audio"]
     fps = doc["render"]["fps"]
     spf = RATE//fps
     mode = opts["mode"]
+    if mode=="voicebox" and voice is None:
+        from .voicebox import Voicebox
+        voice = Voicebox(opts.get("voicebox",{}),out.parent/".voicebox",opts.get("language","tr"))
+    count = sum(len(s["captions"]) for s in doc["shots"])
     sequence, subs, notes = [], [], []
     total = 0
     for shot in doc["shots"]:
@@ -58,6 +74,11 @@ def plan(doc,folder,out):
                 if not path.is_relative_to(folder) or path.stat().st_size>12000000:
                     raise ValueError(name)
                 clip = read_pcm(path.read_bytes())
+            elif mode=="voicebox":
+                print(f"Voicebox • {len(subs)+1}/{count} • {name}",flush=True)
+                clip = voice.clip(spoken)
+                idx = np.flatnonzero(abs(clip)>.003)
+                clip = clip[max(0,idx[0]-1440):idx[-1]+2400]
             elif mode=="espeak":
                 clip = read_pcm(synthesize(spoken,opts.get("language","tr"),opts.get("speed",155)))
                 idx = np.flatnonzero(abs(clip)>.003)
@@ -99,7 +120,7 @@ def plan(doc,folder,out):
 def mix(doc,out,web):
     seconds = doc["frames"]/doc["render"]["fps"]
     volume = doc["audio"].get("music",0)
-    args = ["ffmpeg","-v","error","-nostdin","-i",str(out/"anlatim.wav")]
+    args = [ffmpeg(),"-v","error","-nostdin","-i",str(out/"anlatim.wav")]
     filters = "[0:a]highpass=f=82,lowpass=f=10000,acompressor=threshold=0.16:ratio=2:attack=10:release=100:makeup=1.4,aresample=48000[voice]"
     if volume:
         args += ["-stream_loop","-1","-i",str(web/"tema.mp3")]
@@ -115,7 +136,7 @@ def music_copy(doc,out,web):
     """Reuse the completed video stream, keeping all cue timings unchanged."""
     volume = doc["audio"].get("music",0)
     seconds = doc["frames"]/doc["render"]["fps"]
-    args = ["ffmpeg","-v","error","-nostdin","-i",str(out/"bolum.mp4")]
+    args = [ffmpeg(),"-v","error","-nostdin","-i",str(out/"bolum.mp4")]
     if volume:
         args += ["-stream_loop","-1","-i",str(web/"tema.mp3"),"-map","0:v","-map","1:a",
                  "-af",f"volume={volume},afade=t=in:d=0.8,afade=t=out:st={max(0,seconds-2.2)}:d=2.2",

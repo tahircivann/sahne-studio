@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from .geometry import vec
+from .audio import ffmpeg
 
 WEB = Path(__file__).resolve().parents[2]/"web"
 LEFT, TOP, WIDTH, HEIGHT = 744, 107, 1112, 802
@@ -261,7 +262,7 @@ class Design:
 
 def movie(design,out):
     opts = design.doc["render"]
-    args = ["ffmpeg","-v","error","-nostdin","-f","rawvideo","-pix_fmt","rgb24",
+    args = [ffmpeg(),"-v","error","-nostdin","-f","rawvideo","-pix_fmt","rgb24",
             "-s","%dx%d"%design.size,"-r",str(design.fps),"-i","pipe:0","-i",str(out/"ses.m4a"),
             "-map","0:v","-map","1:a","-c:a","copy","-c:v","libx264","-pix_fmt","yuv420p",
             "-threads","2","-preset","veryfast","-crf","17","-movflags","+faststart",

@@ -32,6 +32,8 @@ python -m tools.lesson examples/esp32/bolum.yaml --dub --out output/dron-01
 
 ## Kendi sesini kullanma
 
+Voicebox'ta klon profilin varsa [yerel seslendirme kılavuzunu](voicebox.md) kullan. Kendi kayıtlarını doğrudan eklemek için aşağıdaki adımları izle.
+
 1. Önce `--assets --mode silent` ile `okuma.txt` dosyasını üret. Dosyada her cümlenin kayıt adı vardır.
 2. `bolum.yaml` ile aynı dizine `takes` klasörü aç. Her cümleyi dosyada belirtilen adla, örneğin `takes/giris-01.wav` olarak kaydet. 16 bit, tek kanallı PCM WAV kullan. Ortam gürültüsünü ve uzun boşlukları kayıtta azalt. Her sahnenin tüm cümleleri toplamda 60 saniyeye sığmalı.
 3. Komuta `--mode takes` ekle. Ses dosyaları farklı uzunlukta olabilir. Araç sahne sürelerini, altyazıları ve bölüm işaretlerini kayıtlara uyarlar. Eksik kaydı yapay sesle doldurmaz. Aynı Türkçe metni seslendirmeye dikkat et.

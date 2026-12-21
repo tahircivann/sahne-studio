@@ -2,3 +2,4 @@ numpy>=1.26,<3
 PyYAML>=6.0.2,<7
 Pillow>=10.2,<14
 moderngl>=5.12,<6
+imageio-ffmpeg==0.6.0

@@ -7,6 +7,12 @@ const programs=[
 ];
 let voices={};
 const resource=async(name)=>window.pack?window.pack[name]:await (await fetch(name)).json();
+function droneProject(data){
+ const scenes=data.project.scenes.map(({groups,...scene})=>({
+  ...scene,obj:groups.map(g=>data.pieces[g]).join('')
+ }));
+ return {...data.project,scenes}
+}
 function wireExtras(){
  bindMotion();
  if(cap.espeak){$('tts').disabled=false;$('tts').textContent='Ses üret';$('ttsHelp').textContent='eSpeak NG • Türkçe ve Lehçe yerel sentez. Standart sesler ticari amaçla kullanılabilir. Kendi metninin haklarını kontrol et. Sesler mekanik tınılıdır.'}
@@ -25,13 +31,24 @@ function wireExtras(){
  $('library').onclick=async()=>{
   stop();$('cards').replaceChildren();$('templates').showModal();
   try{voices=await resource('polski.json')}catch{voices={}}
-  programs.forEach(([title,name,fn],i)=>{
-   const b=document.createElement('button'),c=sheet(512,288),obj=validate(fn());
-   paint(c,obj,i===2?3.4:2.9,i===3?1:0);
+  function card(title,name,fn,at=0,time=2.9,first=false){
+   const b=document.createElement('button'),c=sheet(512,288),src=fn();
+   const obj=validate({...src,scenes:[src.scenes[at]]});
+   paint(c,obj,time,0);
    b.append(c);let heading=document.createElement('strong');heading.textContent=title;
-   let desc=document.createElement('span');desc.textContent=name+' · '+obj.scenes.length+' sahne';b.append(heading,desc);
-   b.onclick=()=>openPreset(fn);$('cards').append(b)
-  })
+   let desc=document.createElement('span');desc.textContent=name+' · '+src.scenes.length+' sahne';b.append(heading,desc);
+   b.onclick=()=>openPreset(fn);
+   if(first)$('cards').prepend(b);else $('cards').append(b)
+  }
+  programs.forEach(([title,name,fn],i)=>card(title,name,fn,i===3?1:0,i===2?3.4:2.9));
+  try{
+   const data=await resource('esp32.json');
+   card('ESP32 ile mini dron','3D montaj · Kendi sesini ekle',()=>droneProject(data),0,3,true)
+  }catch(e){toast('Dron şablonu okunamadı. '+e.message)}
+  if(window.privatePreset){
+   const {profile,project}=window.privatePreset;
+   card('ESP32 ile mini dron','Voicebox · '+profile+' · Özel',()=>project,0,3,true)
+  }
  };
  $('cover').onclick=()=>{stop();$('posterText').value=cur().baslik;drawPoster();$('poster').showModal()};
  $('posterText').oninput=drawPoster;

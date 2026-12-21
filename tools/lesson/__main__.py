@@ -7,7 +7,7 @@ import sys
 import yaml
 
 from . import load
-from .audio import mix, plan, music_copy
+from .audio import mix, plan, music_copy, ffmpeg
 from .export import handoff, proofs
 from .geometry import obj_text
 
@@ -17,6 +17,7 @@ def main():
     parser.add_argument("recipe",type=Path)
     parser.add_argument("--out",type=Path,help="Yeni çıktı klasörü")
     parser.add_argument("--mode",choices=["espeak","silent","takes"])
+    parser.add_argument("--voicebox",metavar="PROFİL",help="Bu bölümde yerel Voicebox profilini kullan")
     parser.add_argument("--dub",action="store_true",help="Anlatımsız bir kopya da üret")
     parser.add_argument("--height",type=int,choices=[720,1080])
     task = parser.add_mutually_exclusive_group()
@@ -27,6 +28,11 @@ def main():
     if args.dub and (args.preview or args.check or args.assets):
         parser.error("--dub için tam video üretimi gerekli")
     doc,parts,anchors = load(args.recipe)
+    if args.voicebox is not None:
+        if args.mode or not args.voicebox.strip():
+            parser.error("--voicebox tek başına bir profil adı alır")
+        doc["audio"]["mode"]="voicebox"
+        doc["audio"].setdefault("voicebox",{})["profile"]=args.voicebox
     if args.mode:
         doc["audio"]["mode"] = args.mode
     if args.height:
@@ -42,8 +48,8 @@ def main():
         parser.error("--out ile yeni bir klasör seç")
     if args.out.exists():
         parser.error("Çıktı klasörü var. Yeni bir ad gir.")
-    if not args.assets and not args.preview and not shutil.which("ffmpeg"):
-        parser.error("FFmpeg kurulumu eksik")
+    if not args.assets and not args.preview:
+        ffmpeg()
     if doc["audio"]["mode"]=="espeak" and not shutil.which("espeak-ng"):
         parser.error("eSpeak NG kur veya --mode silent seç")
     out = args.out

@@ -18,6 +18,12 @@ python -m tools.lesson examples/esp32/bolum.yaml --mode silent --preview --out o
 
 Stüdyoda açmak için üretilen `proje.sahne` veya `studio.yaml` dosyasını seç. Kaynak `bolum.yaml` ve `parcalar.yaml` dosyalarını tam animasyonu tekrar üretmek için sakla.
 
+## Voicebox ile kendi sesini kullan
+
+**Şablonlar → ESP32 ile mini dron** kartında 13 düzenlenebilir sahne var. Voicebox'ta Chatterbox Multilingual modelini kur, ardından Windows'ta `Seslendir.bat`, macOS ve Linux'ta `sh Seslendir.command` ile başla. İlk cümleyi dinleyip onayladığında program yerel MP4 ve sesli şablonunu içeren `Studio-Ozel.html` dosyasını üretir. Kaynak koddan çalıştırırken tam 3D çizim için OpenGL 3.3 gerekir.
+
+[Voicebox kurulumu, yerel ayarlar ve diğer derslerde kullanımı](docs/voicebox.md)
+
 ## YAML ile yerel senaryo ve 3D
 
 Üst çubukta **YAML** düğmesini aç. [Örnek yapılandırma](web/studio.yaml) üzerinden konu, kaynak notları, istemler, model, parça ölçüleri, kamera, sahne süreleri, ses ve çıktı ayarlarını yönet. **Önizle** ile incele. **Sahneyi ekle** veya **Projeye uygula** seçimini onaylayana kadar açık proje korunur.
