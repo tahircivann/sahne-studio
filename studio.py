@@ -8,6 +8,7 @@ WEB=ROOT/'web'
 OUT=ROOT/'output'
 OUT.mkdir(exist_ok=True)
 sys.path.insert(0,str(ROOT/'.deps'))
+from tools import assistant_local, voice_assets
 VOICE=ROOT/'voices'/'tr_TR-dfki-medium.onnx'
 FF=shutil.which('ffmpeg')
 if not FF:
@@ -40,9 +41,9 @@ def clear(job):
     p.stdin.close()
     j['temp'].cleanup()
 
-def new_job(n,audio):
+def new_job(n,audio,fps=30):
     if not FF:raise ValueError('FFmpeg bulunamadı. kur.py çalıştır.')
-    if not 1<=n<=18000 or audio[:4]!=b'RIFF' or audio[8:12]!=b'WAVE':raise ValueError('Geçersiz süre veya ses.')
+    if fps not in (30,60) or not 1<=n<=600*fps or audio[:4]!=b'RIFF' or audio[8:12]!=b'WAVE':raise ValueError('Geçersiz süre veya ses.')
     with lock:
         for key,j in list(jobs.items()):
             if time.monotonic()-j['last']>90:clear(key)
@@ -51,7 +52,7 @@ def new_job(n,audio):
         tmp=tempfile.TemporaryDirectory(dir=OUT)
         folder=Path(tmp.name)
         (folder/'audio.wav').write_bytes(audio)
-        proc=subprocess.Popen([FF,'-loglevel','error','-nostdin','-f','image2pipe','-c:v','mjpeg','-framerate','30','-i','pipe:0','-f','wav','-i',str(folder/'audio.wav'),'-map','0:v:0','-map','1:a:0','-t',str(n/30),'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-threads','3','-preset','veryfast','-crf','17','-c:a','aac','-b:a','192k','-movflags','+faststart',str(folder/'build.mp4')],stdin=subprocess.PIPE)
+        proc=subprocess.Popen([FF,'-loglevel','error','-nostdin','-f','image2pipe','-c:v','mjpeg','-framerate',str(fps),'-i','pipe:0','-f','wav','-i',str(folder/'audio.wav'),'-map','0:v:0','-map','1:a:0','-t',str(n/fps),'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-threads','3','-preset','veryfast','-crf','17','-c:a','aac','-b:a','192k','-movflags','+faststart',str(folder/'build.mp4')],stdin=subprocess.PIPE)
         jobs[key]=dict(temp=tmp,proc=proc,total=n,done=0,last=time.monotonic())
         return {'id':key}
 def frames(job,start,data):
@@ -94,9 +95,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.host_ok():return self.send_error(403)
         k=self.path.split('?')[0].lstrip('/') or 'index.html'
-        if k=='status':return self.send({'tts':CAN_TTS,'mp4':bool(FF)})
+        if k=='status':return self.send({'tts':CAN_TTS or voice_assets.available(),'espeak':voice_assets.available(),'whisper':assistant_local.installed(),'mp4':bool(FF)})
         if re.fullmatch('Sahne-[0-9]{8}-[0-9]{6}-[a-f0-9]{5}[.]mp4',k):p=OUT/k
-        elif k in {'style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
+        elif k in {'motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
         else:return self.send_error(404)
         if not p.is_file():return self.send_error(404)
         self.headers_out({'js':'text/javascript','ttf':'font/ttf','mp3':'audio/mpeg'}.get(p.suffix[1:]) or mimetypes.guess_type(k)[0] or 'application/octet-stream',p.stat().st_size)
@@ -107,8 +108,16 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get('Content-Length',0))
             if not 0<=n<=65000000:raise ValueError('Veri boyutu yüksek.')
             b=self.rfile.read(n);cmd,*parts=self.path[1:].split('/')
-            if cmd=='ses':return self.send(speak(json.loads(b)['text']),'audio/wav')
-            if cmd=='basla':return self.send(new_job(int(parts[0]),b))
+            if cmd=='plan':return self.send(assistant_local.draft(json.loads(b)['notes']))
+            if cmd=='whisper':return self.send(assistant_local.captions(b,parts[0]))
+            if cmd=='ses':
+                payload=json.loads(b)
+                language=payload.get('lang','tr')
+                if voice_assets.available() or language!='tr':
+                    audio=voice_assets.synthesize(payload['text'],language)
+                else:audio=speak(payload['text'])
+                return self.send(audio,'audio/wav')
+            if cmd=='basla':return self.send(new_job(int(parts[0]),b,int(parts[1]) if len(parts)>1 else 30))
             if cmd=='kare':return self.send(frames(parts[0],int(parts[1]),b))
             if cmd=='bitir':return self.send(finish(parts[0]))
             if cmd=='iptal':

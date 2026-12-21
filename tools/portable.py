@@ -1,6 +1,7 @@
 """Build the standalone WebM editor from the same assets as the MP4 editor."""
 import base64
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +21,8 @@ def build():
         "url(manrope.ttf)", f"url(data:font/ttf;base64,{encoded('manrope.ttf')})"
     )
     assets = {
+        "polski.json": json.loads(text("polski.json")),
+        "blender.sahne": json.loads(text("blender.sahne")),
         "land": json.loads(text("land.json")),
         "theme": "data:audio/mpeg;base64," + encoded("tema.mp3"),
         "fontLicense": text("OFL.txt"),
@@ -27,11 +30,11 @@ def build():
     }
     doc = text("index.html")
     css = '<link rel="stylesheet" href="style.css">'
-    scripts = ("model.js", "engine.js", "app.js")
+    scripts = re.findall(r'<script src="([a-z0-9_]+[.]js)"></script>', doc)
     tags = "".join(f'<script src="{name}"></script>' for name in scripts)
-    if css not in doc or tags not in doc:
+    if not scripts or css not in doc or tags not in doc:
         raise ValueError("Check stylesheet and script tags in web/index.html")
-    embedded = "<script>window.pack=" + json.dumps(assets) + "</script>"
+    embedded = "<script>window.pack=" + json.dumps(assets).replace("<", "\\u003c") + "</script>"
     embedded += "".join(f"<script>{text(name)}</script>" for name in scripts)
     return doc.replace(css, f"<style>{style}</style>").replace(tags, embedded)
 

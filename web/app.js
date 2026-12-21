@@ -6,8 +6,8 @@ function icon(el,name){
  el.insertAdjacentHTML('afterbegin','<svg width="16" height="16" viewBox="0 0 24 24" fill="'+(name==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>')
 }
 document.querySelectorAll('[data-ico]').forEach(x=>icon(x,x.dataset.ico));
-const empty=()=>({...Model3D.defaults(),tip:'type',baslik:'Yeni sahne',etiket:'BÖLÜM',sure:5,metin:'',deger:50,ikinci:80,kaynak:'',vurgu:'',speech:'',voice:'',pic:'',crop:false});
-const base=()=>({version:1,title:'Yeni proje',brand:'İZİNİ SÜR',color:'deniz',captions:true,progress:true,fade:true,ratio:'land',music:'tema',custom:'',volume:32,scenes:[empty()]});
+const empty=()=>({...Model3D.defaults(),...Voice.settings({}),gravity:9.81,elastic:76,balls:6,code:'',result:'',lang:'tr',tip:'type',baslik:'Yeni sahne',etiket:'BÖLÜM',sure:5,metin:'',deger:50,ikinci:80,kaynak:'',vurgu:'',speech:'',voice:'',pic:'',crop:false});
+const base=()=>({version:2,duck:true,title:'Yeni proje',brand:'İZİNİ SÜR',color:'deniz',captions:true,progress:true,fade:true,ratio:'land',music:'tema',custom:'',volume:32,scenes:[empty()]});
 const demo=()=>({...base(),title:'Mavi gezegen',scenes:[
  {tip:'globe',etiket:'BİLİM  /  DÜNYA',baslik:'Dünya’nın ne kadarı su?',metin:'İki farklı oran duyabilirsin. İkisi de doğru, çünkü farklı şeyleri ölçüyorlar.',sure:5.5,kaynak:'Harita • Natural Earth',speech:'Dünyanın ne kadarı su? Buna iki farklı yanıt duyabilirsin.'},
  {tip:'ring',etiket:'01   /   YÜZEY ALANI',baslik:'Okyanusların kapladığı alan',metin:'Dünya yüzeyinin yaklaşık yüzde 71’i okyanuslarla kaplı.',deger:71,vurgu:'YÜZEYİN',sure:4.5,kaynak:'Kaynak • NASA, Earth Facts',speech:'Dünya yüzeyinin yaklaşık yüzde yetmiş biri okyanuslarla kaplı.'},
@@ -49,14 +49,16 @@ function validate(obj){
  b.title=str(obj.title||'Yeni video',64);b.brand=str(obj.brand||obj.kanal||'İZİNİ SÜR',29);
  if(Object.hasOwn(colors,obj.color))b.color=obj.color;
  for(let k of ['captions','fade','progress'])if(typeof obj[k]==='boolean')b[k]=obj[k];
- b.ratio=obj.ratio==='tall'?'tall':'land';b.volume=clip(Number(obj.volume??32)||0,0,100);
+ b.duck=obj.duck!==false;b.ratio=obj.ratio==='tall'?'tall':'land';b.volume=clip(Number(obj.volume??32)||0,0,100);
  b.custom=typeof obj.custom==='string'&&obj.custom.startsWith('data:audio/')?obj.custom:'';
  b.music=['none','tema','custom'].includes(obj.music)?obj.music:'tema';
  b.scenes=a.map((s,i)=>{
   if(!s||typeof s.baslik!=='string'||!Number.isFinite(s.sure)||s.sure<1||s.sure>60)throw Error('Sahne '+(i+1)+' için başlık ve 1–60 sn arası süre gerekli.');
-  let o={...empty(),...Model3D.readProps(s)};o.tip=Object.hasOwn(names,s.tip)?s.tip:s.tip==='arsiv'?'date':'type';
+  let o={...empty(),...Model3D.readProps(s),...Voice.settings(s),lang:s.lang==='pl'||(!s.lang&&s.tip==='polka')?'pl':'tr',code:str(s.code,850),result:str(s.result,82)};o.tip=Object.hasOwn(names,s.tip)?s.tip:s.tip==='arsiv'?'date':'type';
   for(let [k,n] of Object.entries({baslik:78,etiket:44,metin:176,kaynak:85,speech:380,vurgu:32}))o[k]=str(s[k],n);
   for(let k of ['deger','ikinci'])o[k]=clip(Number(s[k]??50)||0,0,100);
+  if(s.other&&typeof s.other==='object')o.other=Voice.track(s.other);
+  for(const [k,l,h] of [['gravity',.1,30],['elastic',0,98],['balls',1,18]])if(Number.isFinite(s[k]))o[k]=clip(s[k],l,h);
   if(/^data:image\/(png|jpeg|webp);base64,/.test(s.pic))o.pic=s.pic;
   if(/^data:audio\//.test(s.voice))o.voice=s.voice;
   o.sure=s.sure;o.crop=!!s.crop;return o
@@ -146,7 +148,7 @@ $('frame').onpointermove=e=>{
  cur().egim=clip(Math.round(b+(e.clientY-y)*.38),-70,80);show3();frame()
 };
 $('frame').onlostpointercapture=()=>{if(drag3){drag3=null;apply3()}};
-const allFields=['baslik','metin','etiket','kaynak','sure','tip','deger','ikinci','vurgu','speech','crop'];
+const allFields=['code','result','baslik','metin','etiket','kaynak','sure','tip','deger','ikinci','vurgu','speech','crop'];
 function sync(){
  const s=cur();
  $('focusName').textContent='Sahne '+String(idx+1).padStart(2,'0');
@@ -154,7 +156,12 @@ function sync(){
  $('number1').hidden=!['ring','compare'].includes(s.tip);$('number2').hidden=s.tip!=='compare';$('emphasis').hidden=!['ring','date','type','quote'].includes(s.tip);
  $('up').disabled=idx===0;$('down').disabled=idx===p.scenes.length-1;$('remove').disabled=p.scenes.length<2;
  $('noPic').hidden=$('cropLine').hidden=!s.pic;
- sync3();$('delSound').hidden=!s.voice;$('voiceInfo').textContent=s.voice?'Ses bağlı. Metni değiştirirsen sesi yeniden kaydet.':'Kayıt veya dosya ekleyince sahne süresi sese göre ayarlanır.';
+ sync3();syncMotion();
+ $('polkaPanel').hidden=s.tip!=='polka';$('polkaType').value=s.vurgu;
+ $('codePanel').hidden=s.tip!=='code';
+ if(['polka','code','physics'].includes(s.tip)){$('picture').parentElement.hidden=true;$('cropLine').hidden=true}
+ $('delSound').hidden=!s.voice;$('voiceInfo').textContent=s.voice?'Ses bağlı. Metni değiştirirsen sesi yeniden kaydet.':'Kayıt veya dosya ekleyince sahne süresi sese göre ayarlanır.';
+ refreshVoice();
  for(const id of ['items','blocks'])Array.from($(id).children).forEach((el,j)=>el.classList.toggle('active',j===idx))
 }
 function frame(){
@@ -175,7 +182,12 @@ for(let k of allFields){
   if(el.type==='number'){v=clip(Number(v),+el.min,+el.max);if(k==='sure')v=Math.round(v*10)/10;el.value=v}
   s[k]=v;
   if(k==='sure'){timeline();t=offset(p,idx)+Math.min(.8,s.sure*.42)}
-  if(k==='tip')sync();thumb(idx);frame();saveSoon()
+  if(k==='tip'){
+   if(v==='polka'&&!Polka.scenes.some(a=>a.vurgu===s.vurgu)){s.vurgu='hello';s.lang='pl'}
+   if(v==='physics'&&s.baslik==='Yeni sahne')s.baslik='Top neden daha az yükselir?';
+   if(v==='code'&&!s.code)s.code='print("Merhaba!")';
+   sync()
+  }thumb(idx);frame();saveSoon()
  }
 }
 for(let k of globalFields)$(k).oninput=()=>{
@@ -224,10 +236,7 @@ $('create').onclick=async()=>{
   if(confirm('Çalışmayı yeni taslakla değiştir?')){await load(b);$('writer').close()}
  }catch(e){$('noteError').textContent=e.message}
 };
-$('subs').onclick=()=>{
- let st=n=>new Date(Math.round(n*1000)).toISOString().slice(11,23).replace('.',',');
- dl('altyazi.srt',new Blob([p.scenes.map((s,i)=>(i+1)+'\n'+st(offset(p,i))+' --> '+st(offset(p,i+1))+'\n'+(s.speech||[s.baslik,s.metin].join('\n'))+'\n').join('\n')],{type:'text/plain;charset=utf-8'}))
-};
+$('subs').onclick=()=>dl('altyazi.srt',new Blob([srtText(p)],{type:'text/plain;charset=utf-8'}));
 const buffers=new Map();
 function audio(){return ac??=new AudioContext()}
 async function decode(path){
@@ -253,23 +262,11 @@ $('noPic').onclick=()=>{cur().pic='';thumb(idx);sync();frame();saveSoon()};
 async function setVoice(s,f){
  let url=await asData(f),buf=await decode(url);
  if(buf.duration>59.7)throw Error('Bir sahne için en fazla 59,7 saniyelik kayıt seç.');
- s.voice=url;s.sure=Math.max(1,Math.ceil((buf.duration+.25)*10)/10);let i=p.scenes.indexOf(s);if(i<0)return;setup();jump(i);saveSoon()
+ Object.assign(s,{voice:url,inV:0,outV:0,delay:0,cues:[]});await fitVoice(s)
 }
 attach('chooseAudio','voiceFile',f=>setVoice(cur(),f));
 attach('chooseMusic','musicFile',async f=>{let src=await asData(f);await decode(src);p.custom=src;p.music='custom';setup()});
-$('delSound').onclick=()=>{stop();cur().voice='';sync();waveform();saveSoon()};
-$('record').onclick=async()=>{
- if(recorder&&recorder.state==='recording'){recorder.stop();return}
- let stream;
- try{
-  stop();let s=cur();stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  let chunks=[];const m=recorder=new MediaRecorder(stream);
-  m.ondataavailable=e=>chunks.push(e.data);
-  m.onstop=async()=>{stream.getTracks().forEach(x=>x.stop());$('record').textContent='Kaydet';icon($('record'),'mic');try{await setVoice(s,new Blob(chunks,{type:m.mimeType}))}catch(e){fail(e)}};
-  m.start();$('record').textContent='■ Bitir';
-  setTimeout(()=>{if(m.state==='recording')m.stop()},58000)
- }catch(e){stream?.getTracks().forEach(x=>x.stop());toast('Mikrofona erişilemedi. Ses dosyası da yükleyebilirsin.')}
-};
+$('delSound').onclick=()=>{stop();cur().voice='';cur().cues=[];sync();waveform();saveSoon()};
 async function post(path,body,wav=false){
  let r=await fetch('/'+path,{method:'POST',headers:{'X-Sahne':'1'},body});
  if(!r.ok)throw Error('Sunucudan yanıt alınamadı.');
@@ -278,8 +275,8 @@ async function post(path,body,wav=false){
 }
 $('tts').onclick=async()=>{
  stop();const s=cur();$('tts').disabled=true;$('tts').textContent='Ses üretiliyor…';
- try{await setVoice(s,await post('ses',JSON.stringify({text:s.speech||[s.baslik,s.metin].join(' ')}),true))}catch(e){fail(e)}
- $('tts').disabled=false;$('tts').textContent='Türkçe ses üret'
+ try{await setVoice(s,await post('ses',JSON.stringify({text:s.speech||[s.baslik,s.metin].join(' '),lang:s.lang}),true))}catch(e){fail(e)}
+ $('tts').disabled=false;$('tts').textContent='Ses üret'
 };
 const musicPath=()=>p.music==='tema'?'tema.mp3':p.music==='custom'?p.custom:'';
 let waveId=0;
@@ -287,12 +284,12 @@ async function waveform(){
  let req=++waveId;
  try{
   const c=$('wave'),w=Math.max(8,Math.floor($('track').clientWidth)),path=musicPath(),buf=path?await decode(path):null;
-  const voices=await Promise.all(p.scenes.map(s=>s.voice?decode(s.voice):null));
+  const voices=await Promise.all(p.scenes.map(s=>s.voice?Voice.prepare(s).then(d=>d.buffer):null));
   if(req!==waveId)return;
   c.width=w;c.height=34;let ctx=c.getContext('2d');
   for(let x=0;x<w;x+=3){
    const time=total()*x/w,[i,dt]=locate(p,time),v=voices[i]||buf;if(!v)continue;
-   let a=v.getChannelData(0),j=Math.floor((voices[i]?dt:time%v.duration)*v.sampleRate),amp=0;
+   let a=v.getChannelData(0),j=Math.floor((voices[i]?dt-p.scenes[i].delay:time%v.duration)*v.sampleRate),amp=0;
    for(let z=0;z<500;z+=7)amp=Math.max(amp,Math.abs(a[j+z]||0));
    let h=clip(amp*(voices[i]?51:p.volume*.92),1,15);ctx.fillStyle=voices[i]?'#aadcc5':'#7998b7';ctx.fillRect(x,17-h,1.8,h*2)
   }
@@ -300,26 +297,38 @@ async function waveform(){
 }
 async function mixed(){
  const len=total();if(len>600)throw Error('Projeyi en fazla 10 dakikalık bölümlere ayır.');
- const context=new OfflineAudioContext(1,Math.round(len*48000),48000);
- function track(buffer,from,dur,volume,loop=false){
-  const node=context.createBufferSource(),gain=context.createGain();
-  node.buffer=buffer;node.loop=loop;node.connect(gain);gain.connect(context.destination);
-  gain.gain.setValueAtTime(volume,from);gain.gain.setValueAtTime(volume,from+Math.max(0,dur-(loop?.6:.06)));
-  gain.gain.linearRampToValueAtTime(0,from+dur);node.start(from,0,dur)
+ const rate=48000,frames=Math.round(len*rate),context=new OfflineAudioContext(1,frames,rate);
+ const scenes=p.scenes.slice(),music=musicPath(),volume=p.volume/100,duck=p.duck;
+ let when=0;
+ for(const s of scenes){
+  if(s.voice&&s.delay<s.sure){
+   const {buffer}=await Voice.prepare(s);
+   const node=context.createBufferSource(),gain=context.createGain(),from=when+s.delay,dur=Math.min(buffer.duration,s.sure-s.delay);
+   node.buffer=buffer;node.connect(gain);gain.connect(context.destination);
+   gain.gain.setValueAtTime(s.volumeV/100,from+Math.max(0,dur-.015));
+   gain.gain.linearRampToValueAtTime(0,from+dur);node.start(from,0,dur)
+  }when+=s.sure
  }
- if(musicPath())track(await decode(musicPath()),0,len,p.volume/100,true);
- for(let [i,s] of p.scenes.entries())if(s.voice)track(await decode(s.voice),offset(p,i),s.sure,.89);
- return await context.startRendering()
+ const output=await context.startRendering(),speech=output.getChannelData(0);
+ if(music&&volume>0){
+  const bg=new OfflineAudioContext(1,frames,rate),src=bg.createBufferSource();
+  src.buffer=await decode(music);src.loop=true;src.connect(bg.destination);src.start();
+  const data=(await bg.startRendering()).getChannelData(0);
+  if(duck)Voice.duck(speech,data,480,rate);
+  for(let i=0;i<frames;i++)speech[i]+=volume*data[i]*Math.min(1,(frames-i)/24000)
+ }
+ for(let i=0;i<frames;i++)if(Math.abs(speech[i])>.88)speech[i]=Math.sign(speech[i])*(.88+.1*Math.tanh((Math.abs(speech[i])-.88)*10));
+ return output
 }
 function wav(buf){
  const frames=buf.getChannelData(0),d=new DataView(new ArrayBuffer(44+2*frames.length));
  const s=(i,t)=>[...t].forEach((ch,j)=>d.setUint8(i+j,ch.charCodeAt(0))),u=(i,v)=>d.setUint32(i,v,true),h=(i,v)=>d.setUint16(i,v,true);
- s(0,'RIFF');u(4,36+frames.length*2);s(8,'WAVEfmt ');u(16,16);h(20,1);h(22,1);u(24,48000);u(28,96000);h(32,2);h(34,16);s(36,'data');u(40,frames.length*2);
+ s(0,'RIFF');u(4,36+frames.length*2);s(8,'WAVEfmt ');u(16,16);h(20,1);h(22,1);u(24,buf.sampleRate);u(28,buf.sampleRate*2);h(32,2);h(34,16);s(36,'data');u(40,frames.length*2);
  frames.forEach((v,i)=>d.setInt16(44+2*i,32766*clip(v,-1,1),true));return d.buffer
 }
 let playRequest=0;
 function stop(){
- playRequest++;playing=false;cancelAnimationFrame(anim);if(mix){try{mix.stop()}catch{}mix=null}icon($('play'),'play')
+ silenceTake();playRequest++;playing=false;cancelAnimationFrame(anim);if(mix){try{mix.stop()}catch{}mix=null}icon($('play'),'play')
 }
 $('play').onclick=async()=>{
  if(playing){stop();return}
@@ -335,6 +344,7 @@ $('mute').onclick=()=>{muted=!muted;icon($('mute'),muted?'mute':'vol');if(mix){m
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('play').click()}});
 let cancelled=false;
 async function recordBrowser(c){
+ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus'))throw Error('WebM için güncel Chrome veya Edge kullan.');
  const ac=audio();await ac.resume();
  const sound=await mixed(),src=ac.createBufferSource(),dest=ac.createMediaStreamDestination();
  src.buffer=sound;src.connect(dest);const stream=c.captureStream(30);
@@ -376,14 +386,14 @@ $('start').onclick=async()=>{
  try{
   if(p.scenes.some(s=>s.tip==='model')&&!Model3D.available())throw Error('3D için WebGL 2 etkin olmalı.');
   if(p.scenes.some(s=>s.tip==='image'&&!s.pic))throw Error('Fotoğraf şablonuna görsel ekle.');
-  let size=+$('resolution').value,w=size*16/9,c=p.ratio==='land'?sheet(w,size):sheet(size,w),n=Math.round(total()*30);
+  let size=+$('resolution').value,w=size*16/9,c=p.ratio==='land'?sheet(w,size):sheet(size,w),fps=+$('fps').value,n=Math.round(total()*fps);
   if(window.pack){await recordBrowser(c);return}
-  const sound=wav(await mixed());job=(await post('basla/'+n,sound)).id;
+  const sound=wav(await mixed());job=(await post('basla/'+n+'/'+fps,sound)).id;
   for(let j=0;j<n;){
    const start=j,parts=[];
    for(let k=0;k<8&&j<n;k++,j++){
     if(cancelled)throw Error('Çıktı iptal edildi.');
-    paint(c,p,j/30);
+    paint(c,p,j/fps);
     let blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.965));
     let bin=new DataView(new ArrayBuffer(4));bin.setUint32(0,blob.size);parts.push(bin,blob)
    }
@@ -402,12 +412,13 @@ async function boot(){
   const [last,_,status]=await Promise.all([loadDb().catch(()=>null),loadEarth(),window.pack?{tts:false,mp4:true}:fetch('status').then(r=>r.json()),document.fonts.load('800 32px Manrope'),document.fonts.load('540 27px Manrope')]);
   cap=status;$('tts').disabled=!cap.tts;$('ttsHelp').textContent=(cap.tts?'Piper DFKI • Deneme sesi. ':'Türkçe deneme sesi için ses_kur.py çalıştır. ')+'Eğitim verisi CC BY-NC-SA. Gelir getiren yayınlarda kendi sesini tercih et.';
   if(window.pack){
+   $('fpsBlock').hidden=$('fourK').hidden=$('tts').hidden=true;
    $('start').textContent='WebM oluştur';$('ttsHelp').textContent='Türkçe yapay ses ve kare kare MP4 üretimi için masaüstü paketini kullan.';
-   $('renderInfo').nextElementSibling.nextElementSibling.textContent='Tarayıcı kaydı • WebM • 30 fps hedefi. Kayıt bitene kadar sekmeyi ön planda tut.';$('menu').querySelector('p').textContent='Yerel dosya kaydı tarayıcıya göre değişir. Kapatmadan önce projeyi indir.';
+   $('formatNote').textContent='Tarayıcı kaydı • WebM • 30 fps hedefi. Kayıt bitene kadar sekmeyi ön planda tut.';$('menu').querySelector('p').textContent='Yerel dosya kaydı tarayıcıya göre değişir. Kapatmadan önce projeyi indir.';
   }
   if(!cap.mp4){$('export').disabled=true;toast('FFmpeg yok. kur.py çalıştır.')}
-  await load(last||howTo());if(!Model3D.available())toast('3D için tarayıcıda WebGL 2 ve donanım hızlandırmayı aç.');
+  wireExtras();await load(last||(Model3D.available()?howTo():demo()));if(!Model3D.available())toast('3D için tarayıcıda WebGL 2 ve donanım hızlandırmayı aç.');
  }catch(e){console.error(e);toast('Açılış sorunu • '+e.message);setup()}
  finally{document.body.inert=false}
 }
-boot()
+window.addEventListener('DOMContentLoaded',boot);

@@ -41,3 +41,20 @@ progress{width:100%;accent-color:var(--green)}[hidden]{display:none!important}
 #modelUI label{margin:8px 0;font-weight:650}#modelUI summary{cursor:pointer;padding:7px 0;font-size:12px;color:var(--green)}
 #modelUI b{float:right;color:#e5f7ea}#modelUI input[type=range]{margin:4px 0 0;padding:0}
 #modelUI .row{flex-wrap:wrap}#modelUI p{margin:6px 0 0}#modelUI button{padding:7px;font-size:12px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:22px}
+#templates{width:min(780px,96vw)}#cards button{display:grid;justify-content:stretch;gap:4px;padding:8px 8px 14px;text-align:left;overflow:hidden}
+#cards strong,#cards span{padding-left:6px;white-space:normal}#cards span{font-size:13px;color:var(--soft)}#cards strong{font-size:16px;margin-top:3px}
+#cards canvas,#posterFrame{width:100%;border-radius:6px}#posterFrame{margin-top:15px}
+#recording meter{display:block;width:100%;height:28px;accent-color:var(--green)}#recText{font-size:20px;line-height:1.55;color:white}#recTime{color:#ff9684;font-size:32px;font-variant-numeric:tabular-nums}
+#recording .row,#templates .row,#writer .row{flex-wrap:wrap}
+#quickRec{color:#ffaba4}#code{font:14px/1.45 monospace;white-space:pre}
+#sound button{white-space:normal}#sound>.row,#voiceTools .row{flex-wrap:wrap;margin-bottom:9px}
+#voiceTools{padding:10px 0;border-bottom:1px solid var(--line);margin:10px 0}
+#voiceTools .row button{padding:7px 8px}#volumeVV{float:right}#cueRows{margin:14px 0}
+body{font-size:16px}button,input,textarea,select,.form label,label,.bar,.transport,nav,h3{font-size:14px}
+#items span,.tab .row button,#modelUI button,#modelUI summary,p,dialog p{font-size:13px}
+#items em,#ruler span,small,#state,#length,#end{font-size:12px}
+#items canvas{flex-shrink:0}#title{width:min(16vw,194px)}
+@media(max-width:1180px){#state{display:none}header{gap:7px;padding:0 12px}#title{width:13vw}#library{padding:8px}#monitor .bar{font-size:0;gap:6px;padding:0 9px}#monitor .bar .dot{display:none}#monitor .bar button{font-size:12px}}
+@media(max-width:970px){header{flex-wrap:wrap;height:auto;padding:8px}header .spacer{display:none}#title{width:105px}header button{font-size:12px;padding:6px}#monitor .bar select{width:99px}#stage{padding:0 4px}}
+@media(max-width:620px){#cards{grid-template-columns:1fr}#recording .row button{font-size:13px}#templates{max-height:88dvh}#title{flex:1;min-width:110px}.bar .spacer{display:none}#monitor .bar{justify-content:center}#right nav button{font-size:12px}#items canvas{height:auto}#recText{font-size:16px}}

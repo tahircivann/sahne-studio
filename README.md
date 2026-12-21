@@ -4,6 +4,22 @@ Sahne Studio, Türkçe anlatımlı eğitim videoları ve 3D montaj dersleri haz�
 
 ![3D montaj düzenleyicisi ve zaman çizelgesi](docs/studio.png)
 
+## Kanal ve kayıt
+
+**Şablonlar** bölümünden Mavi gezegen belgeseli, Python dersi, 3D montaj veya Parkta Lehçe çizgi filmi seç. Kod örnekleri animasyon olarak gösterilir. Çizgi filmde yedi Lehçe cümle, Türkçe anlamları ve mekanik örnek sesler bulunur. [Blender mini sehpa projesi](docs/blender.md) ayrıca açılabilir.
+
+**Ses kaydı** ile sahne metnini okuyarak kaydet. Kaydı duraklatabilir ve zaman göstergesinden takip edebilirsin. **Ses** sekmesinde ham kayıt ile işlenmiş sesi karşılaştır. Sessizlik kırpma, seviye dengeleme ve konuşurken müzik kısma ayrı ayrı kontrol edilebilir. Sesin başlangıcını değiştirdikten sonra **Süreyi eşitle** seçeneğini kullan. Dil sürümü düğmesi tüm sahnelerin anlatımını, süresini ve altyazısını ayrı saklar. Çeviri elle girilir. Projeyi indirdiğinde sesler de dosyaya eklenir.
+
+Tarayıcı sürümü WebM, SRT, WAV ve 1280 × 720 PNG kapak oluşturur. Yerel sürüm ayrıca MP4 üretir. Hiçbir sürüm otomatik YouTube paylaşımı yapmaz. Tarayıcı verilerini silmeden önce projeyi indir.
+
+### İsteğe bağlı yerel araçlar
+
+- [eSpeak NG kurulum ve lisans bilgileri](docs/voices.md) Türkçe ve Lehçe ses üretimini açıklar. Kuruluysa Piper yerine bu motor kullanılır.
+- Altyazı için `python3 whisper_kur.py` çalıştır ve stüdyoyu yeniden başlat. İlk kurulum internet ister. [Whisper Tiny](https://huggingface.co/Systran/faster-whisper-tiny) bilgisayarda çalışır. Ses ekledikten sonra **Whisper ile altyazı çıkar** düğmesini kullan. Yazım ve zamanları kontrol et, ardından **Tasarım** sekmesinden SRT indir.
+- Senaryo için Ollama kur ve `ollama pull qwen2.5:3b` çalıştır. Yerel hizmeti başlat. Başka model için sunucuyu başlatmadan önce `SAHNE_MODEL` ayarla. **Metinden oluştur** içinde notlarını girip **Ollama taslağı** seç. Çıktıyı kontrol etmeden projeyi değiştirme.
+
+[Yapılacaklar ve doğrulama listesi](docs/backlog.md)
+
 ## Başlatma
 
 Python 3.10 veya üstü ve WebGL 2 destekli güncel Chrome ya da Edge kullan. Python 3.12 önerilir.
@@ -18,7 +34,7 @@ Başlatıcı, FFmpeg yoksa ilk çalıştırmada proje dizinine indirir. Tarayıc
 1. **Proje → 3D montaj örneği** ile altı sahnelik cıvata dersini aç.
 2. **Sahne** sekmesinde montaj adımını seç. Önizlemeyi sürükleyerek kamera açısını değiştir.
 3. **Ses** sekmesinde mikrofon kaydı veya ses dosyası ekle. Dikey ya da yatay kadrajı kontrol et.
-4. **Dışa aktar** ile 720p veya 1080p MP4 oluştur. Çıktı `output/` klasörüne kaydedilir.
+4. **Dışa aktar** ile 720p, 1080p veya 2160p çözünürlükte 30 ya da 60 fps MP4 oluştur. Çıktı `output/` klasörüne kaydedilir.
 5. Düzenlenebilir bir kopya için **Proje → Projeyi indir** seçeneğini kullan.
 
 Diğer örnekler için `Sehpa.sahne`, `Sehpa.obj`, `ornek.json` ve `3D-montaj.json` dosyalarına bak. Ayrıntılar [kullanım kılavuzunda](BASLA.txt).

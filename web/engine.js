@@ -1,6 +1,6 @@
 /* Sahne — zaman, proje ve boyuta göre saf kare üretimi */
 const colors={deniz:['#071322','#62e6cd','#d8e6f4'],gunes:['#201512','#ffad68','#ffe4ca'],mor:['#16132e','#bd9cff','#eee4ff']};
-const names={model:'3D montaj',globe:'Dünya',ring:'Oran',type:'Başlık',quote:'Alıntı',date:'Tarih',compare:'Karşılaştırma',image:'Fotoğraf'};
+const names={physics:'Fizik · Sıçrama',polka:'Lehçe çizgi film',code:'Kodlama',model:'3D montaj',globe:'Dünya',ring:'Oran',type:'Başlık',quote:'Alıntı',date:'Tarih',compare:'Karşılaştırma',image:'Fotoğraf'};
 const clip=(x,l=0,h=1)=>Math.max(l,Math.min(x,h)),ease=x=>1-Math.pow(1-clip(x),3),PI=Math.PI;
 function sheet(w,h=w){let e=document.createElement('canvas');e.width=w;e.height=h;return e}
 let seed=1723;function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
@@ -68,6 +68,13 @@ function paint(canvas,p,time,explicitIndex=-1){
  const [bg,fg,sub]=colors[p.color],u=clip(t/s.sure),mid=tall?350:912,cy=tall?600:346;
  const slide=1-ease(t*2.5);
  g.setTransform(q,0,0,q,0,0);g.fillStyle=bg;g.fillRect(0,0,W,H);
+ if(type==='polka'||type==='code'){
+  g.save();
+  if(type==='polka')Polka.draw(g,s,u,W,H,p);else Lessons.draw(g,s,u,W,H,p);
+  g.restore();
+  if(p.progress){g.fillStyle=fg;g.fillRect(0,H-6,W*clip((offset(p,i)+t)/duration(p)),6)}
+  return
+ }
  const rect=(x,y,w,h,col,r=0)=>{g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
  const arc=(x,y,r,c,width,span=1,start=-PI/2)=>{g.beginPath();g.arc(x,y,r,start,start+span*2*PI);g.strokeStyle=c;g.lineWidth=width;g.stroke()};
  const txt=(v,x,y,sz,col,wt=700,align='left',max=W-80)=>{
@@ -86,8 +93,8 @@ function paint(canvas,p,time,explicitIndex=-1){
  g.fillStyle=glow;g.fillRect(0,0,W,H);
  for(let [x,y,a,l] of stars){g.globalAlpha=(.1+a*.48)*(.8+.2*Math.sin(l*8+t));g.fillStyle='#c8e5ff';g.fillRect(x*W,y*H,a*1.85+.35,a*1.85+.35)}
  g.globalAlpha=1;
- const art=['model','globe','image','ring','compare','date'].includes(type)||!!s.pic;
- if(type==='model'){Model3D.paint(g,s,u,mid,tall?620:369,tall,q,fg)}else if(s.pic&&images.has(s.pic)){
+ const art=['physics','model','globe','image','ring','compare','date'].includes(type)||!!s.pic;
+ if(type==='physics'){Motion.particles(g,s,t,mid,tall?620:369,fg)}else if(type==='model'){Model3D.paint(g,s,u,mid,tall?620:369,tall,q,fg)}else if(s.pic&&images.has(s.pic)){
   const pic=images.get(s.pic),w=tall?590:558,h=tall?467:474,rate=(s.crop?Math.max:Math.min)(w/pic.width,h/pic.height)*(s.crop?1+.055*u:1);
   g.save();g.beginPath();g.roundRect(mid-w/2,cy-h/2,w,h,26);g.clip();g.drawImage(pic,mid-pic.width*rate/2,cy-pic.height*rate/2,pic.width*rate,pic.height*rate);g.restore()
  }else if(type==='globe'){

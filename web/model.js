@@ -3,12 +3,15 @@ const Model3D=(()=>{
 const tau=2*Math.PI,rad=Math.PI/180;
 const palette=[[.17,.73,.68],[.24,.42,.78],[.91,.73,.38],[.73,.80,.89],[.86,.4,.19],[.62,.45,.9]];
 const steel=[.67,.76,.87],brass=[1,.64,.21];
-const defaults=()=>({hareket:'explode',aci:31,egim:24,donus:52,yakin:100,ayrim:100,rehber:true,obj:'',parca:-1,eksen:'all'});
+const defaults=()=>({hareket:'explode',aci:31,egim:24,donus:52,yakin:100,ayrim:100,rehber:true,obj:'',parca:-1,eksen:'all',keys:[],linear:false,section:'',plane:0});
 const actions={explode:'Parçaları ayır',assemble:'Birleştir',align:'Plakaları hizala',bolt:'Cıvatayı geçir',washer:'Pulu tak',nut:'Somunu çevir',turn:'Birleşik görünüm',still:'Ayrık görünüm'};
 const axes={all:null,auto:[],up:[0,1,0],down:[0,-1,0],left:[-1,0,0],right:[1,0,0],front:[0,0,1],back:[0,0,-1]};
 const common=['turn','explode','assemble','still'];
 function readProps(s){
  let o=defaults();
+ o.keys=Motion.read(s.keys);o.linear=!!s.linear;
+ if(['X','Y','Z'].includes(s.section))o.section=s.section;
+ if(Number.isFinite(s.plane))o.plane=clip(s.plane,-150,150);
  for(const [k,l,h] of [['aci',-180,180],['egim',-70,80],['donus',-360,360],['yakin',65,155],['ayrim',0,120],['parca',-1,63]])
   if(Number.isFinite(s[k]))o[k]=Math.round(clip(s[k],l,h));
  o.rehber=s.rehber!==false;if(Object.hasOwn(axes,s.eksen))o.eksen=s.eksen;
@@ -53,7 +56,9 @@ function start(){
  uniform float metal;
  uniform float focus;
  uniform float ao;
+ uniform vec4 plane;
  void main(){
+  if(dot(P,plane.xyz)>plane.w)discard;
   vec3 n=normalize(N);
   if(n.z<0.) n=-n;
   vec3 eye=vec3(0.,0.,1.);
@@ -80,7 +85,7 @@ function start(){
  function shader(k,s){let a=gl.createShader(k);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));return a}
  program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
- gl.useProgram(program);for(let n of ['angle','zoom','delta','spin','color','metal','focus','ao'])loc[n]=gl.getUniformLocation(program,n);
+ gl.useProgram(program);for(let n of ['angle','zoom','delta','spin','color','metal','focus','ao','plane'])loc[n]=gl.getUniformLocation(program,n);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);
  view.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true});
  view.addEventListener('webglcontextrestored',()=>{failed=false;gl=null;activeMeshes=null;drawList=[]});
@@ -185,9 +190,12 @@ function paint3D(ctx,s,u,x,y,tall,q,accent){
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const parts=s.obj?parseObj(s.obj):(built??=hardware());
  upload(parts);
+ const pose=Motion.pose(s,u);
+ x+=pose.x;y+=pose.y;
+ gl.uniform4f(loc.plane,+(s.section==='X'),+(s.section==='Y'),+(s.section==='Z'),s.section?s.plane/100:1);
  const m=s.hareket,z=smooth((u-.12)/.74);
  const sep=(m==='turn'?0:m==='explode'?z:m==='assemble'?1-z:1)*s.ayrim/100;
- const yaw=(s.aci+u*s.donus)*rad,pitch=s.egim*rad;
+ const yaw=(s.aci+u*s.donus+pose.yaw)*rad,pitch=s.egim*rad;
  let d=[0,0,0,0,0],focus=s.parca,spin=0,hide=[],shift=0;
  const down=1-z;
  if(!s.obj){
@@ -204,7 +212,7 @@ function paint3D(ctx,s,u,x,y,tall,q,accent){
   d[5]=d[4]
  }
  const basis=s.obj?1.54+sep*.82:m==='bolt'?2.17-z*.40:m==='nut'?2.06-z*.32:1.75+Math.max(0,sep* .81)*Number(common.includes(m));
- const zoom=s.yakin/100/basis;
+ const zoom=s.yakin*pose.zoom/10000/basis;
  gl.uniform2f(loc.angle,yaw,pitch);gl.uniform1f(loc.zoom,zoom);
  const origin=m==='bolt'&&!s.obj?.52*down:0;
  let pin;
@@ -238,5 +246,5 @@ function paint3D(ctx,s,u,x,y,tall,q,accent){
   ctx.fillStyle='#162331';ctx.fillText(name,ax-12,ay+6,width-24);ctx.restore()
  }
 }
-return {defaults,actions,common,parseObj,readProps,paint:paint3D,available:()=>!failed}
+return {defaults,actions,common,parseObj,readProps,paint:paint3D,available:()=>{if(!gl&&!failed)start();return !failed}}
 })();
