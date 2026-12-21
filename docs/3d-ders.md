@@ -39,6 +39,10 @@ Voicebox'ta klon profilin varsa [yerel seslendirme kılavuzunu](voicebox.md) kul
 3. Komuta `--mode takes` ekle. Ses dosyaları farklı uzunlukta olabilir. Araç sahne sürelerini, altyazıları ve bölüm işaretlerini kayıtlara uyarlar. Eksik kaydı yapay sesle doldurmaz. Aynı Türkçe metni seslendirmeye dikkat et.
 4. Tek parça kayıt tercih ediyorsan `dublaj.mp4` dosyasını bir video editörüne al. `okuma.txt` ve gömülü altyazıyı izleyerek konuş. Bu yöntemde mevcut zaman çizelgesi sabittir.
 
+## Anlatımı tek sahne üzerinde düzenleme
+
+[Anlatım kılavuzundaki](anlatim.md) iki komutla önce yerel modele gönderilecek metni gör, ardından seçili sahne için öneri al. `anlatim.yaml` içindeki `shot` alanı çekimin `id` değerini kullanır. Kaynak dosyaların korunur. Önerileri kontrol ettikten sonra ses provasına geç.
+
 ## Yeni bölüm standardı
 
 `examples/ders-sablonu` dizinini örneğin `episodes/lamba` olarak kopyala. Kişisel bölümlerin için Git dışında tutulan `episodes/` ve `output/` dizinlerini kullan.

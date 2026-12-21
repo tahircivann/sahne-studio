@@ -1,0 +1,4 @@
+shot: hizala
+instruction: Her cümlede tek bir işlem anlat. Anlaşılır ve kısa emir cümleleri kullan.
+ollama:
+  max_tokens: 160

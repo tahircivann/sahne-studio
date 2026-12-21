@@ -1,0 +1,9 @@
+shot: giris
+instruction: Açılış sorusunu kısa tut. İkinci cümlede olası nedeni günlük dille açıkla.
+ollama:
+  model: qwen3:4b-instruct
+  temperature: 0.1
+  seed: 42
+  max_tokens: 192
+  context: 4096
+  timeout: 300

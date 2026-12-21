@@ -99,7 +99,7 @@ def obj(**fields):
     return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
 
 
-def generate(options, system, prompt, schema):
+def generation_options(options):
     if not isinstance(options, dict):
         raise ValueError("ollama ayarları geçersiz.")
     model = options.get("model", os.environ.get("SAHNE_MODEL", "qwen3:4b-instruct"))
@@ -114,6 +114,11 @@ def generate(options, system, prompt, schema):
     }
     if "threads" in options:
         params["num_thread"] = bounded(options["threads"], "threads", 1, 64)
+    return model, timeout, params
+
+
+def generate(options, system, prompt, schema, *, usage=None):
+    model, timeout, params = generation_options(options)
     body = json.dumps(dict(model=model, system=system, prompt=prompt, format=schema,
                            options=params, stream=False), ensure_ascii=False).encode("utf-8")
     client = http.client.HTTPConnection("127.0.0.1", 11434, timeout=timeout)
@@ -127,7 +132,12 @@ def generate(options, system, prompt, schema):
         result = json.loads(response.read(256000))
         if result.get("done_reason") == "length":
             raise ValueError("Yanıt yarıda kesildi. max_tokens değerini artır veya daha az öğe iste.")
-        return json.loads(result["response"])
+        answer = json.loads(result["response"])
+        if usage is not None:
+            for name, key in (("input_tokens", "prompt_eval_count"), ("output_tokens", "eval_count")):
+                count = result.get(key)
+                usage[name] = count if type(count) is int and count >= 0 else None
+        return answer
     except (OSError, http.client.HTTPException) as exc:
         raise ValueError("Yerel Ollama yanıt vermedi. ollama serve ile başlat veya timeout ayarını kontrol et.") from exc
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
