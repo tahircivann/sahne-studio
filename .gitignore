@@ -33,3 +33,8 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Kullanıcıya özel YAML notları ve üretim ayarları
+/studio.local.yaml
+*.local.yml
+*.local.yaml

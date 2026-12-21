@@ -1,0 +1,17 @@
+version: 1
+ollama: {model: "qwen3:4b-instruct", temperature: 0.15, seed: 42, timeout: 360}
+project: {title: Python ile ilk çıktı, brand: KOD DEFTERİ, color: mor, music: none}
+render: {resolution: 1080, fps: 30}
+defaults: {lang: tr, sure: 5, tip: code, etiket: PYTHON}
+script:
+  topic: Python ile ilk çıktı
+  notes: print(2+3) ifadesi toplama işleminin sonucunu yazar. Ekranda 5 görünür.
+  types: [code]
+  count: 1
+  seconds: 5
+scenes:
+  - baslik: İlk toplama işlemi
+    metin: Parantezin içindeki işlemi Python hesaplar.
+    code: print(2+3)
+    result: "5"
+    speech: İkiyle üçü toplayıp sonucu ekrana yazdıralım. Çıktımız beş.

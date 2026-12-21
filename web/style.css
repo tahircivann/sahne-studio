@@ -114,3 +114,19 @@ body{font-size:16px}button,input,textarea,select,.form label,label,.bar,.transpo
 @media(max-width:540px){.steps button{font-size:13px;padding:8px 3px}#draftState{max-width:39%;font-size:12px}#production h2{font-size:16px}#scenePlan article{padding:10px}#stockPicker .row{gap:5px}}
 
 #modelUI code{display:block;overflow-wrap:anywhere;padding:10px;background:#101216;font-size:13px;border-radius:6px}
+#workshop{width:min(1160px,96vw);max-height:94dvh;padding:clamp(12px,2vw,24px)}
+#workshop h2{font-size:20px}
+#workshop .row{flex-wrap:wrap;gap:8px}
+#workshop .row label,#workshop .row select{margin:0}
+.yamlGrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+.yamlGrid section{min-width:0}
+#yamlText{font:14px/1.6 ui-monospace,Consolas,monospace;color:#c0e8d9;height:clamp(320px,58dvh,670px);padding:16px;tab-size:2;resize:vertical;white-space:pre}
+.yamlStage{display:grid;place-items:center;background:#0b0e13;border-radius:10px;height:clamp(185px,32dvh,430px);margin:10px 0;overflow:hidden}
+#yamlFrame{display:block;max-height:100%;max-width:100%;object-fit:contain;min-height:0}
+#yamlSeek{width:32%;padding:0;margin:0}
+#yamlReport,#yamlSize,#yamlMode{font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
+#yamlReport{margin-bottom:0;color:var(--green)}
+#yamlReport.error,#yamlOverlap{color:#ffb191;overflow-wrap:anywhere}
+#yamlOpen{color:var(--green)}
+@media(max-width:1250px){#state{display:none}}
+@media(max-width:760px){.yamlGrid{grid-template-columns:1fr;gap:12px}#yamlText{height:250px}#workshop button{font-size:13px;padding:7px 9px}}

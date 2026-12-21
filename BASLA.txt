@@ -3,6 +3,15 @@ SAHNE   /   YEREL VİDEO STÜDYOSU
 Bir üyelik, API anahtarı veya ücretli hizmet gerekmez. Bu klasörü ZIP içinden çıkar.
 İki sürümden birini kullanabilirsin.
 
+YAML İLE SENARYO VE 3D
+    Üstte YAML düğmesini aç. Dosya aç ile examples klasöründen bir YAML seç.
+    Önizle ile modeli ve sahneyi incele. Onaydan önce açık proje değişmez.
+    Ayarları ve istemleri korumak için YAML indir seçeneğini kullan.
+    Yerel üretim için Ollama kur. Terminalde ollama pull qwen3:4b-instruct
+    çalıştır. Yerel stüdyoda Senaryo üret ve 3D üret düğmelerini kullan.
+    Kendi başlangıç dosyanı studio.local.yaml olarak sakla.
+    Ayrıntılar ve alan listesi docs/yaml.md dosyasında.
+
 3D İLE HIZLI BAŞLANGIÇ
     Bilgisayarda WebGL 2 destekli güncel Chrome veya Edge kullan.
     3D kamera ve model, iki sürümde de çevrimdışı çalışır. İlk açılışta atölye

@@ -4,6 +4,14 @@ Sahne Studio, Türkçe anlatımlı eğitim videoları ve 3D montaj dersleri haz�
 
 ![3D montaj düzenleyicisi ve zaman çizelgesi](docs/studio.png)
 
+## YAML ile yerel senaryo ve 3D
+
+Üst çubukta **YAML** düğmesini aç. [Örnek yapılandırma](web/studio.yaml) üzerinden konu, kaynak notları, istemler, model, parça ölçüleri, kamera, sahne süreleri, ses ve çıktı ayarlarını yönet. **Önizle** ile incele. **Sahneyi ekle** veya **Projeye uygula** seçimini onaylayana kadar açık proje korunur.
+
+[Kurulum, tüm alanlar ve komut satırı](docs/yaml.md) · [Deniz feneri](examples/deniz-feneri.yaml) · [Dikey sehpa montajı](examples/sehpa.yaml) · [Python dersi](examples/kodlama.yaml)
+
+YAML düzenleme, OBJ ve JSON indirme çevrimdışı çalışır. Yerel yapay zekâ için Ollama kur ve `ollama pull qwen3:4b-instruct` çalıştır. **Senaryo üret** ve **3D üret** yerel stüdyoda açılır. Kendi dosyanı kök dizinde `studio.local.yaml` adıyla tutabilirsin.
+
 ## Konudan video
 
 1. **Kaynaklar** adımında konu başlığını yaz. **Kaynak ara** Türkçe Vikipedi ve Crossref üzerinde arama yapar. Sonuçta Vikipedi için sürüm, Crossref için dizindeki yayın tarihi görünür. **Not veya kaynak ekle** ile kendi notunu veya HTTPS bağlantılı bir kaynak, tarih ve alıntı ekleyebilirsin. En çok 12 metni sahne olarak işaretle.
@@ -30,7 +38,7 @@ Tarayıcı sürümü WebM, SRT, WAV ve 1280 × 720 PNG kapak oluşturur. Yerel s
 
 - [eSpeak NG kurulum ve lisans bilgileri](docs/voices.md) Türkçe ve Lehçe ses üretimini açıklar. Kuruluysa Piper yerine bu motor kullanılır.
 - Altyazı için `python3 whisper_kur.py` çalıştır ve stüdyoyu yeniden başlat. İlk kurulum internet ister. [Whisper Tiny](https://huggingface.co/Systran/faster-whisper-tiny) bilgisayarda çalışır. Ses ekledikten sonra **Whisper ile altyazı çıkar** düğmesini kullan. Yazım ve zamanları kontrol et, ardından **Tasarım** sekmesinden SRT indir.
-- Senaryo için Ollama kur ve `ollama pull qwen2.5:3b` çalıştır. Yerel hizmeti başlat. Başka model için sunucuyu başlatmadan önce `SAHNE_MODEL` ayarla. **Konudan video → Metinden oluştur** içinde notlarını girip **Ollama taslağı** seç. Çıktıyı kontrol etmeden projeyi değiştirme.
+- **Konudan video → Metinden oluştur → Ollama taslağı** ile de notlarını düzenlenebilir JSON sahnelerine dönüştürebilirsin. Model ve senaryo ayarları YAML atölyesinden alınır.
 
 [Yapılacaklar ve doğrulama listesi](docs/backlog.md)
 
@@ -68,6 +76,8 @@ python3 studio.py
 
 | Dosya | Görevi |
 | --- | --- |
+| `web/recipe.js`, `web/workshop.js` | YAML doğrulama, parametrik geometri ve onaylı önizleme |
+| `tools/pipeline.cjs`, `tools/assistant_local.py` | Komut satırı ve yerel Ollama bağlantısı |
 | `web/producer.js`, `web/research.js` | Taslak, ses üretimi, kaynak seçimi ve karşılaştırma |
 | `web/stock.js`, `web/meshio.js` | Commons medyası, klip oynatma ve 3D içe aktarma |
 | `web/app.js` | Zaman çizelgesi, proje yönetimi, ses ve dışa aktarma |

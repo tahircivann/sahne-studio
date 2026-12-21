@@ -1,0 +1,33 @@
+version: 1
+ollama: {model: "qwen3:4b-instruct", seed: 42, temperature: 0.15, timeout: 360}
+project: {title: Sehpa montajı, brand: ATÖLYE, color: gunes, ratio: tall, music: none}
+render: {resolution: 1080, fps: 30}
+defaults: {sure: 5, egim: 20, hareket: turn, aci: 32, donus: 45}
+models:
+  sehpa:
+    prompt: >-
+      A small wooden table with a wide flat square top and four legs at its corners.
+      Each leg stands on y=0. Use exactly five boxes.
+    shapes: [box]
+    max_parts: 5
+    scale: 1
+    unit: m
+    layout: free
+    palette: ["#deae79", "#995933", "#995933", "#995933", "#995933"]
+    parts:
+      - {name: Tabla, shape: box, size: [1, 0.08, 1], at: [0, 0.54, 0]}
+      - {name: Ayak 1, shape: box, size: [0.1, 0.5, 0.1], at: [-0.4, 0.25, -0.4]}
+      - {name: Ayak 2, shape: box, size: [0.1, 0.5, 0.1], at: [0.4, 0.25, -0.4]}
+      - {name: Ayak 3, shape: box, size: [0.1, 0.5, 0.1], at: [-0.4, 0.25, 0.4]}
+      - {name: Ayak 4, shape: box, size: [0.1, 0.5, 0.1], at: [0.4, 0.25, 0.4]}
+scenes:
+  - model: sehpa
+    baslik: Tablayı hizala
+    metin: Dört ayağın üst uçlarını aynı yüksekliğe getir.
+    hareket: assemble
+    parca: 0
+    eksen: up
+  - model: sehpa
+    baslik: Dengeyi kontrol et
+    metin: Ayakların zemine birlikte oturduğundan emin ol.
+    egim: -12

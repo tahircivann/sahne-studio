@@ -4,7 +4,7 @@
 <header>
 <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="#87e8ca"/><path d="M8 11L14 7H24L19 12H8M8 15H24L18 20H8M8 23H17L12 26H8" fill="#172423"/></svg>Sahne</div>
 <button id="project" data-ico="folder">Proje</button><input id="title" maxlength="64" aria-label="Proje adı"><span id="state"></span>
-<div class="spacer"></div><button id="library" data-ico="photo">Şablonlar</button><button id="openProducer" data-ico="wand">Konudan video</button><button id="draft" hidden>Metinden oluştur</button><button class="main" id="export" data-ico="download">Dışa aktar</button>
+<div class="spacer"></div><button id="yamlOpen" title="YAML ile senaryo ve 3D model">YAML</button><button id="library" data-ico="photo">Şablonlar</button><button id="openProducer" data-ico="wand">Konudan video</button><button id="draft" hidden>Metinden oluştur</button><button class="main" id="export" data-ico="download">Dışa aktar</button>
 </header>
 <main>
 <aside id="left">
@@ -25,6 +25,7 @@
 <div id="modelUI" hidden>
 <div class="row"><button id="objLoad">Model yükle</button><button id="resetObj">Cıvata seti</button></div>
 <small id="objStatus"></small>
+<button id="yamlModel">YAML ile 3D tasarla</button>
 <details><summary>OBJ, GLB, glTF, STL ve FBX</summary><p>Statik modellerde OBJ, GLB, glTF ve STL seçebilirsin. glTF için gerekiyorsa aynı anda .bin dosyasını da seç. Doku ve özgün animasyonlar aktarılmaz.</p>
 <p>FBX ve karmaşık modeller için yerel pakette Blender 4.3 veya üstüyle şu komutu çalıştır. Yalnız güvendiğin dosyaları aç.</p>
 <code>python tools/convert_model.py model.fbx</code><p>Çıkan model-sahne.obj dosyasını buradan yükle.</p></details>
@@ -107,7 +108,7 @@
 <button id="chooseMusic" data-ico="upload">Müzik yükle</button><label>Müzik seviyesi <b id="level"></b><input type="range" id="volume" min="0" max="100"></label>
 </div></aside>
 </main>
-<footer><div class="row"><h3>Zaman çizelgesi</h3><span id="length"></span><div class="spacer"></div><span class="muted">30 fps</span><button data-ico="small" id="less" title="Uzaklaştır"></button><button data-ico="plus" id="more" title="Yakınlaştır"></button></div>
+<footer><div class="row"><h3>Zaman çizelgesi</h3><span id="length"></span><div class="spacer"></div><span class="muted" id="timelineFps">30 fps</span><button data-ico="small" id="less" title="Uzaklaştır"></button><button data-ico="plus" id="more" title="Yakınlaştır"></button></div>
 <div id="track"><div id="ruler"></div><div id="blocks"></div><canvas id="wave"></canvas><div id="needle"></div></div></footer>
 <dialog id="recording">
 <h2 id="recStatus">Ses kaydı</h2><p id="recText"></p><output id="recTime"></output><meter id="recLevel" value="0" min="0" max="1" low=".1" high=".94" optimum=".6"></meter>
@@ -169,6 +170,26 @@
 <p id="noteWarning" role="alert"></p>
 <button class="main" id="insertNote">Listeye ekle</button>
 </dialog>
+<dialog id="workshop">
+<div class="row"><h2>YAML atölyesi</h2><span class="spacer"></span><button id="yamlImport">Dosya aç</button><button id="yamlSave">YAML indir</button><button id="yamlJson">JSON indir</button><button data-close aria-label="Kapat">✕</button></div>
+<input id="yamlFile" type="file" accept=".yml,.yaml" hidden>
+<div class="yamlGrid">
+<section>
+<div class="row"><button id="yamlExample">Örnek</button><button id="yamlUndo">Geri al</button><button id="yamlCapture">Açık projeden al</button><span class="spacer"></span><button id="yamlPreview">Önizle</button></div>
+<textarea id="yamlText" wrap="off" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="YAML yapılandırması"></textarea>
+</section>
+<section>
+<div class="row"><label for="yamlObject">Model</label><select class="grow" id="yamlObject"></select><button id="yamlObj">OBJ indir</button></div>
+<div class="yamlStage"><canvas id="yamlFrame" width="960" height="540"></canvas></div>
+<div class="row"><select class="grow" id="yamlScene" aria-label="Sahneyi önizle"></select><input id="yamlSeek" aria-label="Sahne zamanı" type="range" min="0" max="100" value="60"></div>
+<p id="yamlSize"></p><p id="yamlOverlap" hidden role="status"></p>
+<div id="yamlActions" class="row"><button id="yamlScript">Senaryo üret</button><button id="yamlBuild">3D üret</button><button id="yamlCancel" hidden>İptal</button></div>
+<p id="yamlMode"></p>
+<div class="row"><button id="yamlInsert">Sahneyi ekle</button><button class="main" id="yamlApply">Projeye uygula</button></div>
+</section>
+</div>
+<p id="yamlReport" role="status"></p>
+</dialog>
 <dialog id="writer"><div class="row"><h2>Metinden sahneler oluştur</h2><span class="spacer"></span><button data-close>✕</button></div>
 <p>Paragrafları boş satırla ayır. Her paragrafın ilk satırı başlık olur. Süreler sözcük sayısından tahmin edilir. Onay verdiğinde açık projenin yerini alır.</p><textarea id="notes" rows="10" placeholder="İlk başlık&#10;Bu sahnede anlatacağın fikir.&#10;&#10;İkinci başlık&#10;Anlatımın devamı."></textarea>
 <p>İstersen ChatGPT’ye vereceğin komutu kopyala ve gelen JSON’u yukarıya yapıştır. Otomatik internet araması yapılmaz.</p>
@@ -180,4 +201,4 @@
 <div class="row"><button id="getSrt">SRT indir</button><button id="credits" hidden>Kaynakları indir</button></div><progress hidden id="meter" max="100"></progress><p id="report"></p><div class="row"><button id="cancel" hidden>İptal</button><button id="start" class="main" data-ico="download">MP4 oluştur</button><a id="download" hidden>MP4 indir</a></div>
 </dialog><div id="toast" hidden></div>
 <input type="file" id="objFile" accept=".obj,.glb,.gltf,.bin,.stl" multiple hidden><input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><input type="file" id="voiceFile" accept="audio/*" hidden><input type="file" id="musicFile" accept="audio/*" hidden><input type="file" id="dataFile" accept=".json,.sahne" hidden>
-<script src="audio.js"></script><script src="polka.js"></script><script src="lessons.js"></script><script src="motion.js"></script><script src="meshio.js"></script><script src="model.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="record.js"></script><script src="research.js"></script><script src="stock.js"></script><script src="producer.js"></script><script src="workspace.js"></script></body></html>
+<script src="audio.js"></script><script src="polka.js"></script><script src="lessons.js"></script><script src="motion.js"></script><script src="meshio.js"></script><script src="jsyaml.js"></script><script src="recipe.js"></script><script src="model.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="record.js"></script><script src="research.js"></script><script src="stock.js"></script><script src="producer.js"></script><script src="workspace.js"></script><script src="workshop.js"></script></body></html>

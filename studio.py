@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import mimetypes, importlib.util
 ROOT=Path(__file__).resolve().parent
 WEB=ROOT/'web'
+LOCAL_YAML=ROOT/'studio.local.yaml'
 OUT=ROOT/'output'
 OUT.mkdir(exist_ok=True)
 sys.path.insert(0,str(ROOT/'.deps'))
@@ -95,9 +96,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.host_ok():return self.send_error(403)
         k=self.path.split('?')[0].lstrip('/') or 'index.html'
+        if k=='settings.yaml':
+            config=LOCAL_YAML if LOCAL_YAML.is_file() else WEB/'studio.yaml'
+            if config.stat().st_size>4500000:return self.send_error(413)
+            return self.send(config.read_bytes(),'text/plain;charset=utf-8')
         if k=='status':return self.send({'tts':CAN_TTS or voice_assets.available(),'piper':CAN_TTS,'espeak':voice_assets.available(),'whisper':assistant_local.installed(),'mp4':bool(FF)})
         if re.fullmatch('Sahne-[0-9]{8}-[0-9]{6}-[a-f0-9]{5}[.]mp4',k):p=OUT/k
-        elif k in {'meshio.js','research.js','stock.js','producer.js','motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
+        elif k in {'jsyaml.js','recipe.js','workshop.js','jsyaml.LICENSE.txt','studio.yaml','meshio.js','research.js','stock.js','producer.js','motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
         else:return self.send_error(404)
         if not p.is_file():return self.send_error(404)
         self.headers_out({'js':'text/javascript','ttf':'font/ttf','mp3':'audio/mpeg'}.get(p.suffix[1:]) or mimetypes.guess_type(k)[0] or 'application/octet-stream',p.stat().st_size)
@@ -108,6 +113,9 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get('Content-Length',0))
             if not 0<=n<=65000000:raise ValueError('Veri boyutu yüksek.')
             b=self.rfile.read(n);cmd,*parts=self.path[1:].split('/')
+            if cmd=='ai':
+                if len(b)>64000:raise ValueError('Üretim isteği çok uzun.')
+                return self.send(assistant_local.request(json.loads(b)))
             if cmd=='plan':return self.send(assistant_local.draft(json.loads(b)['notes']))
             if cmd=='whisper':return self.send(assistant_local.captions(b,parts[0]))
             if cmd=='ses':

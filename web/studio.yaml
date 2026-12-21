@@ -1,0 +1,90 @@
+version: 1
+ollama:
+  model: qwen3:4b-instruct
+  temperature: 0.15
+  seed: 42
+  context: 4096
+  max_tokens: 1600
+  timeout: 240
+
+project:
+  brand: ATÖLYE
+  title: Deniz feneri
+  ratio: land
+  color: deniz
+  music: tema
+  volume: 18
+  duck: true
+  captions: true
+  fade: true
+  progress: true
+
+render:
+  resolution: 1080
+  fps: 30
+
+defaults:
+  sure: 6
+  lang: tr
+  enhance: true
+  volumeV: 100
+  aci: 24
+  egim: 12
+  donus: 42
+  hareket: turn
+  yakin: 108
+
+script:
+  topic: Deniz feneri nasıl çalışır?
+  notes: |
+    Deniz fenerleri kıyıdaki önemli noktaları işaretler.
+    Kulenin yüksekliği ışığın daha uzaktan görülmesine yardımcı olur.
+    Farklı yanıp sönme düzenleri denizcilerin fenerleri ayırt etmesini sağlar.
+  language: Türkçe
+  system: Her sahnede bir notu sade Türkçeyle anlat. Başlıkları kısa tut. Her metin ve konuşma tek cümle olsun.
+  count: 3
+  seconds: 6
+  types: [type]
+  model: fener
+  overrides:
+    - {etiket: "01   /   YAPI", hareket: assemble, ayrim: 50}
+    - {etiket: "02   /   KULE", aci: 66, egim: 10}
+    - {etiket: "03   /   IŞIK", aci: 108, egim: 6}
+
+models:
+  fener:
+    prompt: >-
+      A small lighthouse with four centered, vertically stacked parts.
+      A wide cylindrical stone base, a tall narrow cylinder tower,
+      a short cylindrical lantern and a conical roof. Parts touch.
+      The total height is about 10 units. Use these names in order: Taban, Kule, Fener, Çatı.
+    system: Create a simple 3D assembly with exact contact between adjacent parts.
+    shapes: [cylinder, cone]
+    max_parts: 4
+    unit: m
+    scale: 1
+    layout: stack-y
+    gap: 0
+    round: true
+    segments: 32
+    palette: ["#64748b", "#f0e5cc", "#ffc24b", "#e55343"]
+    parts:
+      - {name: Taban, shape: cylinder, size: [4, 1, 4], at: [0, 0.5, 0]}
+      - {name: Kule, shape: cylinder, size: [2.4, 6, 2.4], at: [0, 4, 0]}
+      - {name: Fener, shape: cylinder, size: [2, 1.5, 2], at: [0, 7.75, 0]}
+      - {name: Çatı, shape: cone, size: [3, 1.5, 3], at: [0, 9.25, 0]}
+
+scenes:
+  - model: fener
+    baslik: Kıyıdaki ışık
+    metin: Deniz fenerleri kıyıdaki önemli noktaları işaretler.
+    hareket: assemble
+    ayrim: 65
+  - model: fener
+    baslik: Kule neden yüksek?
+    metin: Yüksekteki ışık daha uzaktan görülebilir.
+    parca: 1
+  - model: fener
+    baslik: Her fenerin bir ritmi var
+    metin: Yanıp sönme düzeni denizcilerin fenerleri ayırt etmesine yardımcı olur.
+    parca: 2

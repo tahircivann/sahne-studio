@@ -23,6 +23,8 @@ def build():
     assets = {
         "polski.json": json.loads(text("polski.json")),
         "blender.sahne": json.loads(text("blender.sahne")),
+        "recipe": text("studio.yaml"),
+        "yamlLicense": text("jsyaml.LICENSE.txt"),
         "land": json.loads(text("land.json")),
         "theme": "data:audio/mpeg;base64," + encoded("tema.mp3"),
         "fontLicense": text("OFL.txt"),

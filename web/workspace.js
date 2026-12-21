@@ -39,7 +39,7 @@ function wireExtras(){
  $('ollama').onclick=async()=>{
   const el=$('ollama');el.disabled=true;$('noteError').textContent='Yerel modelden taslak bekleniyor…';
   try{
-   const r=await post('plan',JSON.stringify({notes:$('notes').value}));
+   const r=await scriptFromNotes($('notes').value);
    validate(r);$('notes').value=JSON.stringify(r,null,2);$('noteError').textContent='Taslağı kontrol et. Projen henüz değişmedi.'
   }catch(e){$('noteError').textContent=e.message}
   finally{el.disabled=false}

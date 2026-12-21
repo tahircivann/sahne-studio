@@ -135,10 +135,13 @@ function hardware(){
 function parseObj(text){
  if(customCache?.text===text)return customCache.parts;
  if(!text||text.length>3000000)throw Error('OBJ en fazla 3 MB olabilir.');
- let pts=[],list=[],name='Model',obj=null,triangles=0,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+ let material=null,pts=[],list=[],name='Model',obj=null,triangles=0,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
  for(let line of text.split(/\r?\n/)){
   const [cmd,...args]=line.split('#')[0].trim().split(/\s+/);
-  if(cmd==='o'||cmd==='g'){name=args.join(' ').slice(0,40)||'Parça';obj=null}
+  if(cmd==='o'||cmd==='g'){name=args.join(' ').slice(0,40)||'Parça';obj=null;material=null}
+  else if(cmd==='usemtl'&&/^sahne_[0-9a-f]{6}$/i.test(args[0])){
+   material=args[0].slice(6).match(/../g).map(v=>parseInt(v,16)/255)
+  }
   else if(cmd==='v'){
    const v=args.slice(0,3).map(Number);
    if(v.length!==3||!v.every(x=>Number.isFinite(x)&&Math.abs(x)<1e10))throw Error('OBJ koordinatları geçersiz.');
@@ -146,7 +149,7 @@ function parseObj(text){
   }else if(cmd==='f'&&args.length>=3){
    if(!obj){
     if(list.length>=64)throw Error('En fazla 64 parça kullanılabilir.');
-    obj=mesh(name,palette[list.length%palette.length],.24);list.push(obj);obj.bounds=[[Infinity,Infinity,Infinity],[-Infinity,-Infinity,-Infinity]]
+    obj=mesh(name,material||palette[list.length%palette.length],.24);list.push(obj);obj.bounds=[[Infinity,Infinity,Infinity],[-Infinity,-Infinity,-Infinity]]
    }
    const poly=args.map(e=>{
     const i=Number(e.split('/')[0]),v=pts[i<0?pts.length+i:i-1];if(!v)throw Error('OBJ yüzey dizini hatalı.');
@@ -182,17 +185,57 @@ function upload(parts){
  });activeMeshes=parts
 }
 function smooth(x){x=clip(x);return x*x*(3-2*x)}
+// Orthographic depth buffer for OBJ previews on devices without WebGL 2.
+// Share the camera, normalization and part transforms with the WebGL renderer.
+function rasterizer(px,zoom,yaw,pitch){
+ const ctx=view.getContext('2d'),image=ctx.createImageData(px,px);
+ const depth=new Float32Array(px*px).fill(-Infinity);
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ function project(x,y,z){
+  const u=cy*x+sy*z,v=cy*z-sy*x;
+  return [u,cp*y-sp*v,sp*y+cp*v]
+ }
+ function draw(part,delta,focus){
+  const p=part.data;
+  function point(i){
+   const [x,y,z]=project(p[i]+delta[0],p[i+1]+delta[1],p[i+2]+delta[2]);
+   return [(1+x*zoom)*px/2-.5,(1-y*zoom)*px/2-.5,z]
+  }
+  for(let i=0;i<p.length;i+=18){
+   const [x,y,z]=point(i),[u,v,w]=point(i+6),[a,b,c]=point(i+12);
+   const area=(u-x)*(b-y)-(v-y)*(a-x);
+   if(Math.abs(area)<1e-8)continue;
+   const [nx,ny,nz]=project(p[i+3],p[i+4],p[i+5]);
+   const light=.56+.57*Math.max(0,-.52*nx+.61*ny+.60*nz);
+   const shine=42*Math.pow(Math.max(0,-.29*nx+.34*ny+.89*nz),22);
+   const rgb=part.color.map((v,k)=>255*v*light+shine+(focus?[30,17,0][k]:0));
+   const left=Math.max(0,Math.ceil(Math.min(x,u,a))),right=Math.min(px-1,Math.floor(Math.max(x,u,a)));
+   const top=Math.max(0,Math.ceil(Math.min(y,v,b))),bottom=Math.min(px-1,Math.floor(Math.max(y,v,b)));
+   for(let j=top;j<=bottom;j++)for(let k=left;k<=right;k++){
+    const t=((k-x)*(b-y)-(j-y)*(a-x))/area,r=((u-x)*(j-y)-(v-y)*(k-x))/area;
+    if(t< -1e-6||r< -1e-6||t+r>1.000001)continue;
+    const d=z+t*(w-z)+r*(c-z),idx=j*px+k;
+    if(d<=depth[idx])continue;
+    depth[idx]=d;
+    for(let n=0;n<3;n++)image.data[idx*4+n]=rgb[n];
+    image.data[idx*4+3]=255
+   }
+  }
+ }
+ return {draw,finish:()=>ctx.putImageData(image,0,0)}
+}
 function paint3D(ctx,s,u,x,y,tall,q,accent){
  if(!gl&&!failed)start();
- if(failed||!gl){ctx.fillStyle='#ffbb80';ctx.font='22px Manrope';ctx.textAlign='center';ctx.fillText('WebGL 2 desteği gerekli',x,y);return}
+ const cpu=!gl&&!s.section&&s.obj;
+ if(!cpu&&(failed||!gl)){ctx.fillStyle='#ffbb80';ctx.font='22px Manrope';ctx.textAlign='center';ctx.fillText('WebGL 2 desteği gerekli',x,y);return}
  const size=tall?498:588,px=Math.round(size*q);
- if(view.width!==px){view.width=px;view.height=px;gl.viewport(0,0,px,px)}
- gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ if(view.width!==px){view.width=px;view.height=px;if(!cpu)gl.viewport(0,0,px,px)}
+ if(!cpu)gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const parts=s.obj?parseObj(s.obj):(built??=hardware());
- upload(parts);
+ if(!cpu)upload(parts);
  const pose=Motion.pose(s,u);
  x+=pose.x;y+=pose.y;
- gl.uniform4f(loc.plane,+(s.section==='X'),+(s.section==='Y'),+(s.section==='Z'),s.section?s.plane/100:1);
+ if(!cpu)gl.uniform4f(loc.plane,+(s.section==='X'),+(s.section==='Y'),+(s.section==='Z'),s.section?s.plane/100:1);
  const m=s.hareket,z=smooth((u-.12)/.74);
  const sep=(m==='turn'?0:m==='explode'?z:m==='assemble'?1-z:1)*s.ayrim/100;
  const yaw=(s.aci+u*s.donus+pose.yaw)*rad,pitch=s.egim*rad;
@@ -213,18 +256,22 @@ function paint3D(ctx,s,u,x,y,tall,q,accent){
  }
  const basis=s.obj?1.54+sep*.82:m==='bolt'?2.17-z*.40:m==='nut'?2.06-z*.32:1.75+Math.max(0,sep* .81)*Number(common.includes(m));
  const zoom=s.yakin*pose.zoom/10000/basis;
- gl.uniform2f(loc.angle,yaw,pitch);gl.uniform1f(loc.zoom,zoom);
+ const raster=cpu?rasterizer(px,zoom,yaw,pitch):null;
+ if(!cpu){gl.uniform2f(loc.angle,yaw,pitch);gl.uniform1f(loc.zoom,zoom)}
  const origin=m==='bolt'&&!s.obj?.52*down:0;
  let pin;
  parts.forEach((part,i)=>{
   if(hide.includes(i))return;
   const dir=s.obj&&focus>=0&&focus<parts.length&&s.eksen!=='all'?(i===focus?(s.eksen==='auto'?part.dir:axes[s.eksen]):[0,0,0]):part.dir;
   const delta=s.obj?dir.map(v=>v*sep*.77):[i===2?shift:0,d[i]+origin,0];
-  const a=drawList[i];gl.bindVertexArray(a.vao);
-  gl.uniform3fv(loc.delta,delta);gl.uniform1f(loc.spin,!s.obj&&i>=4?spin:0);
-  gl.uniform3fv(loc.color,part.color);gl.uniform1f(loc.metal,part.metal);gl.uniform1f(loc.focus,i===focus?1:0);
-  gl.uniform1f(loc.ao,!s.obj&&[1,2].includes(i)?clip(1-Math.abs(d[3]-d[i])*2):0);
-  gl.drawArrays(gl.TRIANGLES,0,a.n);
+  if(cpu)raster.draw(part,delta,i===focus);
+  else{
+   const a=drawList[i];gl.bindVertexArray(a.vao);
+   gl.uniform3fv(loc.delta,delta);gl.uniform1f(loc.spin,!s.obj&&i>=4?spin:0);
+   gl.uniform3fv(loc.color,part.color);gl.uniform1f(loc.metal,part.metal);gl.uniform1f(loc.focus,i===focus?1:0);
+   gl.uniform1f(loc.ao,!s.obj&&[1,2].includes(i)?clip(1-Math.abs(d[3]-d[i])*2):0);
+   gl.drawArrays(gl.TRIANGLES,0,a.n);
+  }
   if(focus===i){
    const reach=[.25,.64,.65,.406,.33][i]||0;
    const b=s.obj?part.mid:[reach*Math.cos(yaw),[-.785,-.29,.02,.12,.526][i]||0,reach*Math.sin(yaw)];
@@ -232,6 +279,7 @@ function paint3D(ctx,s,u,x,y,tall,q,accent){
    pin=[x+(X*Math.cos(yaw)+Z*Math.sin(yaw))*size*.5*zoom,y-(Y*Math.cos(pitch)-(-X*Math.sin(yaw)+Z*Math.cos(yaw))*Math.sin(pitch))*size*.5*zoom,part.name]
   }
  });
+ raster?.finish();
  ctx.save();ctx.translate(x,y);
  ctx.strokeStyle=accent+'28';ctx.lineWidth=1.2;
  for(let j=0;j<4;j++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.arc(0,0,size*.47,-.57,.57);ctx.stroke()}

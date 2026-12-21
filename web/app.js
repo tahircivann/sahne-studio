@@ -49,6 +49,7 @@ function validate(obj){
  b.title=str(obj.title||'Yeni video',64);b.brand=str(obj.brand||obj.kanal||'İZİNİ SÜR',29);
  if(Object.hasOwn(colors,obj.color))b.color=obj.color;
  for(let k of ['captions','fade','progress'])if(typeof obj[k]==='boolean')b[k]=obj[k];
+ if(obj.render)b.render={resolution:[720,1080,2160].includes(obj.render.resolution)?obj.render.resolution:1080,fps:obj.render.fps===60?60:30};
  b.duck=obj.duck!==false;b.ratio=obj.ratio==='tall'?'tall':'land';b.volume=clip(Number(obj.volume??32)||0,0,100);
  b.custom=typeof obj.custom==='string'&&obj.custom.startsWith('data:audio/')?obj.custom:'';
  b.music=['none','tema','custom'].includes(obj.music)?obj.music:'tema';
@@ -73,7 +74,12 @@ async function readImages(obj,signal){
  signal?.throwIfAborted();images.clear();for(const [k,v] of ready)images.set(k,v)
 }
 async function load(obj,signal){
- stop();let b=validate(obj);await readImages(b,signal);p=b;idx=0;t=0;buffers.clear();setup();saveNow()
+ stop();let b=validate(obj);await readImages(b,signal);p=b;idx=0;t=0;buffers.clear();
+ const settings=p.render||{resolution:1080,fps:30};
+ $('resolution').value=window.pack?Math.min(settings.resolution,1080):settings.resolution;
+ $('fps').value=window.pack?30:settings.fps;
+ $('timelineFps').textContent=$('fps').value+' fps';
+ setup();saveNow()
 }
 let thumbs=[];
 function thumb(i){
@@ -396,7 +402,7 @@ $('start').onclick=async()=>{
  $('start').hidden=$('closeRender').hidden=$('download').hidden=true;$('meter').hidden=$('cancel').hidden=false;
  $('meter').value=0;$('report').textContent='Sesler birleştiriliyor…';
  try{
-  if(p.scenes.some(s=>s.tip==='model')&&!Model3D.available())throw Error('3D için WebGL 2 etkin olmalı.');
+  if(p.scenes.some(s=>s.tip==='model'&&(!s.obj||s.section))&&!Model3D.available())throw Error('3D için WebGL 2 etkin olmalı.');
   if(p.scenes.some(s=>s.tip==='image'&&!s.pic))throw Error('Fotoğraf şablonuna görsel ekle.');
   let size=+$('resolution').value,w=size*16/9,c=p.ratio==='land'?sheet(w,size):sheet(size,w),fps=+$('fps').value,n=Math.round(total()*fps);
   if(window.pack){await recordBrowser(c);return}
@@ -429,7 +435,7 @@ async function boot(){
    $('formatNote').textContent='Tarayıcı kaydı • WebM • 30 fps hedefi. Kayıt bitene kadar sekmeyi ön planda tut.';$('menu').querySelector('p').textContent='Yerel dosya kaydı tarayıcıya göre değişir. Kapatmadan önce projeyi indir.';
   }
   if(!cap.mp4){$('export').disabled=true;toast('FFmpeg yok. kur.py çalıştır.')}
-  wireExtras();await wireProducer(wireStock());await load(last||(Model3D.available()?howTo():demo()));if(!Model3D.available())toast('3D için tarayıcıda WebGL 2 ve donanım hızlandırmayı aç.');
+  wireWorkshop();wireExtras();await wireProducer(wireStock());await load(last||(Model3D.available()?howTo():demo()));if(!Model3D.available())toast('Cıvata ve kesit için WebGL 2 gerekli. OBJ önizlemesi kullanılabilir.');
  }catch(e){console.error(e);toast('Açılış sorunu • '+e.message);setup()}
  finally{document.body.inert=false}
 }
