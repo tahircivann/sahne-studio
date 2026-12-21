@@ -13,10 +13,10 @@
 ## Sonraki geliştirme sırası
 
 1. #3 GLB, glTF, STL ve FBX aktarımı için örnekler ve Blender dönüştürücüsü.
-2. #6 Kaynaklı araştırma, iddia ve tarih kontrolü, editör seçimi.
+2. #6 Vikipedi araması ve editör seçimi eklendi. Bağımsız kaynak karşılaştırması, yayın tarihleri ve çelişki uyarıları kaldı.
 3. #7 Kullanım hakları ve atıf bilgileriyle medya arama.
 4. #8 Yerel model üretimi ve sahneye almadan önce inceleme.
-5. #9 Onaylanan konudan MP4 ve SRT üretimi, başarısız aşamayı yeniden çalıştırma.
+5. #9 Seçilen metinlerden sesli video ve SRT akışı eklendi. Otomatik medya eşleştirme ve aşama bazlı kalıcı devam özelliği kaldı.
 6. #10 Çok katmanlı zaman çizelgesi ve bağımsız video kırpma.
 7. #12 Malzeme, metaliklik, pürüzlülük ve normal haritası.
 8. #17 Onaylı YouTube yüklemesi, özel görünürlük ve iptal testi.

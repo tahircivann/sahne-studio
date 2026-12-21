@@ -85,7 +85,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200);self.send_header('Content-Type',typ)
         self.send_header('Content-Length',str(n));self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Security-Policy',"default-src 'self'; connect-src 'self' https://tr.wikipedia.org; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers()
     def send(self,data,typ='application/json'):
         if not isinstance(data,bytes):data=json.dumps(data,ensure_ascii=False).encode()
@@ -95,9 +95,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.host_ok():return self.send_error(403)
         k=self.path.split('?')[0].lstrip('/') or 'index.html'
-        if k=='status':return self.send({'tts':CAN_TTS or voice_assets.available(),'espeak':voice_assets.available(),'whisper':assistant_local.installed(),'mp4':bool(FF)})
+        if k=='status':return self.send({'tts':CAN_TTS or voice_assets.available(),'piper':CAN_TTS,'espeak':voice_assets.available(),'whisper':assistant_local.installed(),'mp4':bool(FF)})
         if re.fullmatch('Sahne-[0-9]{8}-[0-9]{6}-[a-f0-9]{5}[.]mp4',k):p=OUT/k
-        elif k in {'motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
+        elif k in {'producer.js','motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
         else:return self.send_error(404)
         if not p.is_file():return self.send_error(404)
         self.headers_out({'js':'text/javascript','ttf':'font/ttf','mp3':'audio/mpeg'}.get(p.suffix[1:]) or mimetypes.guess_type(k)[0] or 'application/octet-stream',p.stat().st_size)
@@ -113,7 +113,8 @@ class Handler(BaseHTTPRequestHandler):
             if cmd=='ses':
                 payload=json.loads(b)
                 language=payload.get('lang','tr')
-                if voice_assets.available() or language!='tr':
+                if payload.get('engine')=='piper' and language=='tr':audio=speak(payload['text'])
+                elif voice_assets.available() or language!='tr':
                     audio=voice_assets.synthesize(payload['text'],language)
                 else:audio=speak(payload['text'])
                 return self.send(audio,'audio/wav')

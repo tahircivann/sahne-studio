@@ -4,6 +4,14 @@ Sahne Studio, Türkçe anlatımlı eğitim videoları ve 3D montaj dersleri haz�
 
 ![3D montaj düzenleyicisi ve zaman çizelgesi](docs/studio.png)
 
+## Konudan video
+
+1. **Konudan video** ile konu başlığını gir. **Kaynak ara** başlığı Türkçe Vikipedi’ye yollar. Arama yanıt vermezse aynı başlığın maddesine bakar. Kendi notlarınla çevrimdışı da çalışabilirsin.
+2. **Kaynağı oku** ile bilginin bağlamını ve güncelliğini incele. Gösterilen tarih madde sürümüne aittir. Sistem çelişki kontrolü yapmaz. Yalnız kullanacağın cümleleri seç, düzenle ve sıralarını kontrol et. Her seçili cümle bir sahne olur.
+3. Kendi sesini kullanmak için tüm cümleleri sırayla tek dosyaya oku. Aralarında en az birer saniye bekle. İlk kanaldaki en uzun sessizlikler sınır olarak alınır. **Editörde incele** ile kesimleri dinle. Gerekirse ilgili sahneyi yeniden kaydet. Tek dosya sınırı 35 MB ve 10 dakika, sahne başına en fazla 59 saniyedir.
+4. Yerel kurulumda eSpeak NG veya isteğe bağlı Piper DFKI seçebilirsin. Piper denemesi için `python3 ses_kur.py` çalıştır ve sunucuyu yeniden başlat. Lisans gereği bu sesi ticari videolarda kullanmadan önce ayrıca izinleri doğrula. Canlı sürüm kendi ses kaydın veya müzikli yazıyla çalışır.
+5. Önce açık projeyi indir. **Onayla ve video üret** yeni projeyi açar ve varsayılan ayarlarla dışa aktarır. Tarayıcıda sekmeyi açık tut. Çıktı başarısız olursa düzenleyicideki projeden tekrar dışa aktar. SRT ve kaynak dosyası ayrı indirilir. Vikipedi metnini kullanırken [atıf ve aynı lisansla paylaşım koşullarına](https://creativecommons.org/licenses/by-sa/4.0/deed.tr) uy. Kaynak dosyasını gözden geçirip uygun atfı yayın açıklamana ekle.
+
 ## Kanal ve kayıt
 
 **Şablonlar** bölümünden Mavi gezegen belgeseli, Python dersi, 3D montaj veya Parkta Lehçe çizgi filmi seç. Kod örnekleri animasyon olarak gösterilir. Çizgi filmde yedi Lehçe cümle, Türkçe anlamları ve mekanik örnek sesler bulunur. [Blender mini sehpa projesi](docs/blender.md) ayrıca açılabilir.
@@ -16,7 +24,7 @@ Tarayıcı sürümü WebM, SRT, WAV ve 1280 × 720 PNG kapak oluşturur. Yerel s
 
 - [eSpeak NG kurulum ve lisans bilgileri](docs/voices.md) Türkçe ve Lehçe ses üretimini açıklar. Kuruluysa Piper yerine bu motor kullanılır.
 - Altyazı için `python3 whisper_kur.py` çalıştır ve stüdyoyu yeniden başlat. İlk kurulum internet ister. [Whisper Tiny](https://huggingface.co/Systran/faster-whisper-tiny) bilgisayarda çalışır. Ses ekledikten sonra **Whisper ile altyazı çıkar** düğmesini kullan. Yazım ve zamanları kontrol et, ardından **Tasarım** sekmesinden SRT indir.
-- Senaryo için Ollama kur ve `ollama pull qwen2.5:3b` çalıştır. Yerel hizmeti başlat. Başka model için sunucuyu başlatmadan önce `SAHNE_MODEL` ayarla. **Metinden oluştur** içinde notlarını girip **Ollama taslağı** seç. Çıktıyı kontrol etmeden projeyi değiştirme.
+- Senaryo için Ollama kur ve `ollama pull qwen2.5:3b` çalıştır. Yerel hizmeti başlat. Başka model için sunucuyu başlatmadan önce `SAHNE_MODEL` ayarla. **Konudan video → Metinden oluştur** içinde notlarını girip **Ollama taslağı** seç. Çıktıyı kontrol etmeden projeyi değiştirme.
 
 [Yapılacaklar ve doğrulama listesi](docs/backlog.md)
 

@@ -61,7 +61,7 @@ function validate(obj){
   for(const [k,l,h] of [['gravity',.1,30],['elastic',0,98],['balls',1,18]])if(Number.isFinite(s[k]))o[k]=clip(s[k],l,h);
   if(/^data:image\/(png|jpeg|webp);base64,/.test(s.pic))o.pic=s.pic;
   if(/^data:audio\//.test(s.voice))o.voice=s.voice;
-  o.sure=s.sure;o.crop=!!s.crop;return o
+  o.reference=Producer.citation(s.reference);o.sure=s.sure;o.crop=!!s.crop;return o
  });return b
 }
 async function readImages(obj){
@@ -374,7 +374,7 @@ async function recordBrowser(c){
 $('export').onclick=()=>{
  stop();$('meter').hidden=$('download').hidden=true;$('report').textContent='';
  $('renderInfo').textContent=p.title+'  •  '+fmt(total())+' saniye  •  '+(p.ratio==='land'?'16∶9':'9∶16');
- $('render').showModal()
+ $('credits').hidden=!Producer.credits(p);$('render').showModal()
 };
 $('render').oncancel=e=>{if(busy)e.preventDefault()};
 $('cancel').onclick=()=>cancelled=true;
@@ -417,7 +417,7 @@ async function boot(){
    $('formatNote').textContent='Tarayıcı kaydı • WebM • 30 fps hedefi. Kayıt bitene kadar sekmeyi ön planda tut.';$('menu').querySelector('p').textContent='Yerel dosya kaydı tarayıcıya göre değişir. Kapatmadan önce projeyi indir.';
   }
   if(!cap.mp4){$('export').disabled=true;toast('FFmpeg yok. kur.py çalıştır.')}
-  wireExtras();await load(last||(Model3D.available()?howTo():demo()));if(!Model3D.available())toast('3D için tarayıcıda WebGL 2 ve donanım hızlandırmayı aç.');
+  wireExtras();wireProducer();await load(last||(Model3D.available()?howTo():demo()));if(!Model3D.available())toast('3D için tarayıcıda WebGL 2 ve donanım hızlandırmayı aç.');
  }catch(e){console.error(e);toast('Açılış sorunu • '+e.message);setup()}
  finally{document.body.inert=false}
 }
