@@ -1,0 +1,11 @@
+{
+  "title":"Sayıların dili",
+  "brand":"İZİNİ SÜR",
+  "ratio":"tall",
+  "scenes":[
+    {"tip":"type","sure":4,"baslik":"Fiyat başa döner mi?","etiket":"GÜNLÜK MATEMATİK","metin":"Önce yüzde 20 zam, sonra yüzde 20 indirim."},
+    {"tip":"date","sure":5,"baslik":"100 TL ile başla.","etiket":"İLK ADIM","metin":"Yüzde 20 artış, fiyata 20 lira ekler.","vurgu":"120 TL"},
+    {"tip":"date","sure":5,"baslik":"Şimdi indirim zamanı.","etiket":"İKİNCİ ADIM","metin":"120 liranın yüzde 20’si 24 lira. İndirim sonrası fiyat 96 lira.","vurgu":"96 TL"},
+    {"tip":"type","sure":4,"baslik":"Neden 4 TL azaldı?","etiket":"SONUÇ","metin":"Çünkü iki yüzdeyi farklı fiyatlar üzerinden hesapladık."}
+  ]
+}

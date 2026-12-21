@@ -1,0 +1,35 @@
+# Yerel kurulum ve ses modelleri
+.deps/
+.venv/
+__pycache__/
+*.py[cod]
+voices/
+*.onnx
+*.onnx.json
+node_modules/
+
+# Saklanan videolar ve kişisel projeler
+output/
+data/
+*.mp4
+*.webm
+*.wav
+*.sahne
+!Sehpa.sahne
+
+# Taşınabilir sürümün derleme çıktıları
+/Sahne-3D.html
+/Sahne-Tasinabilir.html
+dist/
+*.zip
+*.bundle
+
+# Makineye özel yapılandırma
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+.vscode/
+.idea/

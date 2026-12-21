@@ -1,0 +1,413 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={folder:'M3 19V5H9L11 7H21V19Z',wand:'M3 21L15 9M6 17L8 19M13 3V7M11 5H15M19 11V17M16 14H22M6 6V12M3 9H9',download:'M12 3V15M7 10L12 15L17 10M4 16V21H20V16',upload:'M12 15V3M7 8L12 3L17 8M4 16V21H20V16',mic:'M9 5Q12 1 15 5V12Q12 16 9 12ZM5 11Q5 18 12 18T19 11M12 18V22',plus:'M4 12H20M12 4V20',small:'M4 12H20',copy:'M8 8H20V20H8ZM4 16V4H16',full:'M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15',prev:'M5 5V19M19 5L8 12L19 19Z',next:'M19 5V19M5 5L16 12L5 19Z',play:'M7 4L20 12L7 20Z',pause:'M8 5V19M16 5V19',vol:'M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q25 12 19 19',mute:'M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15',up:'M5 15L12 8L19 15',down:'M5 9L12 16L19 9',trash:'M3 6H21M6 6L7 21H17L18 6M9 6V3H15V6M10 10V17M14 10V17',photo:'M3 4H21V20H3ZM4 17L10 11L14 15L17 12L21 16M16 8H16.1'};
+function icon(el,name){
+ el.querySelector('svg')?.remove();el.classList.toggle('only',!el.textContent.trim());
+ el.insertAdjacentHTML('afterbegin','<svg width="16" height="16" viewBox="0 0 24 24" fill="'+(name==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>')
+}
+document.querySelectorAll('[data-ico]').forEach(x=>icon(x,x.dataset.ico));
+const empty=()=>({...Model3D.defaults(),tip:'type',baslik:'Yeni sahne',etiket:'BÖLÜM',sure:5,metin:'',deger:50,ikinci:80,kaynak:'',vurgu:'',speech:'',voice:'',pic:'',crop:false});
+const base=()=>({version:1,title:'Yeni proje',brand:'İZİNİ SÜR',color:'deniz',captions:true,progress:true,fade:true,ratio:'land',music:'tema',custom:'',volume:32,scenes:[empty()]});
+const demo=()=>({...base(),title:'Mavi gezegen',scenes:[
+ {tip:'globe',etiket:'BİLİM  /  DÜNYA',baslik:'Dünya’nın ne kadarı su?',metin:'İki farklı oran duyabilirsin. İkisi de doğru, çünkü farklı şeyleri ölçüyorlar.',sure:5.5,kaynak:'Harita • Natural Earth',speech:'Dünyanın ne kadarı su? Buna iki farklı yanıt duyabilirsin.'},
+ {tip:'ring',etiket:'01   /   YÜZEY ALANI',baslik:'Okyanusların kapladığı alan',metin:'Dünya yüzeyinin yaklaşık yüzde 71’i okyanuslarla kaplı.',deger:71,vurgu:'YÜZEYİN',sure:4.5,kaynak:'Kaynak • NASA, Earth Facts',speech:'Dünya yüzeyinin yaklaşık yüzde yetmiş biri okyanuslarla kaplı.'},
+ {tip:'ring',etiket:'02   /   SU MİKTARI',baslik:'Suyun çoğu nerede?',metin:'Gezegendeki suyun yaklaşık yüzde 97’si okyanuslarda bulunuyor.',deger:97,vurgu:'SUYUN',sure:5,kaynak:'Kaynak • NOAA, How much water is in the ocean?',speech:'Dünyadaki suyun ise yaklaşık yüzde doksan yedisi okyanuslarda bulunuyor.'},
+ {tip:'compare',etiket:'03   /   KARŞILAŞTIRMA',baslik:'Fark, soruda gizli.',metin:'İlk oran yüzey alanını, ikincisi toplam su miktarını esas alıyor.',deger:71,ikinci:97,sure:4.5,kaynak:'Kaynak • NASA ve NOAA',speech:'İlk oran yüzey alanını, ikincisi toplam su miktarını esas alıyor.'},
+ {tip:'globe',etiket:'BİR SONRAKİ HABERDE',baslik:'Neyin yüzdesi?',metin:'Bir oran gördüğünde önce hangi bütünden söz edildiğine bak.',sure:4.5,kaynak:'Harita • Natural Earth',speech:'Bir oran gördüğünde önce şunu sor. Neyin yüzdesi?'}
+].map(x=>({...empty(),...x}))});
+const howTo=()=>({...base(),title:'Cıvata montajı',brand:'ATÖLYE',fade:false,scenes:[
+ {hareket:'explode',baslik:'Bir cıvata nasıl takılır?',etiket:'3D  /  MONTAJ',metin:'İki plakayı birleştirmek için bir cıvata, bir düz pul ve bir somun kullanacağız.',aci:25,donus:38,sure:4},
+ {hareket:'align',baslik:'Delikleri hizala',etiket:'ADIM 01  /  HAZIRLIK',metin:'Plakaları üst üste getir. İki deliğin merkezini aynı eksende tut.',aci:36,egim:48,donus:-24,sure:3.7},
+ {hareket:'bolt',baslik:'Cıvatayı geçir',etiket:'ADIM 02  /  CİVATA',metin:'Cıvatayı alttan geçir. Başının alt plakaya tam oturduğunu kontrol et.',aci:21,egim:-16,donus:26,sure:4},
+ {hareket:'washer',baslik:'Düz pulu tak',etiket:'ADIM 03  /  PUL',metin:'Pulu dişli ucun üzerinden kaydır. Üst plakaya düz otursun.',aci:36,egim:22,donus:-28,sure:3.7},
+ {hareket:'nut',baslik:'Somunu tak',etiket:'ADIM 04  /  SOMUN',metin:'Standart sağ dişte somunu üstten bakınca saat yönünde çevir. İlk turlarda zorlanırsa geri al.',aci:18,egim:29,donus:9,sure:5},
+ {hareket:'turn',baslik:'Bağlantıyı kontrol et',etiket:'SON KONTROL',metin:'Pulun düz oturduğuna bak. Son sıkmada parçanın üreticisinin belirttiği torku kullan.',aci:28,egim:19,donus:98,sure:4.6}
+].map(x=>({...empty(),tip:'model',kaynak:'Temsili montaj  •  Ölçeksiz',...x}))});
+let p=howTo(),idx=0,t=0,db,saveTimer,toastTime,ac,mix,muted=false,playing=false,anim,zoom=1,cap={},busy=false,recorder;
+const cur=()=>p.scenes[idx],total=()=>duration(p),clocks=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(Math.floor(x%60)).padStart(2,'0');
+const fmtTime=x=>clocks(x)+'.'+Math.floor(x%1*10);
+function toast(text){$('toast').hidden=false;$('toast').textContent=text;clearTimeout(toastTime);toastTime=setTimeout(()=>$('toast').hidden=true,4200)}
+function fail(e){toast(e.message||String(e))}
+function dl(file,blob){let a=document.createElement('a');a.download=file;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function saveSoon(){
+ $('state').textContent='Kaydediliyor…';clearTimeout(saveTimer);
+ saveTimer=setTimeout(saveNow,360)
+}
+function saveNow(){
+ clearTimeout(saveTimer);
+ try{const tx=db.transaction('plans','readwrite');tx.objectStore('plans').put(p,'last');tx.oncomplete=()=>$('state').textContent='✓  Yerel kayıt';tx.onabort=()=>$('state').textContent='Kaydedilemedi · Dosya indir'}catch{$('state').textContent='Proje menüsünden indir'}
+}
+window.addEventListener('pagehide',saveNow);
+function loadDb(){return new Promise(ok=>{
+ const op=indexedDB.open('Sahne',1);op.onupgradeneeded=()=>op.result.createObjectStore('plans');
+ op.onerror=()=>ok();op.onsuccess=()=>{db=op.result;let r=db.transaction('plans').objectStore('plans').get('last');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}
+})}
+function validate(obj){
+ let b=base(),a=obj.scenes||obj.sahneler;
+ if(!Array.isArray(a)||!a.length||a.length>80)throw Error('1–80 sahne gir.');
+ const str=(s,n)=>String(s??'').slice(0,n);
+ b.title=str(obj.title||'Yeni video',64);b.brand=str(obj.brand||obj.kanal||'İZİNİ SÜR',29);
+ if(Object.hasOwn(colors,obj.color))b.color=obj.color;
+ for(let k of ['captions','fade','progress'])if(typeof obj[k]==='boolean')b[k]=obj[k];
+ b.ratio=obj.ratio==='tall'?'tall':'land';b.volume=clip(Number(obj.volume??32)||0,0,100);
+ b.custom=typeof obj.custom==='string'&&obj.custom.startsWith('data:audio/')?obj.custom:'';
+ b.music=['none','tema','custom'].includes(obj.music)?obj.music:'tema';
+ b.scenes=a.map((s,i)=>{
+  if(!s||typeof s.baslik!=='string'||!Number.isFinite(s.sure)||s.sure<1||s.sure>60)throw Error('Sahne '+(i+1)+' için başlık ve 1–60 sn arası süre gerekli.');
+  let o={...empty(),...Model3D.readProps(s)};o.tip=Object.hasOwn(names,s.tip)?s.tip:s.tip==='arsiv'?'date':'type';
+  for(let [k,n] of Object.entries({baslik:78,etiket:44,metin:176,kaynak:85,speech:380,vurgu:32}))o[k]=str(s[k],n);
+  for(let k of ['deger','ikinci'])o[k]=clip(Number(s[k]??50)||0,0,100);
+  if(/^data:image\/(png|jpeg|webp);base64,/.test(s.pic))o.pic=s.pic;
+  if(/^data:audio\//.test(s.voice))o.voice=s.voice;
+  o.sure=s.sure;o.crop=!!s.crop;return o
+ });return b
+}
+async function readImages(obj){
+ const ready=new Map();
+ for(let s of obj.scenes)if(s.pic&&!ready.has(s.pic)){let im=new Image();im.src=s.pic;await im.decode();ready.set(s.pic,im)}
+ images.clear();for(const [k,v] of ready)images.set(k,v)
+}
+async function load(obj){
+ stop();let b=validate(obj);await readImages(b);p=b;idx=0;t=0;buffers.clear();setup();saveNow()
+}
+let thumbs=[];
+function thumb(i){
+ const s=p.scenes[i],c=thumbs[i];c.width=p.ratio==='land'?256:144;c.height=p.ratio==='land'?144:256;
+ paint(c,p,Math.min(s.sure*.65,2.4),i);
+ let node=$('items').children[i];node.querySelector('span').textContent=s.baslik||'Başlıksız';
+ node.querySelector('em').textContent=String(i+1).padStart(2,'0')+'   /   '+fmt(s.sure)+' sn';
+ const el=$('blocks').children[i];el.style.width=(100*s.sure/total())+'%';el.querySelector('span').textContent=s.baslik;let copy=el.firstChild;copy.width=c.width;copy.height=c.height;copy.getContext('2d').drawImage(c,0,0)
+}
+function build(){
+ $('items').replaceChildren();$('blocks').replaceChildren();thumbs=[];
+ p.scenes.forEach((s,i)=>{
+  let button=document.createElement('button'),c=sheet(256,144);thumbs.push(c);
+  button.append(c);button.insertAdjacentHTML('beforeend','<div><span></span><em></em></div>');button.onclick=()=>jump(i);$('items').append(button);
+  let b=document.createElement('div');b.append(sheet(256,144),document.createElement('span'));$('blocks').append(b);thumb(i)
+ });$('count').textContent=p.scenes.length;timeline()
+}
+function timeline(){
+ $('track').style.width=100*zoom+'%';$('ruler').replaceChildren();
+ const step=Math.max(1,Math.ceil(total()/($('track').clientWidth/91)));
+ for(let j=0;j<total()-step*.28;j+=step){let l=document.createElement('span');l.style.left=100*j/total()+'%';l.textContent=clocks(j);$('ruler').append(l)}
+ p.scenes.forEach((s,i)=>{$('blocks').children[i].style.width=100*s.sure/total()+'%'});
+ $('length').textContent=fmt(total())+' sn';$('end').textContent=' / '+fmtTime(total());
+ waveform()
+}
+const sliders3=['aci','egim','donus','yakin','ayrim'];
+function sync3(){
+ const s=cur(),isModel=s.tip==='model';
+ $('modelUI').hidden=!isModel;$('picture').parentElement.hidden=isModel;
+ $('frame').classList.toggle('orbit',isModel);
+ if(!isModel)return;
+ $('cropLine').hidden=true;
+ const custom=!!s.obj;
+ const parts=custom?Model3D.parseObj(s.obj).map(a=>a.name):['Cıvata','Alt plaka','Üst plaka','Düz pul','Somun'];
+ $('objStatus').textContent=custom?'OBJ · '+parts.length+' parça':'Cıvata seti · 5 parça';
+ $('resetObj').disabled=!custom;
+ $('axisRow').hidden=!custom||s.parca<0||s.parca>=parts.length||s.hareket==='turn';$('eksen').value=s.eksen;
+ $('hareket').replaceChildren();$('parca').replaceChildren(new Option('Vurgu yok','-1'));
+ for(let [k,v] of Object.entries(Model3D.actions))if(!custom||Model3D.common.includes(k))$('hareket').add(new Option(v,k));
+ parts.forEach((v,i)=>$('parca').add(new Option(v,i)));
+ $('hareket').value=s.hareket;$('parca').value=s.parca<parts.length?s.parca:-1;$('rehber').checked=s.rehber;
+ const common=Model3D.common.includes(s.hareket);
+ $('focusRow').hidden=!common;$('gapRow').hidden=!common||s.hareket==='turn';
+ show3()
+}
+function show3(){for(let k of sliders3){$(k).value=cur()[k];$(k+'V').textContent=cur()[k]+(['ayrim','yakin'].includes(k)?'%':'°')}}
+function apply3(){stop();show3();thumb(idx);frame();saveSoon()}
+for(let k of [...sliders3,'parca','hareket','rehber','eksen'])$(k).oninput=()=>{
+ cur()[k]=(k==='hareket'||k==='eksen')?$(k).value:k==='rehber'?$(k).checked:+$(k).value;
+ if(k==='hareket'||k==='parca')sync3();apply3()
+};
+$('resetCamera').onclick=()=>{for(const k of sliders3)cur()[k]=Model3D.defaults()[k];apply3()};
+$('objLoad').onclick=()=>$('objFile').click();
+$('objFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  stop();const s=cur();
+  if(f.size>3000000)throw Error('OBJ en fazla 3 MB olabilir.');
+  const raw=await f.text(),parts=Model3D.parseObj(raw);
+  s.obj=raw;s.eksen='all';s.hareket=parts.length>1?'explode':'turn';s.parca=-1;sync3();apply3();
+  toast(parts.length+' parça yüklendi. Malzemeler otomatik renklendirildi.')
+ }catch(err){fail(err)}
+ e.target.value=''
+};
+$('resetObj').onclick=()=>{Object.assign(cur(),Model3D.defaults());sync3();apply3()};
+let drag3;
+$('frame').onpointerdown=e=>{
+ if(cur().tip!=='model'||e.button!==0)return;
+ stop();$('frame').setPointerCapture(e.pointerId);drag3=[e.clientX,e.clientY,cur().aci,cur().egim]
+};
+$('frame').onpointermove=e=>{
+ if(!drag3||!$('frame').hasPointerCapture(e.pointerId))return;
+ let [x,y,a,b]=drag3;
+ cur().aci=Math.round(((a+(e.clientX-x)*.55+540)%360+360)%360-180);
+ cur().egim=clip(Math.round(b+(e.clientY-y)*.38),-70,80);show3();frame()
+};
+$('frame').onlostpointercapture=()=>{if(drag3){drag3=null;apply3()}};
+const allFields=['baslik','metin','etiket','kaynak','sure','tip','deger','ikinci','vurgu','speech','crop'];
+function sync(){
+ const s=cur();
+ $('focusName').textContent='Sahne '+String(idx+1).padStart(2,'0');
+ for(let k of allFields){if(k==='crop')$(k).checked=s[k];else $(k).value=s[k]}
+ $('number1').hidden=!['ring','compare'].includes(s.tip);$('number2').hidden=s.tip!=='compare';$('emphasis').hidden=!['ring','date','type','quote'].includes(s.tip);
+ $('up').disabled=idx===0;$('down').disabled=idx===p.scenes.length-1;$('remove').disabled=p.scenes.length<2;
+ $('noPic').hidden=$('cropLine').hidden=!s.pic;
+ sync3();$('delSound').hidden=!s.voice;$('voiceInfo').textContent=s.voice?'Ses bağlı. Metni değiştirirsen sesi yeniden kaydet.':'Kayıt veya dosya ekleyince sahne süresi sese göre ayarlanır.';
+ for(const id of ['items','blocks'])Array.from($(id).children).forEach((el,j)=>el.classList.toggle('active',j===idx))
+}
+function frame(){
+ paint($('frame'),p,t);$('elapsed').textContent=fmtTime(t);$('needle').style.left=100*clip(t/total())+'%';
+ let i=locate(p,t)[0];if(i!==idx){idx=i;sync()}
+}
+function jump(i){stop();idx=clip(i,0,p.scenes.length-1);t=offset(p,idx)+Math.min(.8,cur().sure*.42);sync();frame()}
+const globalFields=['brand','title','ratio','music','volume','color','captions','fade','progress'];
+function setup(){
+ let v=p.ratio==='tall';$('frame').width=v?720:1280;$('frame').height=v?1280:720;$('frame').style.aspectRatio=v?'9/16':'16/9';
+ for(let k of globalFields){let el=$(k);if(el.type==='checkbox')el.checked=p[k];else el.value=p[k]}
+ $('level').textContent='%'+p.volume;build();sync();frame()
+}
+for(let [k,v] of Object.entries(names))$('tip').add(new Option(v,k));
+for(let k of allFields){
+ const el=$(k);el[el.type==='number'?'onchange':'oninput']=()=>{
+  stop();let s=cur(),v=el.type==='checkbox'?el.checked:el.value;
+  if(el.type==='number'){v=clip(Number(v),+el.min,+el.max);if(k==='sure')v=Math.round(v*10)/10;el.value=v}
+  s[k]=v;
+  if(k==='sure'){timeline();t=offset(p,idx)+Math.min(.8,s.sure*.42)}
+  if(k==='tip')sync();thumb(idx);frame();saveSoon()
+ }
+}
+for(let k of globalFields)$(k).oninput=()=>{
+ stop();let el=$(k);p[k]=el.type==='checkbox'?el.checked:k==='volume'?+el.value:el.value;
+ if(k==='music'&&p.music==='custom'&&!p.custom){p.music='none';el.value='none';$('musicFile').click()}
+ if(k==='volume'){$('level').textContent='%'+p.volume;waveform()}else if(k!=='title')setup();saveSoon()
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('on',b===el));
+ document.querySelectorAll('.tab').forEach(el=>el.hidden=el.id!==b.dataset.tab)
+});
+function insert(s){
+ if(p.scenes.length>=80)return toast('En fazla 80 sahne.');
+ p.scenes.splice(idx+1,0,s);build();jump(idx+1);saveSoon();$('items').children[idx].scrollIntoView({block:'nearest'})
+}
+$('add').onclick=()=>insert(empty());$('duplicate').onclick=()=>insert({...cur()});
+$('remove').onclick=()=>{if(p.scenes.length===1||!confirm('Seçili sahne silinsin mi?'))return;p.scenes.splice(idx,1);build();jump(idx);saveSoon()};
+for(let k of ['up','down'])$(k).onclick=()=>{let d=idx+(k==='up'?-1:1);[p.scenes[idx],p.scenes[d]]=[p.scenes[d],p.scenes[idx]];build();jump(d);saveSoon()};
+$('more').onclick=()=>{zoom=clip(zoom+.5,1,6);timeline()};$('less').onclick=()=>{zoom=clip(zoom-.5,1,6);timeline()};
+function scrub(e){stop();const r=$('track').getBoundingClientRect();t=clip((e.clientX-r.left)/r.width)*total();frame()}
+$('track').onpointerdown=e=>{$('track').setPointerCapture(e.pointerId);scrub(e)};$('track').onpointermove=e=>{if($('track').hasPointerCapture(e.pointerId))scrub(e)};
+$('prev').onclick=()=>jump(idx-1);$('next').onclick=()=>jump(idx+1);
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('frame').requestFullscreen();
+$('project').onclick=()=>{stop();$('menu').showModal()};
+$('draft').onclick=()=>{stop();$('writer').showModal()};
+document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog').close());
+$('save').onclick=()=>dl(p.title+'.sahne',new Blob([JSON.stringify(p)],{type:'application/json'}));
+$('load').onclick=()=>$('dataFile').click();
+for(let k of ['sample','sample3','new'])$(k).onclick=async()=>{if(confirm('Mevcut çalışma değişecek. Devam edilsin mi?')){await load(k==='new'?base():k==='sample3'?howTo():demo());$('menu').close()}};
+$('dataFile').onchange=async e=>{try{let f=e.target.files[0];if(f&&confirm('Açık proje bu dosyayla değiştirilsin mi?')){await load(JSON.parse(await f.text()));$('menu').close()}}catch(err){$('last').textContent=err.message}e.target.value=''};
+$('prompt').onclick=async()=>{
+ const command='Türkçe video editörü olarak sadece verdiğim notlardan 4–6 sahne hazırla. Bilinmeyen bilgiyi uydurma. Sahne başına kısa bir başlık, en fazla 120 karakterlik açıklama ve 1-60 saniye arası süre seç. Şablonlar type, globe, date, quote, ring, compare ve model. model şablonu yalnız iki plakayı birleştiren cıvata seti içindir. Bu sette hareket sırası explode, align, bolt, washer, nut ve turn. ring ve compare için 0–100 arası deger, compare için ikinci, tarih için vurgu kullan. Yalnız geçerli JSON döndür. Örnek '+JSON.stringify({title:'Bölüm',scenes:[empty()]})+' Konu ve notlarım:';
+ try{await navigator.clipboard.writeText(command);$('noteError').textContent='Komut kopyalandı.'}catch{prompt('Komutu kopyala',command)}
+};
+$('create').onclick=async()=>{
+ let raw=$('notes').value.trim().replace(/^```(json)?/i,'').replace(/```$/,'').trim();if(!raw)return;
+ try{
+  let b;if(raw[0]==='{')b=JSON.parse(raw);
+  else{
+   let a=raw.split(/\n\s*\n/).map((chunk,i)=>{
+    const [baslik,...lines]=chunk.trim().split('\n'),metin=lines.join(' ');
+    if(baslik.length>78||metin.length>176)throw Error('Paragraf '+(i+1)+' çok uzun. Başlık 78, metin 176 karakter olabilir.');
+    return {...empty(),baslik,metin,sure:Math.max(3,Math.ceil(chunk.split(/\s+/).length/2.5))};
+   });b={title:a[0].baslik,scenes:a}
+  }
+  if(confirm('Çalışmayı yeni taslakla değiştir?')){await load(b);$('writer').close()}
+ }catch(e){$('noteError').textContent=e.message}
+};
+$('subs').onclick=()=>{
+ let st=n=>new Date(Math.round(n*1000)).toISOString().slice(11,23).replace('.',',');
+ dl('altyazi.srt',new Blob([p.scenes.map((s,i)=>(i+1)+'\n'+st(offset(p,i))+' --> '+st(offset(p,i+1))+'\n'+(s.speech||[s.baslik,s.metin].join('\n'))+'\n').join('\n')],{type:'text/plain;charset=utf-8'}))
+};
+const buffers=new Map();
+function audio(){return ac??=new AudioContext()}
+async function decode(path){
+ if(!buffers.has(path)){
+  let uri=path==='tema.mp3'&&window.pack?window.pack.theme:path;
+  const a=uri.startsWith('data:')?Uint8Array.from(atob(uri.split(',').pop()),c=>c.charCodeAt(0)).buffer:await (await fetch(uri)).arrayBuffer();
+  buffers.set(path,await audio().decodeAudioData(a))
+ }
+ return buffers.get(path)
+}
+function asData(file){return new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsDataURL(file)})}
+function attach(button,input,action){
+ $(button).onclick=()=>{stop();$(input).click()};
+ $(input).onchange=async e=>{try{let file=e.target.files[0];if(file){if(file.size>35*1024*1024)throw Error('En fazla 35 MB dosya seç.');await action(file);saveSoon()}}catch(err){fail(err)}e.target.value=''}
+}
+attach('picture','imageFile',async f=>{
+ if(!['image/webp','image/jpeg','image/png'].includes(f.type))throw Error('JPEG, PNG veya WebP seç.');
+ const im=new Image();im.src=await asData(f);await im.decode();
+ const scale=Math.min(1,2048/Math.max(im.width,im.height)),c=sheet(im.width*scale,im.height*scale);
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);cur().pic=c.toDataURL('image/webp',.94);images.set(cur().pic,c);thumb(idx);sync();frame()
+});
+$('noPic').onclick=()=>{cur().pic='';thumb(idx);sync();frame();saveSoon()};
+async function setVoice(s,f){
+ let url=await asData(f),buf=await decode(url);
+ if(buf.duration>59.7)throw Error('Bir sahne için en fazla 59,7 saniyelik kayıt seç.');
+ s.voice=url;s.sure=Math.max(1,Math.ceil((buf.duration+.25)*10)/10);let i=p.scenes.indexOf(s);if(i<0)return;setup();jump(i);saveSoon()
+}
+attach('chooseAudio','voiceFile',f=>setVoice(cur(),f));
+attach('chooseMusic','musicFile',async f=>{let src=await asData(f);await decode(src);p.custom=src;p.music='custom';setup()});
+$('delSound').onclick=()=>{stop();cur().voice='';sync();waveform();saveSoon()};
+$('record').onclick=async()=>{
+ if(recorder&&recorder.state==='recording'){recorder.stop();return}
+ let stream;
+ try{
+  stop();let s=cur();stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  let chunks=[];const m=recorder=new MediaRecorder(stream);
+  m.ondataavailable=e=>chunks.push(e.data);
+  m.onstop=async()=>{stream.getTracks().forEach(x=>x.stop());$('record').textContent='Kaydet';icon($('record'),'mic');try{await setVoice(s,new Blob(chunks,{type:m.mimeType}))}catch(e){fail(e)}};
+  m.start();$('record').textContent='■ Bitir';
+  setTimeout(()=>{if(m.state==='recording')m.stop()},58000)
+ }catch(e){stream?.getTracks().forEach(x=>x.stop());toast('Mikrofona erişilemedi. Ses dosyası da yükleyebilirsin.')}
+};
+async function post(path,body,wav=false){
+ let r=await fetch('/'+path,{method:'POST',headers:{'X-Sahne':'1'},body});
+ if(!r.ok)throw Error('Sunucudan yanıt alınamadı.');
+ if(wav&&r.headers.get('content-type')==='audio/wav')return await r.blob();
+ const obj=await r.json();if(obj.error)throw Error(obj.error);return obj
+}
+$('tts').onclick=async()=>{
+ stop();const s=cur();$('tts').disabled=true;$('tts').textContent='Ses üretiliyor…';
+ try{await setVoice(s,await post('ses',JSON.stringify({text:s.speech||[s.baslik,s.metin].join(' ')}),true))}catch(e){fail(e)}
+ $('tts').disabled=false;$('tts').textContent='Türkçe ses üret'
+};
+const musicPath=()=>p.music==='tema'?'tema.mp3':p.music==='custom'?p.custom:'';
+let waveId=0;
+async function waveform(){
+ let req=++waveId;
+ try{
+  const c=$('wave'),w=Math.max(8,Math.floor($('track').clientWidth)),path=musicPath(),buf=path?await decode(path):null;
+  const voices=await Promise.all(p.scenes.map(s=>s.voice?decode(s.voice):null));
+  if(req!==waveId)return;
+  c.width=w;c.height=34;let ctx=c.getContext('2d');
+  for(let x=0;x<w;x+=3){
+   const time=total()*x/w,[i,dt]=locate(p,time),v=voices[i]||buf;if(!v)continue;
+   let a=v.getChannelData(0),j=Math.floor((voices[i]?dt:time%v.duration)*v.sampleRate),amp=0;
+   for(let z=0;z<500;z+=7)amp=Math.max(amp,Math.abs(a[j+z]||0));
+   let h=clip(amp*(voices[i]?51:p.volume*.92),1,15);ctx.fillStyle=voices[i]?'#aadcc5':'#7998b7';ctx.fillRect(x,17-h,1.8,h*2)
+  }
+ }catch(e){fail(e)}
+}
+async function mixed(){
+ const len=total();if(len>600)throw Error('Projeyi en fazla 10 dakikalık bölümlere ayır.');
+ const context=new OfflineAudioContext(1,Math.round(len*48000),48000);
+ function track(buffer,from,dur,volume,loop=false){
+  const node=context.createBufferSource(),gain=context.createGain();
+  node.buffer=buffer;node.loop=loop;node.connect(gain);gain.connect(context.destination);
+  gain.gain.setValueAtTime(volume,from);gain.gain.setValueAtTime(volume,from+Math.max(0,dur-(loop?.6:.06)));
+  gain.gain.linearRampToValueAtTime(0,from+dur);node.start(from,0,dur)
+ }
+ if(musicPath())track(await decode(musicPath()),0,len,p.volume/100,true);
+ for(let [i,s] of p.scenes.entries())if(s.voice)track(await decode(s.voice),offset(p,i),s.sure,.89);
+ return await context.startRendering()
+}
+function wav(buf){
+ const frames=buf.getChannelData(0),d=new DataView(new ArrayBuffer(44+2*frames.length));
+ const s=(i,t)=>[...t].forEach((ch,j)=>d.setUint8(i+j,ch.charCodeAt(0))),u=(i,v)=>d.setUint32(i,v,true),h=(i,v)=>d.setUint16(i,v,true);
+ s(0,'RIFF');u(4,36+frames.length*2);s(8,'WAVEfmt ');u(16,16);h(20,1);h(22,1);u(24,48000);u(28,96000);h(32,2);h(34,16);s(36,'data');u(40,frames.length*2);
+ frames.forEach((v,i)=>d.setInt16(44+2*i,32766*clip(v,-1,1),true));return d.buffer
+}
+let playRequest=0;
+function stop(){
+ playRequest++;playing=false;cancelAnimationFrame(anim);if(mix){try{mix.stop()}catch{}mix=null}icon($('play'),'play')
+}
+$('play').onclick=async()=>{
+ if(playing){stop();return}
+ try{
+  let id=++playRequest;playing=true;icon($('play'),'pause');if(t>=total()-.001)t=0;
+  let player=audio();await player.resume();const sound=await mixed();if(id!==playRequest)return;
+  mix=player.createBufferSource();mix.buffer=sound;if(!muted)mix.connect(player.destination);
+  const initial=t,ref=player.currentTime;mix.start(0,t);
+  function step(){t=Math.min(total(),initial+player.currentTime-ref);frame();if(t>=total()){stop();return}anim=requestAnimationFrame(step)}step()
+ }catch(e){stop();fail(e)}
+};
+$('mute').onclick=()=>{muted=!muted;icon($('mute'),muted?'mute':'vol');if(mix){mix.disconnect();if(!muted)mix.connect(ac.destination)}};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('play').click()}});
+let cancelled=false;
+async function recordBrowser(c){
+ const ac=audio();await ac.resume();
+ const sound=await mixed(),src=ac.createBufferSource(),dest=ac.createMediaStreamDestination();
+ src.buffer=sound;src.connect(dest);const stream=c.captureStream(30);
+ stream.addTrack(dest.stream.getAudioTracks()[0]);let chunks=[],rec,raf;
+ try{
+  rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:8500000});
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  paint(c,p,0);
+  await new Promise((ok,no)=>{
+   rec.onstop=ok;rec.onerror=()=>no(Error('Tarayıcı kaydı durdu.'));
+   rec.start();src.start();let begin=ac.currentTime;
+   function step(){
+    if(rec.state==='inactive')return;
+    if(cancelled){rec.stop();return}
+    const sec=ac.currentTime-begin,pct=Math.floor(100*clip(sec/total()));
+    paint(c,p,Math.min(sec,total()));$('meter').value=pct;$('report').textContent='Kayıt • %'+pct;
+    if(sec>=total())rec.stop();else raf=requestAnimationFrame(step)
+   }step()
+  });
+  if(cancelled)throw Error('Kayıt iptal edildi.');
+  const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+  if($('download').href.startsWith('blob:'))URL.revokeObjectURL($('download').href);
+  $('download').href=url;$('download').download=p.title+'.webm';$('download').textContent='WebM indir';$('download').hidden=false;
+  $('report').textContent='Kayıt hazır. Dosyayı indir.'
+ }finally{cancelAnimationFrame(raf);try{src.stop()}catch{}stream.getTracks().forEach(x=>x.stop())}
+}
+$('export').onclick=()=>{
+ stop();$('meter').hidden=$('download').hidden=true;$('report').textContent='';
+ $('renderInfo').textContent=p.title+'  •  '+fmt(total())+' saniye  •  '+(p.ratio==='land'?'16∶9':'9∶16');
+ $('render').showModal()
+};
+$('render').oncancel=e=>{if(busy)e.preventDefault()};
+$('cancel').onclick=()=>cancelled=true;
+$('start').onclick=async()=>{
+ if(busy)return;
+ let job;busy=true;cancelled=false;
+ $('start').hidden=$('closeRender').hidden=$('download').hidden=true;$('meter').hidden=$('cancel').hidden=false;
+ $('meter').value=0;$('report').textContent='Sesler birleştiriliyor…';
+ try{
+  if(p.scenes.some(s=>s.tip==='model')&&!Model3D.available())throw Error('3D için WebGL 2 etkin olmalı.');
+  if(p.scenes.some(s=>s.tip==='image'&&!s.pic))throw Error('Fotoğraf şablonuna görsel ekle.');
+  let size=+$('resolution').value,w=size*16/9,c=p.ratio==='land'?sheet(w,size):sheet(size,w),n=Math.round(total()*30);
+  if(window.pack){await recordBrowser(c);return}
+  const sound=wav(await mixed());job=(await post('basla/'+n,sound)).id;
+  for(let j=0;j<n;){
+   const start=j,parts=[];
+   for(let k=0;k<8&&j<n;k++,j++){
+    if(cancelled)throw Error('Çıktı iptal edildi.');
+    paint(c,p,j/30);
+    let blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.965));
+    let bin=new DataView(new ArrayBuffer(4));bin.setUint32(0,blob.size);parts.push(bin,blob)
+   }
+   await post('kare/'+job+'/'+start,new Blob(parts));
+   const pc=Math.floor(99*j/n);$('meter').value=pc;$('report').textContent='Görüntü işleniyor • %'+pc+'   ('+j+' / '+n+')'
+  }
+  $('cancel').hidden=true;$('report').textContent='MP4 hazırlanıyor…';
+  let {file}=await post('bitir/'+job);job=null;
+  $('meter').value=100;$('report').textContent='Tamamlandı • '+file;$('download').href='/'+file;$('download').download=file;$('download').hidden=false
+ }catch(e){$('report').textContent=e.message;if(job)await post('iptal/'+job).catch(()=>{})}
+ finally{busy=false;$('closeRender').hidden=$('start').hidden=false;$('cancel').hidden=true}
+};
+async function boot(){
+ document.body.inert=true;
+ try{
+  const [last,_,status]=await Promise.all([loadDb().catch(()=>null),loadEarth(),window.pack?{tts:false,mp4:true}:fetch('status').then(r=>r.json()),document.fonts.load('800 32px Manrope'),document.fonts.load('540 27px Manrope')]);
+  cap=status;$('tts').disabled=!cap.tts;$('ttsHelp').textContent=(cap.tts?'Piper DFKI • Deneme sesi. ':'Türkçe deneme sesi için ses_kur.py çalıştır. ')+'Eğitim verisi CC BY-NC-SA. Gelir getiren yayınlarda kendi sesini tercih et.';
+  if(window.pack){
+   $('start').textContent='WebM oluştur';$('ttsHelp').textContent='Türkçe yapay ses ve kare kare MP4 üretimi için masaüstü paketini kullan.';
+   $('renderInfo').nextElementSibling.nextElementSibling.textContent='Tarayıcı kaydı • WebM • 30 fps hedefi. Kayıt bitene kadar sekmeyi ön planda tut.';$('menu').querySelector('p').textContent='Yerel dosya kaydı tarayıcıya göre değişir. Kapatmadan önce projeyi indir.';
+  }
+  if(!cap.mp4){$('export').disabled=true;toast('FFmpeg yok. kur.py çalıştır.')}
+  await load(last||howTo());if(!Model3D.available())toast('3D için tarayıcıda WebGL 2 ve donanım hızlandırmayı aç.');
+ }catch(e){console.error(e);toast('Açılış sorunu • '+e.message);setup()}
+ finally{document.body.inert=false}
+}
+boot()

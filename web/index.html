@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sahne • Video stüdyosu</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+<div class="logo"><svg width="32" height="32" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="#87e8ca"/><path d="M8 11L14 7H24L19 12H8M8 15H24L18 20H8M8 23H17L12 26H8" fill="#172423"/></svg>Sahne</div>
+<button id="project" data-ico="folder">Proje</button><input id="title" maxlength="64" aria-label="Proje adı"><span id="state"></span>
+<div class="spacer"></div><button id="draft" data-ico="wand">Metinden oluştur</button><button class="main" id="export" data-ico="download">Dışa aktar</button>
+</header>
+<main>
+<aside id="left">
+<div class="section"><h2>Sahneler <small id="count"></small></h2><button data-ico="plus" id="add" title="Sahne ekle"></button></div>
+<div id="items"></div>
+<button id="duplicate" data-ico="copy">Sahneyi çoğalt</button>
+</aside>
+<section id="monitor">
+<div class="bar"><span class="dot"></span> Önizleme <span class="spacer"></span><select id="ratio" aria-label="Görüntü oranı"><option value="land">16∶9   Yatay</option><option value="tall">9∶16   Dikey</option></select><button id="fs" title="Tam ekran" data-ico="full"></button></div>
+<div id="stage"><canvas id="frame" width="1280" height="720"></canvas></div>
+<div class="transport"><div><strong id="elapsed">00:00</strong> <span id="end"></span></div><div class="row"><button id="prev" title="Önceki sahne" data-ico="prev"></button><button title="Oynat / duraklat" id="play" data-ico="play"></button><button id="next" title="Sonraki sahne" data-ico="next"></button></div><button id="mute" data-ico="vol" title="Önizleme sesi"></button></div>
+</section>
+<aside id="right">
+<nav><button class="on" data-tab="scene">Sahne</button><button data-tab="design">Tasarım</button><button data-tab="sound">Ses</button></nav>
+<div class="tab" id="scene">
+<div class="row"><h3 id="focusName"></h3><span class="spacer"></span><button id="up" title="Yukarı taşı" data-ico="up"></button><button id="down" title="Aşağı taşı" data-ico="down"></button><button id="remove" title="Sahneyi sil" data-ico="trash"></button></div>
+<div class="row"><label class="grow">Şablon<select id="tip"></select></label><label style="width:82px">Süre (sn)<input id="sure" type="number" step=".1" min="1" max="60"></label></div>
+<div id="modelUI" hidden>
+<div class="row"><button id="objLoad">OBJ yükle</button><button id="resetObj">Cıvata seti</button></div>
+<small id="objStatus"></small>
+<label>Montaj adımı<select id="hareket"></select></label>
+<label id="focusRow">Vurgulanan parça<select id="parca"></select></label>
+<label id="axisRow">Hareket eden parçalar<select id="eksen">
+<option value="all">Tüm parçalar</option>
+<option value="auto">Seçili · Merkezden dışa</option>
+<option value="up">Seçili · Yukarı (+Y)</option>
+<option value="down">Seçili · Aşağı (−Y)</option>
+<option value="left">Seçili · Sola (−X)</option>
+<option value="right">Seçili · Sağa (+X)</option>
+<option value="front">Seçili · Öne (+Z)</option>
+<option value="back">Seçili · Arkaya (−Z)</option></select></label>
+<label class="check"><input type="checkbox" id="rehber">Parça adını göster</label>
+<details open><summary>Kamera ve hareket</summary>
+<label>Yatay açı <b id="aciV"></b><input type="range" min="-180" max="180" id="aci"></label>
+<label>Yükseklik açısı <b id="egimV"></b><input type="range" min="-70" max="80" id="egim"></label>
+<label>Sahne boyunca dönüş <b id="donusV"></b><input type="range" min="-360" max="360" id="donus"></label>
+<label>Yakınlık <b id="yakinV"></b><input type="range" min="65" max="155" id="yakin"></label>
+<label id="gapRow">Parça aralığı <b id="ayrimV"></b><input type="range" min="0" max="120" id="ayrim"></label>
+<button id="resetCamera">Kamerayı sıfırla</button>
+</details><p>Önizlemeyi sürükleyerek kamerayı çevir. OBJ dosyasında her parçayı ayrı grup olarak kaydet.</p>
+</div>
+<label>Üst etiket<input maxlength="44" id="etiket"></label>
+<label>Başlık<textarea id="baslik" maxlength="78" rows="2"></textarea></label>
+<label>Metin<textarea id="metin" maxlength="176" rows="3"></textarea></label>
+<label id="emphasis">Vurgu<input id="vurgu" maxlength="32"></label>
+<div class="row"><label id="number1" class="grow">Değer (%)<input type="number" id="deger" min="0" max="100"></label><label id="number2" class="grow">İkinci değer (%)<input type="number" id="ikinci" min="0" max="100"></label></div>
+<label>Kaynak veya görsel kredisi<input id="kaynak" maxlength="85"></label>
+<div class="row"><button data-ico="photo" id="picture">Görsel ekle</button><button id="noPic">Kaldır</button></div>
+<label class="check" id="cropLine"><input type="checkbox" id="crop">Kadrajı doldur ve yakınlaştır</label>
+</div>
+<div class="tab" id="design" hidden>
+<h3>Video kimliği</h3><label>Kanal adı<input id="brand" maxlength="29"></label><label>Renk paleti<select id="color"><option value="deniz">Okyanus · Nane</option><option value="gunes">Gün batımı · Kehribar</option><option value="mor">Gece · Lavanta</option></select></label>
+<label class="check"><input type="checkbox" id="captions">Metni videoya işle</label>
+<label class="check"><input type="checkbox" id="progress">İlerleme çizgisi</label>
+<label class="check"><input type="checkbox" id="fade">Sahne geçişi</label>
+<p>Ayarlar bütün sahnelere uygulanır. Altyazıyı ayrı yükleyeceksen metni görüntüden kaldırabilirsin.</p>
+<button data-ico="download" id="subs">Altyazı indir · SRT</button>
+</div>
+<div class="tab" id="sound" hidden>
+<h3>Seçili sahne</h3>
+<label>Seslendirme metni<textarea id="speech" rows="4" maxlength="380" placeholder="Boşsa başlık ve metin okunur."></textarea></label>
+<div class="row"><button id="chooseAudio" data-ico="upload">Ses yükle</button><button id="record" data-ico="mic">Kaydet</button></div>
+<p id="voiceInfo"></p><button id="delSound">Sesi kaldır</button>
+<button id="tts" data-ico="wand">Türkçe ses üret</button><p id="ttsHelp"></p>
+<hr><h3>Arka plan müziği</h3>
+<label>Parça<select id="music"><option value="tema">Stüdyo teması</option><option value="none">Müziksiz</option><option value="custom">Kendi müziğim</option></select></label>
+<button id="chooseMusic" data-ico="upload">Müzik yükle</button><label>Müzik seviyesi <b id="level"></b><input type="range" id="volume" min="0" max="100"></label>
+</div></aside>
+</main>
+<footer><div class="row"><h3>Zaman çizelgesi</h3><span id="length"></span><div class="spacer"></div><span class="muted">30 fps</span><button data-ico="small" id="less" title="Uzaklaştır"></button><button data-ico="plus" id="more" title="Yakınlaştır"></button></div>
+<div id="track"><div id="ruler"></div><div id="blocks"></div><canvas id="wave"></canvas><div id="needle"></div></div></footer>
+<dialog id="menu"><div class="row"><h2>Proje dosyası</h2><span class="spacer"></span><button data-close>✕</button></div>
+<p>Çalışman bu tarayıcıya kaydedilir. Başka cihaza geçmeden önce görsel ve sesleriyle birlikte indir.</p>
+<button data-ico="download" id="save">Projeyi indir</button><button data-ico="folder" id="load">Dosyadan aç</button><button data-ico="plus" id="new">Boş proje</button><button id="sample">Dünya örneği</button><button id="sample3">3D montaj örneği</button>
+<p id="last"></p></dialog>
+<dialog id="writer"><div class="row"><h2>Metinden sahneler oluştur</h2><span class="spacer"></span><button data-close>✕</button></div>
+<p>Paragrafları boş satırla ayır. Her paragrafın ilk satırı başlık olur. Süreler sözcük sayısından tahmin edilir. Önceki proje otomatik olarak yeni planla değişir.</p><textarea id="notes" rows="10" placeholder="İlk başlık&#10;Bu sahnede anlatacağın fikir.&#10;&#10;İkinci başlık&#10;Anlatımın devamı."></textarea>
+<p>İstersen ChatGPT’ye vereceğin komutu kopyala ve gelen JSON’u yukarıya yapıştır. Otomatik internet araması yapılmaz.</p>
+<div class="row"><button id="prompt">Komutu kopyala</button><span class="spacer"></span><button id="create" class="main">Taslağı oluştur</button></div><p id="noteError"></p></dialog>
+<dialog id="render"><div class="row"><h2>Videoyu dışa aktar</h2><span class="spacer"></span><button id="closeRender" data-close>✕</button></div><p id="renderInfo"></p>
+<label>Çözünürlük<select id="resolution"><option value="1080">Full HD • 1080p</option><option value="720">HD • 720p</option></select></label>
+<p>H.264 + AAC • 30 fps • MP4<br>Çıktı projenin output klasörüne de kaydedilir. Dışa aktarım bitene kadar sekmeyi açık tut.</p>
+<progress hidden id="meter" max="100"></progress><p id="report"></p><div class="row"><button id="cancel" hidden>İptal</button><button id="start" class="main" data-ico="download">MP4 oluştur</button><a id="download" hidden>MP4 indir</a></div>
+</dialog><div id="toast" hidden></div>
+<input type="file" id="objFile" accept=".obj" hidden><input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="voiceFile" accept="audio/*" hidden><input type="file" id="musicFile" accept="audio/*" hidden><input type="file" id="dataFile" accept=".json,.sahne" hidden>
+<script src="model.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>

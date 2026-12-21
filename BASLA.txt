@@ -1,0 +1,118 @@
+SAHNE   /   YEREL VİDEO STÜDYOSU
+────────────────────────────────────
+Bir üyelik, API anahtarı veya ücretli hizmet gerekmez. Bu klasörü ZIP içinden çıkar.
+İki sürümden birini kullanabilirsin.
+
+3D İLE HIZLI BAŞLANGIÇ
+    Bilgisayarda WebGL 2 destekli güncel Chrome veya Edge kullan.
+    3D kamera ve model, iki sürümde de çevrimdışı çalışır. İlk açılışta atölye
+    örneği bulunur. Önceden bir çalışma kaydettiysen otomatik olarak o açılır.
+    Çalışmanı Proje menüsünden indir, ardından 3D montaj örneğini aç.
+
+    • Yeni bir sahne için Şablon menüsünden 3D montaj seç.
+    • Cıvata setini kullan. Montaj adımında parçaları ayırma, plaka hizalama,
+      cıvatayı geçirme, pulu takma, somunu çevirme gibi hareketleri seç.
+    • Nesneyi başka açıdan görmek için önizlemede sürükle. Kamera ve hareket
+      altında başlangıç açısını, sahne boyunca dönüş miktarını ve yakınlığı ayarla.
+      Sabit açı için sahne boyunca dönüşü sıfırla. Zaman çizelgesinde ilerleterek
+      son kadrajı kontrol et. Yüksek yakınlıkta parçalar kadraj dışına taşabilir.
+    • 3D model seçiliyken fotoğraf kullanılmaz. Eski görseli geri getirmek için
+      önceki şablona dön. Her adımda farklı bir metin veya ses kaydı kullanabilirsin.
+    • Cıvata örneği temsili bir çizimdir. Farklı bağlantılar için pul konumu,
+      bağlantı elemanları ve tork değerleri değişir. Üretici talimatlarını izle.
+
+KENDİ MODELİN
+    Proje > Dosyadan aç ile paketteki Sehpa.sahne dosyasını dene. İkinci adımda
+    yalnızca tabla yukarıdan iner. Sehpa.obj aynı örneğin ham modelidir.
+    3D montaj sahnesinde OBJ yükle düğmesi bilgisayarındaki modeli içe aktarır.
+    Blender'dan Wavefront OBJ olarak, +Y yukarı ve parçalar ayrı nesneler olacak
+    şekilde dışa aktar. Yüzeyleri üçgenleştir. Üst sınırlar 3 MB, 45.000 üçgen,
+    64 nesne veya grup. İçe aktarıcı v ve f satırlarını okur, o ve g satırlarıyla
+    parçaları ayırır. İsimleri kısa tut. Renkler otomatik verilir. MTL, doku,
+    iskelet, GLB ve yerleşik animasyonlar desteklenmez.
+    OBJ için birleştir, parçaları ayır, birleşik veya ayrık görünümü seçebilirsin.
+    Önce Vurgulanan parça menüsünden bir parça seç. Ardından Hareket eden
+    parçalar bölümünde tüm modeli veya seçili parçanın ayrılacağı ekseni belirle.
+    Birleştir seçeneği bu hareketi tersine çevirir. Modeldeki parçalar için
+    montaj sırası otomatik hesaplanmaz. Her adımı ayrı sahne olarak çoğalt.
+    Ayrı grupları olmayan bir model bütün halinde döner. Proje indirildiğinde
+    ham OBJ ve kamera ayarları .sahne dosyasının içine kaydedilir.
+    JSON ile çalışıyorsan 3D-montaj.json dosyasında örnek kurgu bulunuyor.
+
+1   Hemen dene
+    Sahne-3D.html dosyasını Chrome veya Edge'de aç.
+    Bu dosya tek başına çalışır. İndirilen video WebM biçimindedir.
+    Sekmeyi ön planda tut. Kayıt gerçek zamanlıdır. Düşük performanslı cihazda
+    kare atlanırsa 720p seç. Bu sürümde yerel Piper bağlantısı yoktur.
+
+2   Full HD MP4
+    Python 3.10+ ve pip gerekir. Python 3.12 önerilir.
+    Windows   • Baslat.bat dosyasına çift tıkla.
+    macOS     • Terminalde bu klasöre geçip sh Baslat.command çalıştır.
+    Linux     • Aynı şekilde sh Baslat.command çalıştır.
+    Sisteminde FFmpeg yoksa başlatıcı ilk kullanımda PyPI'dan imageio-ffmpeg
+    paketini bu klasörün .deps dizinine indirir. Python için python.org adresine bak.
+    Sistem FFmpeg'i varsa internet gerekmez. Kurulum bitince tarayıcı açılır.
+    Tarayıcı açılmazsa http://127.0.0.1:8765 adresine gir. Bu adres yalnızca
+    programı başlattığın bilgisayarda çalışır. Açık terminali kapatınca sunucu durur.
+    Sunucu yalnızca bu cihazı dinler. Durmak için terminalde Ctrl+C kullan.
+
+3   İlk bölüm
+    Örnek “Cıvata montajı” projesinde oynat düğmesine bas. Zaman çizelgesinde
+    sürükleyerek ara. Sahneye tıkla, sağda şablon, başlık ve süreyi değiştir.
+    Oran ve Karşılaştırma şablonları 0–100 arası değerleri gösterir. Fotoğraf
+    alanında kendi PNG, WebP veya JPEG dosyanı seç. Görsel varsa öncelik ondadır.
+    + ile sahne ekle. Oklarla sırayı değiştir. Tasarım bölümünde renkleri seç.
+    Ana video için 16∶9, Shorts için 9∶16 kullan. İki düzende de metinleri gözden geçir.
+
+4   Notlardan senaryo
+    Metinden oluştur bölümü metnini boş satırlardan böler. Bir paragrafın ilk
+    satırı başlık olur. Bu hızlı yöntem yerel kurallarla çalışır. Noktalama
+    işaretlerine ve tempoya göre süreleri kendin iyileştirebilirsin.
+    Yapay zekâ ile çalışmak için aynı bölümden komutu kopyala. Kendi doğrulanmış
+    notlarını ekle, tercih ettiğin sohbet aracına gönder ve dönen JSON'u yapıştır.
+    Sadece bilgin dışarıya gönderilmesini istediğin içerikleri orada kullan.
+    Otomatik haber araştırması veya bir bulut API'si bağlı değildir.
+    Taslağı onaylamadan önce açık projeyi indir. Örnek giriş ornek.json dosyasıdır.
+
+5   Seslendirme
+    Ses sekmesinde seçili sahneye konuşma dosyası yükle veya mikrofonla kaydet.
+    Bir sahne tek ses alır. Yeni kayıt öncekinin yerini alır. Sahne süresi sesle
+    eşleşir. Süreyi elle kısaltırsan ses de kesilir. Ses dosyası en fazla 59,7 sn,
+    mikrofon kaydı en fazla 58 sn. Mikrofon için tarayıcıda izin vermen gerekir.
+    Özel müzik yüklenebilir. Arka plan, video uzunluğuna göre döngüye girer.
+    Çıkış mono sestir. Önizlemeyi sessize almak dışa aktarılan sesi değiştirmez.
+    SRT dosyası, varsa seslendirme metnini, yoksa başlık ve açıklamayı kullanır.
+    Kelime düzeyinde otomatik ses çözümlemesi yapmaz.
+    Türkçe yapay ses denemesi isteğe bağlıdır. Windows'ta py -3 ses_kur.py,
+    macOS / Linux'ta python3 ses_kur.py çalıştır. Kurulum internet ve birkaç yüz
+    MB disk alanı ister. Modeli indirir ve doğrular. Stüdyoyu yeniden başlat.
+    Ses sekmesinde Türkçe ses üret seçeneğini kullan. DFKI eğitim verisi
+    CC BY-NC-SA 4.0. Ticari hakları ayrıca doğrulamadan bu sesi gelir amaçlı
+    projelerde kullanmanı önermiyoruz. Kendi kaydını kullanabilirsin.
+
+6   Kaydet ve yayıma hazırla
+    Tarayıcı izin verdiğinde son çalışma yerel olarak saklanır. Proje > Projeyi
+    indir ile görseller ve sesler dahil taşınabilir .sahne dosyasını kaydet.
+    Yeni projeye geçmeden önce mutlaka ayrı bir kopya al. Tarayıcı geçmişi
+    temizlenince veya gizli pencerede otomatik kayıt kaybolabilir.
+    Proje > Dosyadan aç ile .sahne veya JSON yükle. En fazla 80 sahne ve
+    10 dakika çıktı desteklenir. Uzun içerikleri bölümlere ayır. Kaynak fotoğraf
+    ve ses dosyası başına sınır 35 MB. Büyük projeler yeterli RAM ister.
+    MP4 üretimi sırasında sekmeyi açık tut. Bittiğinde dosya output klasörüne
+    kaydedilir. Tarayıcıdaki indirme bağlantısı da aynı videoyu verir.
+    Stüdyo kendiliğinden paylaşım yapmaz. Yüklemeden önce iddiaları, lisansları,
+    ses seviyelerini ve gerekirse yapay içerik bildirimini kontrol et.
+
+7   Kaynaklar ve lisanslar
+    Kod • studio.py yerel HTTP sunucusu ve FFmpeg işlemleri, web/engine.js
+    çizim motoru, web/app.js düzenleyici. Ücretli bir API çağrısı yapılmaz.
+    Stüdyo teması kodla bu örnek için oluşturuldu. Görsel dünya çizimi temsilidir.
+    Manrope • SIL Open Font License 1.1 • web/OFL.txt
+    Natural Earth • kamu malı harita verisi • naturalearthdata.com
+    NASA Earth Facts • https://science.nasa.gov/earth/facts/
+    NOAA • https://oceanservice.noaa.gov/facts/oceanwater.html
+    FFmpeg • https://ffmpeg.org/legal.html
+    Piper • https://github.com/OHF-Voice/piper1-gpl
+    Türkçe model • https://huggingface.co/rhasspy/piper-voices/blob/main/tr/tr_TR/dfki/medium/MODEL_CARD
+    FFmpeg, Piper ve ses modeli pakete gömülmez. Kullanılırsa kendi lisansları geçerlidir.
