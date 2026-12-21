@@ -38,3 +38,7 @@ dist/
 /studio.local.yaml
 *.local.yml
 *.local.yaml
+
+# Yayımlanmamış bölümler ve kişisel kayıtlar
+/episodes/
+**/takes/

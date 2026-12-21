@@ -1,0 +1,101 @@
+# Montaj videosu üretim kılavuzu
+
+Bir defa kur. Her bölüm için iki YAML dosyasını değiştir. Görüntüyü matematiksel şekillerden oluşturan araç, kurulumdan sonra ağ bağlantısı, yapay zekâ modeli, abonelik veya API anahtarı istemez. Ses seçimini de sen yaparsın.
+
+## İlk deneme
+
+1. ZIP dosyasını aç. Terminali `tools` ve `examples` klasörlerini içeren dizinde aç. Python 3.11 veya 3.12 kullan. Windows'ta gerekirse `python` yerine `py -3` yaz.
+2. [FFmpeg](https://ffmpeg.org/download.html) kur ve `ffmpeg -version` ile kontrol et. Prova sesi istersen ayrıca [eSpeak NG](https://github.com/espeak-ng/espeak-ng/releases) kur. `espeak-ng --version` komutu çalışmalı.
+3. Python paketlerini tercihen bir sanal ortamda kur. İlk indirme için internet gerekir. Çizim OpenGL 3.3 kullanır. Linux'ta EGL ve Mesa ile CPU üzerinde de çalışır.
+
+```sh
+python -m pip install -r tools/lesson/requirements.txt
+python -m tools.lesson examples/ders-sablonu/bolum.yaml --out output/ilk
+```
+
+Bu komut eSpeak olmadan iki sahnelik sehpa videosu üretir. `output/ilk/bolum.mp4` dosyasını izle. Aynı klasöre tekrar yazılmaz. Her denemeye yeni bir ad ver. İlk pilotta Linux, Python 3.12, ModernGL 5.12, Mesa llvmpipe ve FFmpeg kullanıldı.
+
+## ESP32 bölümünü yeniden üretme
+
+```sh
+python -m tools.lesson examples/esp32/bolum.yaml --check
+python -m tools.lesson examples/esp32/bolum.yaml --preview --out output/dron-plan
+python -m tools.lesson examples/esp32/bolum.yaml --dub --out output/dron-01
+```
+
+- `--check` YAML, referanslar, görünür gruplar ve OBJ sınırlarını denetler. Elektrik bağlantılarının veya iddiaların doğruluğunu ölçmez.
+- `--preview` her sahnenin yaklaşık yüzde 83'ündeki kareyi, kapak görselini, sesi ve düzenlenebilir dosyaları üretir. Hareketlerin tamamı için MP4'ü izle.
+- `--assets` OpenGL ve FFmpeg gerektirmeden proje, model, okuma metni ve altyazı çıkarır.
+- `--height 720` hızlı video denemesi içindir. Son çıktı 1080p olabilir. Hız seçenekleri 24, 25, 30 ve 60 fps.
+- `--dub` aynı karelerden, aynı süreli, anlatımsız bir kopya ekler. Müzik sıfırsa kopyada ses kanalı yoktur.
+- `--mode silent` seslendirme kullanmaz. Okuma süresini yazının uzunluğundan tahmin eder. Müzik seviyesini `audio.music` ile ayarla. Bu modda sürelerin değişmesi normaldir.
+
+## Kendi sesini kullanma
+
+1. Önce `--assets --mode silent` ile `okuma.txt` dosyasını üret. Dosyada her cümlenin kayıt adı vardır.
+2. `bolum.yaml` ile aynı dizine `takes` klasörü aç. Her cümleyi dosyada belirtilen adla, örneğin `takes/giris-01.wav` olarak kaydet. 16 bit, tek kanallı PCM WAV kullan. Ortam gürültüsünü ve uzun boşlukları kayıtta azalt. Her sahnenin tüm cümleleri toplamda 60 saniyeye sığmalı.
+3. Komuta `--mode takes` ekle. Ses dosyaları farklı uzunlukta olabilir. Araç sahne sürelerini, altyazıları ve bölüm işaretlerini kayıtlara uyarlar. Eksik kaydı yapay sesle doldurmaz. Aynı Türkçe metni seslendirmeye dikkat et.
+4. Tek parça kayıt tercih ediyorsan `dublaj.mp4` dosyasını bir video editörüne al. `okuma.txt` ve gömülü altyazıyı izleyerek konuş. Bu yöntemde mevcut zaman çizelgesi sabittir.
+
+## Yeni bölüm standardı
+
+`examples/ders-sablonu` dizinini örneğin `episodes/lamba` olarak kopyala. Kişisel bölümlerin için Git dışında tutulan `episodes/` ve `output/` dizinlerini kullan.
+
+| Adım | Karar | Kontrol |
+| --- | --- | --- |
+| 1. Soru | İzleyicinin en sık yapacağı hatayı sor. | Son sahnede aynı sorunun cevabı görüntüden okunuyor mu? |
+| 2. Kapsam | Bir ürün, kart revizyonu ve yazılım sürümü seç. | Birbiriyle uyumsuz iki sürümün bilgileri birleşmiş mi? |
+| 3. Parça listesi | Parça, adet, yön ve kaynak kaydet. | Parçanın hangi yüzü ön, neresi yukarı? |
+| 4. Model | Tekrarlanan parçayı bir kez çiz, ayrı adımları gruplara böl. | Bir kolu düzeltince diğer kollar da güncelleniyor mu? |
+| 5. Montaj | Bir çekimde bir ana işlem göster. | Önceki adımda takılmış bir parça nedensiz kayboluyor mu? |
+| 6. Durma koşulu | Hangi bulguda işlemin duracağını anlat. | Güç, ısı, kesici veya hareketli parçalar için güvenli durum açık mı? |
+| 7. Kontrol | Gerçek ölçüm ile temsili anlatımı ayır. | Denenmemiş bir sonucu olmuş gibi sunuyor musun? |
+| 8. Yayın | Telefon boyutunda izle, sesi dinle ve kaynakları aç. | Harfler, oklar, süre, yazım, kullanım hakları ve kişisel veriler uygun mu? |
+
+### parcalar.yaml
+
+`palette` renk adlarını, `library` tekrar kullanılabilen parça dizilerini, `assembly` ise yerleşimi içerir. Ölçüler aynı birimde olmalı. +Y yukarı. Üstten bakınca +X sağa, −Z öne gider. Bir parçanın `at` alanı merkezini, `rotation` dereceyle X, Y, Z dönüşünü belirtir. Dönüşler üst nesneden miras alınır. `group` ile birlikte hareket edecek öğeleri seç. `anchor` tekil bir işaret noktasıdır.
+
+| Şekil | Alanlar |
+| --- | --- |
+| box | `size: [genişlik, yükseklik, derinlik]` |
+| cylinder | Aynı ölçüler ve Y ekseni, isteğe bağlı `bevel` ve `segments` |
+| arc | Dış çap, yükseklik ve radyal kalınlık. `range: [-90, 90]` yarım halka oluşturur. |
+| rod | `start`, `end` ve `diameter` ile iki nokta arasında çubuk veya kablo |
+| blade | Uzunluk, kalınlık ve en. `twist` yönü belirler. Bu görsel bir geometridir. |
+| use | Kütüphane anahtarı. Her örneğe farklı konum ve dönüş verilebilir. |
+
+Örneğin tek bir masa ayağını dört köşede kullanmak için [sehpa parçalarına](../examples/ders-sablonu/parcalar.yaml) bak. Güvenilir dosyalar kullan. Model tanımında komut çalıştırılmaz.
+
+### bolum.yaml
+
+- `model` kaynak dizindeki şekil dosyasıdır. `sources` adlandırılmış kaynak bağlantılarıdır. Doğrulama bağlantıların içeriğini indirmez.
+- `stages` birlikte görünen grup listelerini adlandırır. Her sahnede `stage` ile bu adlardan birini veya doğrudan bir listeyi seç.
+- `shots` sıralı çekimlerdir. Her çekimde benzersiz `id`, `section`, en fazla iki satırlı `title`, 1–5 maddeli `lines`, `camera`, `captions`, `refs` ve `stage` bulunur. Kod alanında en fazla dört satır kullanılabilir. Listeyi bu durumda üç maddeyle sınırla. `code` yalnızca ekranda gösterilir.
+- `camera` bir veya iki satır alır. Sıra yatay açı, yükseliş, dikey görüş alanının model biriminde yüksekliği, hedef X, Y, Z. İki satır arasında kamera yumuşak geçiş yapar. Üst görünüş için ilk iki değer 0 ve 90.
+- `shifts` sabit açılımı, `moves` ise montaj hareketini tanımlar. `from` başlangıç farkıdır. `interval: [0.2, 0.8]` çekimin yüzde 20'sinden yüzde 80'ine kadar parçayı hedefine taşır. Sahnedeki `spin` saniye başına görsel tur sayısıdır. Parça üzerinde `spin: -1` veya `1` ile Y ekseninde yön belirlenir.
+- `labels` içindeki `target` işaret adı veya XYZ noktasıdır. `at` yazının 1920 × 1080 tasarım düzlemindeki konumudur. `after` 0 ile 1 arasında çıkış zamanıdır. `arrow` üstten görünümde cw veya ccw yönünü gösterir.
+- `captions` içindeki her liste tek cümledir. İlk alan izleyicinin okuyacağı metin, isteğe bağlı ikinci alan eSpeak telaffuzudur. Örnek `["ESP32 kartı hazır.", "E se pe otuz iki kartı hazır."]`. `refs` o çekime dayanak olan kaynak adlarını içerir.
+
+### Dosyaları hangi programda açacağım?
+
+| Çıktı | İşlev |
+| --- | --- |
+| bolum.mp4 ve dublaj.mp4 | Tam animasyon. Altyazılar görüntüye işlenir. SRT aynı dilde açılırsa iki kez görünebilir. |
+| plan.jpg ve kapak.jpg | Çekimlerin toplu önizlemesi ve 1280 × 720 kapak |
+| anlatim.wav ve ses.m4a | Tek başına anlatım ve müzikli miks |
+| okuma.txt, altyazi.srt, bolumler.txt | Kayıt listesi, zamanlanmış altyazı ve YouTube bölüm başlıkları |
+| cekim-plani.md | Her çekimin metni ve dayandığı URL'ler |
+| model.obj | İlk çekimin montaj görünümü. Özel renk adları Sahne için saklanır. |
+| proje.sahne | [Sahne Studio](https://tahircivann.github.io/sahne-studio/) içinde **Proje → Dosyadan aç**. Ses, nesneler ve metinler düzenlenebilir. |
+| studio.yaml | Studio'nun **YAML → Dosya aç** alanında kullanılan sadeleştirilmiş, ses verisi içermeyen sürüm. 4,5 milyon karakter sınırı aşılırsa atlanır. |
+
+Studio aktarımı her sahnenin montaj durumunu ve yaklaşık kamera dönüşünü saklar. Özel hareketler, etiket okları, ara kadrajlar ve grafik düzeni Python aracında üretilir. Tam tekrar için `bolum.yaml` ve `parcalar.yaml` dosyalarını koru. Bu iki dosyayı Studio'nun YAML kutusuna yükleme.
+
+Her yeni bölümden sonra şu beş soruya birer cümle yaz.
+
+1. İzleyicinin en çok zorlandığı yer neresiydi?
+2. Hangi kaynak veya ölçüm kararımızı değiştirdi?
+3. Hangi 3D parça bir sonraki derste tekrar kullanılabilir?
+4. Hangi sahne veya ses yeniden kaydedilmeli?
+5. Hangi iddiayı gerçek cihazda henüz doğrulamadık?

@@ -1,0 +1,11 @@
+palette: {wood: "#df9a61", steel: "#517c9e", rubber: "#172331"}
+library:
+  ayak:
+    - {shape: box, size: [6, 40, 6], at: [0, 21, 0], color: steel}
+    - {shape: box, size: [6.2, 1, 6.2], at: [0, 0.5, 0], color: rubber}
+assembly:
+  - {use: ayak, group: ayaklar, at: [30, 0, 20]}
+  - {use: ayak, group: ayaklar, at: [-30, 0, 20]}
+  - {use: ayak, group: ayaklar, at: [30, 0, -20]}
+  - {use: ayak, group: ayaklar, at: [-30, 0, -20]}
+  - {shape: box, group: tabla, size: [80, 4, 60], at: [0, 43, 0], color: wood, anchor: merkez}

@@ -4,6 +4,20 @@ Sahne Studio, Türkçe anlatımlı eğitim videoları ve 3D montaj dersleri haz�
 
 ![3D montaj düzenleyicisi ve zaman çizelgesi](docs/studio.png)
 
+## Yapay zekâ gerektirmeyen 3D dersler
+
+[Üretim kılavuzu](docs/3d-ders.md) · [ESP32 mini dron yapım notları](examples/esp32/NOTLAR.md) · [İki sahnelik şablon](examples/ders-sablonu/bolum.yaml)
+
+Yerel araç model parçalarını, kamera hareketini, ölçülü zaman çizelgesini ve altyazıları YAML dosyalarından üretir. Python paketlerine ek olarak FFmpeg ve OpenGL 3.3 gerekir. Şablon müzikle çalışır. Kendi kayıtların için `--mode takes`, eSpeak NG ile Türkçe prova için `--mode espeak` kullan.
+
+```sh
+python -m pip install -r tools/lesson/requirements.txt
+python -m tools.lesson examples/ders-sablonu/bolum.yaml --out output/deneme
+python -m tools.lesson examples/esp32/bolum.yaml --mode silent --preview --out output/dron-plan
+```
+
+Stüdyoda açmak için üretilen `proje.sahne` veya `studio.yaml` dosyasını seç. Kaynak `bolum.yaml` ve `parcalar.yaml` dosyalarını tam animasyonu tekrar üretmek için sakla.
+
 ## YAML ile yerel senaryo ve 3D
 
 Üst çubukta **YAML** düğmesini aç. [Örnek yapılandırma](web/studio.yaml) üzerinden konu, kaynak notları, istemler, model, parça ölçüleri, kamera, sahne süreleri, ses ve çıktı ayarlarını yönet. **Önizle** ile incele. **Sahneyi ekle** veya **Projeye uygula** seçimini onaylayana kadar açık proje korunur.

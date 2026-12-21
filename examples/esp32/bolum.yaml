@@ -1,0 +1,218 @@
+version: 1
+title: ESP32 ile mini dron nasıl yapılır?
+brand: SAHNE
+series: ELEKTRONİK ATÖLYESİ
+edition: "01"
+subject: ESP32-S2-DRONE  /  V1.2
+model: parcalar.yaml
+render: {height: 1080, fps: 24, accent: "#48e4d2", highlight: "#ff7853"}
+audio: {mode: espeak, language: tr, speed: 179, music: 0.095, gap: 0.23}
+sources:
+  kart: https://docs.espressif.com/projects/espressif-esp-drone/en/latest/hardware.html
+  yon: https://docs.espressif.com/projects/espressif-esp-drone/en/latest/_images/espdrone_s2_v1_2_diretion2.png
+  montaj: https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/docs/en/rst/gettingstarted.rst
+  motor: https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/main/Kconfig.projbuild
+  idf: https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/docs/en/rst/getespidf.rst
+  yukleme: https://docs.espressif.com/projects/esp-idf/en/release-v5.5/esp32s2/get-started/start-project.html
+# Kamerada sırasıyla yatay açı, yükseliş, dikey görüş genişliği, hedef X Y Z.
+# Etiketler 1920 × 1080 tasarım düzleminde. Koordinatlar başka çözünürlükte ölçeklenir.
+stages:
+  iskelet: [kart, ayak, halka]
+  govde: [kart, ayak, halka, motor, kablo]
+  enerji: [kart, ayak, halka, motor, kablo, pil, fis]
+  test: [kart, ayak, halka, motor, kablo, pil, bagli]
+  demo: [kart, ayak, halka, motor, kablo, pil, bagli, koruma, A, B]
+  tam: [kart, ayak, halka, motor, kablo, pil, fis, koruma, A, B]
+shots:
+  - id: giris
+    section: PROJE
+    title: "ESP32 ile\nmini dron"
+    lines: ["4 motor", "2 pervane tipi", "1 uçuş kartı"]
+    stage: demo
+    camera: [[-26,28,107,0,3,0],[14,43,123,0,3,0]]
+    spin: 0.37
+    note: Dönüşler yavaşlatılmıştır.
+    captions:
+      - ["Dört motor da çalışsa, dron neden kalkışta devrilebilir?"]
+      - ["Bir pervane ters tipteyse o köşe yeterli itki üretemeyebilir."]
+      - ["Bugün ESP32 ile bir mini dron kurup bu eşleşmeyi çözeceğiz.", "Bugün e se pe otuz iki ile bir mini dron kurup bu eşleşmeyi çözeceğiz."]
+    refs: [kart, yon]
+  - id: kart
+    section: KART SEÇİMİ
+    title: "Gövde, kartın\nkendisi"
+    lines: ["ESP32-S2-Drone V1.2", "MPU6050 hareket sensörü", "Dahili motor sürücüleri"]
+    stage: [kart]
+    camera: [[-21,48,76,0,0,0],[-7,63,59,0,0,0]]
+    labels:
+      - {target: sensor, at: [1580,246], text: MPU6050}
+      - {target: islemci, at: [990,727], text: ESP32-S2}
+    captions:
+      - ["ESP32-S2-Drone kartının bir nokta iki sürümünü kullanıyoruz.", "E se pe otuz iki, se iki dron kartının bir nokta iki sürümünü kullanıyoruz."]
+      - ["Hareket sensörü kartın eğimini ölçmeye yardım eder."]
+      - ["Motorları doğrudan GPIO uçlarına bağlama. Akımı sürücüler sağlar.", "Motorları doğrudan genel amaçlı çıkışlara bağlama. Akımı sürücüler sağlar."]
+    refs: [kart, motor]
+  - id: malzeme
+    section: PARÇA LİSTESİ
+    title: "Masada ne\nolmalı?"
+    lines: ["4 × 720 fırçalı motor", "4 × halka ve ayak", "2 × A  +  2 × B  /  46 mm", "1S LiPo  /  300 mAh", "Uygun şarj cihazı"]
+    stage: tam
+    camera: [[-17,21,166,0,10,0],[9,27,166,0,10,0]]
+    shifts:
+      ayak: [0,-19,0]
+      motor: [0,19,0]
+      kablo: [0,19,0]
+      pil: [0,34,0]
+      fis: [0,34,0]
+      A: [0,44,0]
+      B: [0,44,0]
+      koruma: [0,44,0]
+    captions:
+      - ["Dört adet 720 motor, dört lastik halka ve ayaklar gerekiyor.", "Dört adet yedi yüz yirmi motor, dört lastik halka ve ayaklar gerekiyor."]
+      - ["46 milimetrelik pervanelerden iki A ve iki B ayır.", "Kırk altı milimetrelik pervanelerden iki a ve iki be ayır."]
+      - ["Tek hücreli LiPo pili ve ona uygun şarj cihazını hazırla.", "Tek hücreli lipo pili ve ona uygun şarj cihazını hazırla."]
+    refs: [kart, motor]
+  - id: ayak
+    section: MEKANİK MONTAJ
+    title: "Önce ayaklar,\nsonra halkalar"
+    lines: ["Pil ve USB ayrılmış", "4 ayak aynı seviyede", "Halkalar yuvaya oturmuş"]
+    stage: iskelet
+    camera: [[-22,27,72,17,-3,17],[16,39,62,20,-2,20]]
+    moves:
+      ayak: {from: [0,-23,0], interval: [0.09,0.48]}
+      halka: {from: [0,19,0], interval: [0.51,0.85]}
+    captions:
+      - ["Pil ve USB kablosu ayrıyken, ayakları panelden dikkatle ayır.", "Pil ve u se be kablosu ayrıyken, ayakları panelden dikkatle ayır."]
+      - ["Her kolun altına bir ayak tak. Düz masada sallanıyor mu kontrol et."]
+      - ["Lastik halkaları dört motor yuvasına yerleştir."]
+    refs: [montaj]
+  - id: motor
+    section: MEKANİK MONTAJ
+    title: "Mil yukarı\nbakmalı"
+    lines: ["Motor gövdesinden tut", "Dört mili aynı hizada tut", "Kabloyu alta yönlendir"]
+    stage: [kart, ayak, halka, motor]
+    camera: [[-12,18,72,32,8,32],[30,12,52,34,0,34]]
+    moves:
+      motor: {from: [0,26,0], interval: [0.18,0.69]}
+    labels:
+      - {target: [34,16,34], at: [1630,238], text: Mil, group: motor, after: 0.68}
+      - {target: [34,0,34], at: [988,625], text: Halka}
+    captions:
+      - ["Motoru milinden tutarsan mili eğebilirsin."]
+      - ["Gövdesinden tutup dik olarak halkaya geçir."]
+      - ["Kabloları altta bırak. Dört milin yüksekliğini karşılaştır."]
+    refs: [montaj, kart]
+  - id: lehim
+    section: ELEKTRİK
+    title: "İki uç,\niki ayrı ped"
+    lines: ["Güç tamamen kesik", "Kutup işaretlerini izle", "Lehim köprüsü kalmasın"]
+    note: Kablo renkleri temsilidir.
+    stage: govde
+    camera: [[24,-46,48,31,-3,31],[-10,-63,36,31,-3,31]]
+    labels:
+      - {target: [26.59,-.96,29.98], at: [957,312], text: Lehim pedi}
+      - {target: [29.4,-9,32.8], at: [1642,707], text: Kablo çifti}
+    captions:
+      - ["Kartı çevir. Her motorun iki teli, kendi kolundaki iki pede gider."]
+      - ["Kutupları kart ve motor şemasından doğrula. Tel rengine güvenme."]
+      - ["Gözlük tak. Havalandırma kullan. Lehimden sonra kısa devreyi kontrol et."]
+    refs: [montaj, kart]
+  - id: yazilim
+    section: YAZILIM
+    title: "Doğru kartı\nhedefle"
+    lines: ["ESP-IDF 5.5", "ESPDrone Config", "Motor type   /   brushed 720"]
+    stage: govde
+    camera: [[154,47,105,0,0,0],[181,35,100,0,0,0]]
+    code: ["github.com/espressif/esp-drone", "cd esp-drone", "idf.py set-target esp32s2", "idf.py menuconfig"]
+    captions:
+      - ["ESP-IDF 5.5 terminalinde resmî ESP-Drone projesini aç.", "E se pe ay di ef beş nokta beş terminalinde, resmi dron projesini aç."]
+      - ["Hedef olarak esp32s2 seç. Ardından ayar menüsüne gir.", "Hedef olarak e se pe otuz iki se iki seç. Ardından ayar menüsüne gir."]
+      - ["Kart sürümünü ve 720 motor seçimini doğrula.", "Kart sürümünü ve yedi yüz yirmi motor seçimini doğrula."]
+    refs: [idf, motor]
+  - id: yukleme
+    section: YAZILIM
+    title: "Pervaneler\nhâlâ sökük"
+    lines: ["Pil ayrılmış", "Açılış motor testi kapalı", "PORT = kartın seri portu"]
+    stage: govde
+    camera: [[-166,25,76,0,0,-12],[-188,39,62,0,0,-11]]
+    code: ["idf.py build", "idf.py -p PORT flash monitor"]
+    captions:
+      - ["Açılış motor testini kapalı bırak. Ayarları kaydet ve derle."]
+      - ["Pil ayrıyken veri kablosunu tak. PORT yerine kartın seri portunu yaz.", "Pil ayrıyken veri kablosunu tak. Port yerine kartın seri portunu yaz."]
+      - ["Yazılımı yükle. Bu ayarla açılışta motorların durması normal."]
+    refs: [motor, yukleme]
+  - id: pil
+    section: GÜÇ
+    title: "Pili merkeze\nsabitle"
+    lines: ["USB ayrılmış", "Sağlam 1S LiPo", "Soket kutupları doğrulandı"]
+    note: Şişmiş veya hasarlı pili kullanma.
+    stage: enerji
+    camera: [[-12,23,82,0,5,0],[19,49,71,0,4,0]]
+    moves:
+      pil: {from: [0,24,0], interval: [0.28,0.74]}
+      fis: {from: [0,24,0], interval: [0.28,0.74]}
+    labels:
+      - {target: pil, at: [978,263], text: 1S LiPo, after: .70}
+      - {target: soket, at: [1630,640], text: Pil girişi}
+    captions:
+      - ["USB’yi ayır. Şişmiş veya hasarlı pili kullanma.", "U se be bağlantısını ayır. Şişmiş veya hasarlı pili kullanma."]
+      - ["Pili ortaya sabitle ve kablosunu pervane alanından uzak tut."]
+      - ["Fişin uyması yeterli değil. Bağlamadan önce artı ve eksiyi kontrol et."]
+    refs: [kart, montaj]
+  - id: baglanti
+    section: MASA TESTİ
+    title: "Düz zeminde\nkontrol et"
+    lines: ["Pervaneler sökük", "Gaz sıfır  /  Motorlar kilitli", "ESP-Drone  /  Connect"]
+    stage: test
+    camera: [[-23,13,98,0,2,0],[0,29,100,0,2,0]]
+    captions:
+      - ["Pervaneler sökükken dronu düz bir zemine koy. Pili bağla ve kıpırdatma."]
+      - ["Dronun Wi-Fi ağına bağlan. Uygulamada Connect seçeneğine dokun.", "Dronun vay fay ağına bağlan. Uygulamada bağlan seçeneğine dokun."]
+      - ["Motorları kilitli tut. Sensör testini ve kumanda yönlerini doğrula."]
+      - ["Motor yönlerini pervanesiz doğrula. Hata varsa gücü kes ve dur."]
+    refs: [montaj]
+  - id: yon
+    section: ÜSTTEN GÖRÜNÜŞ
+    orientation: ÖN
+    title: "Çapraz çiftler\naynı tip"
+    lines: ["Ön taraf yukarı", "A   /   M4 ve M2   ·   Saat yönü", "B   /   M1 ve M3   ·   Tersi", "Anten arkada"]
+    note: Pil ayrıyken A / B işaretine bak.
+    stage: [kart, ayak, halka, motor, kablo, pil, fis, A, B]
+    camera: [[0,90,153,0,0,0]]
+    labels:
+      - {target: M4, at: [893,218], text: M4 · A, color: highlight, after: .25, arrow: cw}
+      - {target: M1, at: [1709,218], text: M1 · B, after: .50, arrow: ccw}
+      - {target: M3, at: [893,798], text: M3 · B, after: .50, arrow: ccw}
+      - {target: M2, at: [1709,798], text: M2 · A, color: highlight, after: .25, arrow: cw}
+    captions:
+      - ["Şimdi pili ayır. Anten sana, dronun burnu karşıya baksın."]
+      - ["Sol ön ve sağ arka, A tipi. Üstten bakınca saat yönünde dönerler.", "Sol ön ve sağ arka, a tipi. Üstten bakınca saat yönünde dönerler."]
+      - ["Sağ ön ve sol arka, B tipi. Saat yönünün tersine dönerler.", "Sağ ön ve sol arka, be tipi. Saat yönünün tersine dönerler."]
+      - ["İşaretleri doğrula ve pervaneleri millere tak. Renklere güvenme."]
+    refs: [yon, montaj]
+  - id: son
+    section: SON KONTROL
+    title: "Serbestçe\ndönüyor mu?"
+    lines: ["Pil ayrılmış", "Pervane korumaya değmiyor", "Kablo ve bağlantılar sağlam"]
+    stage: tam
+    camera: [[-15,12,77,22,4,22],[22,31,116,0,3,0]]
+    moves:
+      koruma: {from: [0,-21,0], interval: [0.08,0.41]}
+    captions:
+      - ["Pil ayrıyken korumaları tak. Her pervaneyi elle yavaşça çevir."]
+      - ["Bir yere sürtüyorsa ya da kabloya değiyorsa burada dur."]
+      - ["İlk uçuş için insanlardan uzak, izinli ve açık bir alan seç."]
+    refs: [montaj]
+  - id: kapanis
+    section: ÖZET
+    title: "Şimdi sıra\nsende"
+    lines: ["Sol ön hangi tip?", "Sağ arka hangi tip?"]
+    stage: tam
+    camera: [[0,85,146,0,0,0],[0,90,145,0,0,0]]
+    labels:
+      - {target: M4, at: [893,218], text: M4 · A, color: highlight, after: .35}
+      - {target: M2, at: [1709,798], text: M2 · A, color: highlight, after: .35}
+    captions:
+      - ["Anten sana bakıyor. Sol ön ve sağ arka hangi tipti?"]
+      - ["İkisi de A. Diğer çapraz çift ise B.", "İkisi de a. Diğer çapraz çift ise be."]
+      - ["Bu bir montaj canlandırması. Gerçek uçuş testi ayrı bir adım."]
+    refs: [yon]

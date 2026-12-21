@@ -4,6 +4,10 @@ Güncel durumu [GitHub Issues](https://github.com/tahircivann/sahne-studio/issue
 
 ## Doğrulama
 
+- [x] [ESP32 pilotu](../examples/esp32/NOTLAR.md) ve sehpa şablonuyla çevrimdışı 3D üretim, WAV zamanlama ve Studio aktarımını dene.
+- [ ] Fiziksel kitte yön, güç, lehim ve sensör sonuçlarını doğrula. Gerçek kayıtla prova sesini değiştir.
+- [ ] Studio'ya hareketli grupları ve işaret oklarını doğrudan aktar. Mevcut aktarım her sahnenin sabit montaj durumunu içerir.
+
 - [ ] Fiziksel mikrofon, izin reddi, duraklatma, video klibinde ileri ve geri sarma, WebM indirme ve mobil görünümü gerçek tarayıcıda kontrol et.
 - [x] #1 Qwen3 4B Instruct ile konu ve notlardan düzenlenebilir senaryo üret. Eksik model ve bozuk JSON durumlarını doğrula.
 - [x] #8 Metinden 3D üret, geometriyi ve ölçeği önizle, onayla ve yeniden aç. [Örnekler](yaml.md)

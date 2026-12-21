@@ -1,0 +1,37 @@
+version: 1
+title: Sehpa parçalarını hizalama
+brand: SAHNE
+series: MONTAJ ATÖLYESİ
+edition: "02"
+subject: SEHPA  /  YERLEŞİM
+model: parcalar.yaml
+render: {height: 720, fps: 24, accent: "#48e4d2", highlight: "#ff7853"}
+audio: {mode: silent, language: tr, speed: 165, music: 0.08, gap: 0.25}
+sources:
+  ornek: https://github.com/tahircivann/sahne-studio/blob/main/examples/sehpa.yaml
+stages:
+  takim: [ayaklar, tabla]
+shots:
+  - id: hizala
+    section: MONTAJ
+    title: "Tabla nasıl\nhizalanır?"
+    lines: ["Dört ayak", "Tek tabla"]
+    stage: takim
+    camera: [[-25, 16, 110, 0, 32, 0], [25, 22, 107, 0, 24, 0]]
+    moves:
+      tabla: {from: [0, 25, 0], interval: [0.20, 0.85]}
+    labels:
+      - {target: merkez, at: [1660, 235], text: Tabla}
+    captions:
+      - ["Tablayı dört ayağın üzerinde ortala."]
+      - ["Karşılıklı kenarlardaki boşluğu eşitle."]
+    refs: [ornek]
+  - id: denetle
+    section: KONTROL
+    title: "Dört temas\nnoktası"
+    lines: ["Alttan bak", "Boşluk kalmasın"]
+    stage: takim
+    camera: [[25, -5, 106, 0, 23, 0], [56, -36, 110, 0, 23, 0]]
+    captions:
+      - ["Alttan bakınca her ayağın tablaya değdiğini görebilirsin."]
+    refs: [ornek]
