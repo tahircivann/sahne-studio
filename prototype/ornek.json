@@ -1,0 +1,10 @@
+{
+  "kanal": "İZİNİ SÜR",
+  "sahneler": [
+    {"sure":4,"tip":"bina","baslik":"Bu eğri bina gerçek mi?","metin":"Pencereler bile dalga dalga. Fotoğrafla oynanmış olabilir mi?","etiket":"TEMSİLİ ÇİZİM"},
+    {"sure":4.5,"tip":"arama","baslik":"Önce yerini bul.","metin":"Fotoğrafı Google Lens’te ara. Cephedeki ayrıntıları karşılaştır.","etiket":"GÖRSEL ARAMA"},
+    {"sure":4.5,"tip":"bina","baslik":"Evet, bu bina var.","metin":"Adı Krzywy Domek. Polonya’nın Sopot kentinde.","etiket":"KRZYWYDOMEK.INFO  •  ÇİZİM"},
+    {"sure":5,"tip":"arsiv","baslik":"Bir de tarihe bak.","metin":"Topory’nin fotoğrafı o gün Wikimedia Commons’a yüklendi.","etiket":"WIKIMEDIA COMMONS","vurgu":"21 MAYIS 2006"},
+    {"sure":5,"tip":"kart","baslik":"Yükleme günü neyi kanıtlar?","metin":"Fotoğraf o tarihte internetteydi. Çekim gününü anlamak için başka kanıt gerekir.","etiket":"ARŞİV İPUCU","vurgu":"Yükleme ≠ Çekim"}
+  ]
+}

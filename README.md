@@ -49,3 +49,12 @@ python3 studio.py
 - Proje dosyaları eklediğin sesleri ve görselleri içerebilir. Kişisel projeler, yerel bağımlılıklar ve render çıktıları Git dışında tutulur.
 - Piper ile Türkçe deneme sesi isteğe bağlıdır. [DFKI model kartı](https://huggingface.co/rhasspy/piper-voices/blob/main/tr/tr_TR/dfki/medium/MODEL_CARD) eğitim verisinin CC BY-NC-SA 4.0 lisansını belirtir. Ticari projelerde kendi sesini veya uygun kullanım haklarına sahip bir kaydı tercih et.
 - [Manrope yazı tipi lisansı](web/OFL.txt) ve [Natural Earth](https://www.naturalearthdata.com/) harita verileri kullanılır.
+
+## İlk prototip
+
+[Prototip klasörü](prototype/OKU.txt) eğri bina çizimini, görsel arama animasyonunu, arşiv kartını ve eski JSON biçimiyle çalışan komut satırı araçlarını içerir. Bu sürümü denemek için `prototype/Studyo.html` dosyasını aç.
+
+- `prototype/render.cjs` Playwright ve FFmpeg ile prototipin sahnelerini MP4 olarak oluşturur.
+- `prototype/planla.cjs` isteğe bağlı olarak notları OpenAI API üzerinden senaryoya dönüştürür. Bu işlem ücretli olabilir. Anahtarı yalnızca ortam değişkeninde sakla.
+
+Yeni geliştirmeler için kök dizindeki Python sunucusunu ve `web/` kaynaklarını kullan.

@@ -1,0 +1,205 @@
+<!doctype html><html lang="tr"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>İzini Sür • Video stüdyosu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#142e35;font:15px/1.48 Arial,sans-serif}
+header,section,.row,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#102f36;color:#fff;padding:17px 5%;font-weight:700;font-size:19px;letter-spacing:-.4px}header b{color:#ffd27b}header span{font-size:13px;font-weight:400;margin-left:auto;letter-spacing:0}
+main{width:min(1200px,94%);margin:24px auto;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+article,aside{min-width:0}aside{position:sticky;top:12px}
+h1{font-size:24px;letter-spacing:-.9px;margin:0}p{margin:8px 0 16px;color:#546465;font-size:14px}
+button,input,textarea,select,.btn{font:inherit;color:inherit;padding:9px 12px;border:1px solid #c5d0ca;border-radius:8px;background:white;max-width:100%}button,.btn,select,summary{cursor:pointer;font-weight:600;font-size:14px}button:hover,.btn:hover{border-color:#168575;background:#ebf9f2;color:#132e31}.primary{background:#09695e;color:white;border:1px solid #09695e}button:disabled{opacity:.6;cursor:progress}section{margin-bottom:14px}.row{gap:7px}.push{margin-left:auto}
+textarea{width:100%;resize:vertical;display:block}input{min-width:0}input[type=range]{accent-color:#147c6c;padding:0;flex:1}
+details{border:1px solid #dfe4de;border-radius:10px;background:#fff;margin:9px 0}summary{padding:14px;overflow-wrap:anywhere}details[open] summary{color:#07675c}
+.form{padding:0 14px 14px;display:grid;gap:10px}.form label{font-size:12px;font-weight:bold;color:#4a6962}.form input,.form select,.form textarea{display:block;width:100%;font-size:15px;line-height:1.35;font-weight:400;color:#18323a;margin-top:3px}
+.form .row label{flex:1}.form small{color:#526a6d}
+#stage{border-radius:16px;display:grid;place-items:center;background:#dce4df;min-height:320px;padding:12px}
+canvas{display:block;max-width:100%;max-height:min(56vh,660px);border-radius:6px;box-shadow:0 5px 16px #11332b22}
+.controls{margin:14px 0;font-size:13px;font-variant-numeric:tabular-nums}#msg{color:#007667;font-size:14px;margin:12px 0}#json{font:13px/1.5 monospace}
+@media(max-width:850px){main{grid-template-columns:1fr}aside{position:static;grid-row:1}canvas{max-height:46vh}header span{display:none}}
+</style>
+<header><b>◩</b> Video stüdyosu <span>Yerel çalışma &nbsp; / &nbsp; Dosyalar cihazında kalır</span></header>
+<main><article id="edit">
+<h1>Sahne planı</h1><p>Sahneye tıkla, metni değiştir veya bir görsel ekle. Yeni konu için yapay zekâya hazırlattığın JSON metnini içe aktarabilirsin.</p>
+<section><input aria-label="Kanal" id="kanal" maxlength="24" style="flex:1;width:135px"><button id="add">+ Sahne</button><button id="save">JSON indir</button></section>
+<details id="data"><summary>Yapay zekâ ile senaryo • JSON içe aktar</summary><div class="form"><small>Komutu kopyala ve konu ile kaynakları ekleyip ChatGPT’ye gönder. Cevaptaki JSON’u buraya yapıştır. Uygulamak mevcut planı ve eklerini değiştirir.</small>
+<div class="row"><button id="prompt">Komutu kopyala</button><button id="read">Planı göster</button></div><textarea id="json" rows="8" aria-label="JSON"></textarea><button class="primary" id="apply">Planı uygula</button><small id="feedback"></small></div></details>
+<div id="list"></div><p>JSON yalnızca metinleri, türleri ve süreleri saklar. Sayfayı yenilemeden önce planı indir. Yerel görselleri ve sesini yeniden seçmen gerekir.</p>
+</article><aside>
+<section><strong>Önizleme</strong><select class="push" id="ratio" aria-label="Biçim"><option value="d">Dikey · 9∶16</option><option value="y">Yatay · 16∶9</option></select></section>
+<div id="stage"><canvas id="cv" width="720" height="1280"></canvas></div>
+<div class="controls"><button id="play">▶ Oynat</button><input id="seek" type="range" min="0" step=".01" value="0" aria-label="Zaman"><output id="time"></output></div>
+<div class="row" id="options"><label class="btn">Ses ekle<input type="file" id="audio" accept="audio/*" hidden></label><button id="clear" hidden>Sesi kaldır</button><button id="srt">SRT indir</button><button id="export" class="primary push">Video indir</button></div><p id="fileinfo">Ses eklemezsen video sessiz kaydedilir.</p><div id="msg" role="status"></div>
+</aside></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let plan={
+  "kanal": "İZİNİ SÜR",
+  "sahneler": [
+    {"sure":4,"tip":"bina","baslik":"Bu eğri bina gerçek mi?","metin":"Pencereler bile dalga dalga. Fotoğrafla oynanmış olabilir mi?","etiket":"TEMSİLİ ÇİZİM"},
+    {"sure":4.5,"tip":"arama","baslik":"Önce yerini bul.","metin":"Fotoğrafı Google Lens’te ara. Cephedeki ayrıntıları karşılaştır.","etiket":"GÖRSEL ARAMA"},
+    {"sure":4.5,"tip":"bina","baslik":"Evet, bu bina var.","metin":"Adı Krzywy Domek. Polonya’nın Sopot kentinde.","etiket":"KRZYWYDOMEK.INFO  •  ÇİZİM"},
+    {"sure":5,"tip":"arsiv","baslik":"Bir de tarihe bak.","metin":"Topory’nin fotoğrafı o gün Wikimedia Commons’a yüklendi.","etiket":"WIKIMEDIA COMMONS","vurgu":"21 MAYIS 2006"},
+    {"sure":5,"tip":"kart","baslik":"Yükleme günü neyi kanıtlar?","metin":"Fotoğraf o tarihte internetteydi. Çekim gününü anlamak için başka kanıt gerekir.","etiket":"ARŞİV İPUCU","vurgu":"Yükleme ≠ Çekim"}
+  ]
+}
+;
+const instruction="Türkçe bir YouTube Shorts editörüsün. Aşağıdaki konu ve sağladığım belgelerden 4-6 sahnelik, 20-40 saniyelik bir video planı hazırla. Sadece geçerli JSON döndür. Ek anahtar, kod bloğu, yorum veya HTML kullanma. Kanıtlanmamış iddiaları çıkar. Kaynak yoksa tarih ya da veri uydurma, taslakta doğrulama gerektiğini açıkça yaz. İlk sahne net bir soru sorsun. Sonunda kısa, uygulanabilir bir çıkarım olsun. Cümleler sesli okunabilecek uzunlukta olsun.\nŞema örneği\n{\"kanal\":\"İZİNİ SÜR\",\"sahneler\":[{\"sure\":5,\"tip\":\"kart\",\"baslik\":\"Kısa soru\",\"metin\":\"Kısa anlatım.\",\"etiket\":\"KAYNAK ADI\",\"vurgu\":\"Ana sözcük\"}]}\nKanal en çok 24, baslik 46, metin 105, etiket 34, vurgu 20 karakter. sure saniye olarak 2-12 arası sayı. tip için kart (vurgu), arsiv (belge ve tarih), arama (eğri bina üzerinde büyüteç) veya bina (Sopot temsili çizimi) kullan. Sopot dışındaki konularda yalnız kart ve arsiv seç. Her sahnede en fazla iki kısa cümle yaz.\nKonu ve kaynaklarım\n";
+const cv=$('cv'),g=cv.getContext('2d',{alpha:false}),imgs=new Map();
+let tm=0,playing=false,recording=false,think=0,start=0,base=0,clip=null,voice=null,ac=null,voiceOut=null;
+const sceneTypes={bina:'Eğri bina',arama:'Arama',arsiv:'Arşiv',kart:'Vurgu kartı'};
+function total(){return plan.sahneler.reduce((a,s)=>a+s.sure,0)}
+function at(i){return plan.sahneler.slice(0,i).reduce((a,s)=>a+s.sure,0)}
+const ink='#102f39',light='#fff4d8',mint='#99e7cf',red='#ff7652',sun='#ffd17c',sea='#197f81';
+function rect(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function line(x,y,x1,y1,c,width=2){g.strokeStyle=c;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(x1,y1);g.stroke()}
+function text(t,x,y,size,color=ink,weight=700,align='center',max=900){
+ g.font=weight+' '+size+'px Arial, sans-serif';g.textAlign=align;g.fillStyle=color;g.fillText(t,x,y,max)
+}
+function paragraph(t,x,y,w,maxsize,maxlines,clr,weight=700){
+ let lines=[],size=maxsize;
+ for(;size>=14;size-=2){
+  g.font=weight+' '+size+'px Arial, sans-serif';lines=[''];
+  for(const word of t.split(/\s+/)){let n=lines.length-1,st=lines[n]?lines[n]+' '+word:word;if(g.measureText(st).width>w&&lines[n])lines.push(word);else lines[n]=st}
+  if(lines.length<=maxlines&&lines.every(s=>g.measureText(s).width<=w))break
+ }
+ lines.forEach((s,i)=>text(s,x,y+size*.33+(i-(lines.length-1)/2)*size*1.14,size,clr,weight,'center',w))
+}
+let ease=t=>1-(1-Math.max(0,Math.min(1,t)))**3;
+function tower(t){
+ // Parametrik cephe. Pencereler, katlar ve çatı aynı eğriyi paylaşır.
+ let P=(u,v)=>[u+14*Math.sin(v/41+u/140),v+19*Math.sin(u/56+v/87)+13*Math.cos(u/41-v/65)];
+ function panel(x,y,w,h,c,edge=ink,th=3){
+  g.beginPath();for(let i=0;i<=24;i++)g.lineTo(...P(x+w*i/24,y));
+  for(let i=1;i<=12;i++)g.lineTo(...P(x+w,y+h*i/12));
+  for(let i=24;i>=0;i--)g.lineTo(...P(x+w*i/24,y+h));
+  for(let i=12;i>=0;i--)g.lineTo(...P(x,y+h*i/12));g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=edge;g.lineWidth=th;g.stroke()
+ }
+ dot(107,-93-5*t,118,red);for(let i=0;i<4;i++)line(-244+i*13+t*3,-126+i*16,-134+i*19+t*3,-126+i*16,light,4);
+ g.save();g.translate(0,25*(1-ease(t*2)));panel(-219,-95,438,242,light);panel(-230,-140,460,56,sea);
+ for(let k=0;k<23;k++)panel(-224+19*k,-137,14,46,k%2?'#24a1a0':'#238f90',ink,1.4);
+ panel(-232,-97,464,12,sun);
+ for(let i=0;i<6;i++){
+  let x=-201+69*i;panel(x,-64,51,80,ink);panel(x+4,-60,19,71,mint);panel(x+24,-60,22,71,sea);
+  panel(x,51,51,93,ink);panel(x+5,57,40,81,i===2||i===3?red:sea);panel(x+8,59,12,76,i===2||i===3?sun:mint,ink,1)
+ }
+ panel(-228,24,456,13,sun);g.restore();rect(-257,174,514,5,ink,3)
+}
+function art(s,t,im){
+ let a=ease(t*2.7);g.save();g.translate(0,(1-a)*22);g.scale(.96+.04*a+.009*t,.96+.04*a+.009*t);
+ if(im){let k=Math.min(510/im.width,388/im.height);g.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k)}
+ else if(s.tip==='bina'){tower(t)}
+ else if(s.tip==='arama'){
+  for(let x=-250;x<260;x+=50)for(let y=-175;y<200;y+=50)dot(x,y,2,'#268c88');
+  g.save();g.scale(.78,.78);tower(t);g.restore();
+  g.translate(Math.sin(t*1.9)*105,Math.cos(t*1.6)*39-24);
+  line(57,57,131,131,ink,30);line(59,59,125,125,red,15);g.beginPath();g.arc(0,0,90,0,Math.PI*2);g.strokeStyle=ink;g.lineWidth=15;g.stroke();g.strokeStyle=light;g.lineWidth=5;g.stroke();
+  line(-20,0,20,0,light,4);line(0,-20,0,20,light,4)
+ } else if(s.tip==='arsiv'){
+  g.save();g.rotate(-.08);rect(-226,-124,455,284,ink,17);rect(-226,-160,163,53,ink,12);g.restore();
+  g.save();g.translate(0,62*(1-ease((t-.18)*2)));g.rotate(.05);rect(-192,-167,405,242,light,7);
+  for(let i=0;i<3;i++)rect(-152,-136+i*24,(i===2?140:284)*ease((t-i*.1)*3),6,sea);g.restore();
+  rect(-234,-31,468,191,sun,16);rect(-188,10,376,98,light,9);text(s.vurgu||'ARŞİV',0,76,45,ink,700,'center',344)
+ }else{
+  for(let i=0;i<6;i++){g.beginPath();g.arc(0,0,67+21*i,t*.44+i*.9,t*.44+i*.9+4);g.strokeStyle=i%2?mint:red;g.lineWidth=5;g.stroke()}
+  g.rotate(-.065);rect(-241,-63,482,126,ink,14);text(s.vurgu||'?',0,17,50,light,700,'center',435)
+ }
+ g.restore()
+}
+function draw(T){
+ let land=cv.width>cv.height,W=cv.width,H=cv.height;
+ let i=0,dt=T;while(i<plan.sahneler.length-1&&dt>=plan.sahneler[i].sure){dt-=plan.sahneler[i].sure;i++}
+ let s=plan.sahneler[i],dark=i%2===0,bg=dark?ink:light,fg=dark?light:ink,mark=dark?mint:sea;
+ rect(0,0,W,H,bg);
+ let x=land?344:348,y=land?338:615,tx=land?916:348;
+ text(plan.kanal,land?68:54,land?72:102,25,fg,800,'left',410);
+ text(String(i+1).padStart(2,'0')+'   /   '+String(plan.sahneler.length).padStart(2,'0'),W-(land?70:78),land?72:102,21,mark,700,'right');
+ let top=land?97:135;rect(land?68:54,top,W-(land?136:132),4,dark?'#34545b':'#d6cdb9');rect(land?68:54,top,(W-(land?136:132))*Math.min(T/total(),1),4,red);
+ let move=20*(1-ease(dt*3));
+ paragraph(s.baslik,tx,(land?242:260)+move,land?532:585,land?60:68,2,fg,800)
+ g.save();g.translate(x,y);g.beginPath();g.roundRect(-280,-221,560,442,28);g.clip();rect(-280,-221,560,442,mint);art(s,dt,imgs.get(s));g.restore();
+ text(s.etiket||'',x,y+263,21,mark,700,'center',535);
+ paragraph(s.metin,tx,(land?454:1010)+move,land?494:566,land?37:38,land?5:4,fg,500)
+ if(land){rect(tx-35,342,70,6,red,3)}
+ if(dt<.24&&i){rect(0,0,W*(1-ease(dt/.24)),H,red)}
+}
+const message=s=>$('msg').textContent=s;
+function refresh(){tm=Math.min(tm,total());$('seek').max=total();$('seek').value=tm;$('time').textContent=tm.toFixed(1)+' / '+total().toFixed(1)+' sn';draw(tm)}
+function stop(){
+ playing=false;cancelAnimationFrame(think);if(voice){voice.onended=null;try{voice.stop()}catch{}voice=null}
+ $('play').textContent='▶ Oynat'
+}
+async function run(rec){
+ stop();if(tm>=total()||rec)tm=0;
+ if(clip){
+  await ac.resume();if(tm<clip.duration){voice=ac.createBufferSource();voice.buffer=clip;voice.connect(rec?voiceOut:ac.destination);voice.start(0,tm)}
+ }
+ base=tm;start=performance.now();playing=true;$('play').textContent='Ⅱ Duraklat';
+ function step(){if(!playing)return;tm=Math.min(total(),base+(performance.now()-start)/1000);refresh();
+  if(tm>=total()){stop();if(rec&&rec.state==='recording')rec.stop()}else think=requestAnimationFrame(step)}
+ step()
+}
+function save(file,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function stamp(t){return new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',')}
+$('srt').onclick=()=>save('altyazi.srt',new Blob([plan.sahneler.map((s,i)=>(i+1)+'\n'+stamp(at(i))+' --> '+stamp(at(i+1))+'\n'+s.baslik+'\n'+s.metin+'\n').join('\n')],{type:'text/plain;charset=utf-8'}))
+$('save').onclick=()=>save('plan.json',new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}))
+$('play').onclick=()=>playing?stop():run();
+$('seek').oninput=e=>{stop();tm=+e.target.value;refresh()}
+$('ratio').onchange=e=>{stop();let d=e.target.value==='d';cv.width=d?720:1280;cv.height=d?1280:720;refresh()}
+$('kanal').oninput=e=>{plan.kanal=e.target.value;refresh()}
+$('audio').onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;stop();
+ try{if(!ac)ac=new AudioContext();clip=await ac.decodeAudioData(await f.arrayBuffer());$('fileinfo').textContent=f.name+' · '+clip.duration.toFixed(1)+' sn. Ses baştan başlar ve video sonunda kesilir.';$('clear').hidden=false}
+ catch{message('Bu ses dosyası okunamadı. MP3 veya WAV dene.')}e.target.value=''
+}
+$('clear').onclick=()=>{stop();clip=null;$('clear').hidden=true;$('fileinfo').textContent='Ses eklemezsen video sessiz kaydedilir.'}
+function lock(v){recording=v;for(let id of ['edit','options','ratio','seek','play'])$(id).inert=v}
+$('export').onclick=async()=>{
+ if(recording)return;stop();tm=0;refresh();let stream,rec;
+ try{
+  const type=['video/mp4;codecs=avc1.42001f'+(clip?',mp4a.40.2':''),'video/webm;codecs=vp8'+(clip?',opus':''),'video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+  if(!type)throw Error('Bu tarayıcı video kaydını desteklemiyor.');
+  lock(true);message('Kaydediliyor. Sekmeyi açık ve görünür tut.');stream=cv.captureStream(30);
+  if(clip){await ac.resume();voiceOut=ac.createMediaStreamDestination();stream.addTrack(voiceOut.stream.getAudioTracks()[0])}
+  let chunks=[],bad=false;rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5000000});
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onerror=()=>{bad=true;stop();message('Kayıt tamamlanamadı. Chrome veya Edge ile dene.');lock(false)};
+  rec.onstop=()=>{if(!bad&&chunks.length){let ext=type.includes('mp4')?'mp4':'webm';save('video.'+ext,new Blob(chunks,{type}));message('Hazır • '+ext.toUpperCase()+' dosyası indirildi.')}stream.getTracks().forEach(t=>t.stop());lock(false)};
+  rec.start();await run(rec)
+ }catch(e){if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop()}stream?.getTracks().forEach(t=>t.stop());lock(false);message('Dışa aktarılamadı. '+e.message)}
+}
+function focusScene(i){stop();tm=at(i)+.65;refresh()}
+function rebuild(open=0){
+ $('list').replaceChildren();$('kanal').value=plan.kanal;
+ plan.sahneler.forEach((s,i)=>{
+  let root=document.createElement('details');root.open=i===open;
+  root.innerHTML='<summary></summary><div class="form"><div class="row"><label>Sahne türü<select></select></label><label>Saniye<input type="number" step=".1" min="2" max="12"></label></div><label>Başlık<input maxlength="46"></label><label>Metin<textarea maxlength="105" rows="2"></textarea></label><div class="row"><label>Etiket<input maxlength="34"></label><label>Vurgu (kart ve arşiv)<input maxlength="20"></label></div><div class="row"><label class="btn">Görsel seç<input type="file" accept="image/png,image/jpeg,image/webp" hidden style="display:none"></label><button>Çizime dön</button><button class="push">Sahneyi sil</button></div></div>';
+  let name=root.querySelector('summary'),sel=root.querySelector('select'),[dur,title,tag,em,pic]=root.querySelectorAll('input'),[back,del]=root.querySelectorAll('button');
+  const label=()=>name.textContent=(i+1)+'  /  '+s.baslik+'  ·  '+s.sure+' sn';label();
+  name.onclick=()=>focusScene(i);
+  for(const [code,t] of Object.entries(sceneTypes))sel.add(new Option(t,code));
+  sel.value=s.tip;sel.onchange=()=>{s.tip=sel.value;focusScene(i)};
+  dur.value=s.sure;dur.onchange=()=>{s.sure=Math.min(12,Math.max(2,Math.round(+dur.value*10)/10));dur.value=s.sure;label();focusScene(i)};
+  for(let [field,key] of [[title,'baslik'],[tag,'etiket'],[em,'vurgu'],[root.querySelector('textarea'),'metin']]){
+   field.value=s[key]||'';field.oninput=()=>{s[key]=field.value;label();focusScene(i)}
+  }
+  back.hidden=!imgs.has(s);back.onclick=()=>{imgs.delete(s);back.hidden=true;focusScene(i)};
+  pic.onchange=async()=>{let file=pic.files[0];if(!file)return;try{if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error();imgs.set(s,await createImageBitmap(file));back.hidden=false;focusScene(i)}catch{message('PNG, JPEG veya WebP seç.')}pic.value=''};
+  del.disabled=plan.sahneler.length===1;
+  del.onclick=()=>{stop();imgs.delete(s);plan.sahneler.splice(i,1);rebuild(Math.max(0,i-1));focusScene(Math.max(0,i-1))}
+  $('list').append(root)
+ });refresh()
+}
+$('add').onclick=()=>{let i=plan.sahneler.length;if(i>=20){message('Bu taslak en fazla 20 sahne alır.');return}plan.sahneler.push({sure:5,tip:'kart',baslik:'Yeni sahne',metin:'Kısa açıklama',etiket:'',vurgu:'?'});rebuild(i);focusScene(i);$('list').lastElementChild.scrollIntoView({block:'center'})}
+$('prompt').onclick=async()=>{try{await navigator.clipboard.writeText(instruction);$('feedback').textContent='Komut kopyalandı.'}catch{$('json').value=instruction;$('json').select();$('feedback').textContent='Seçili komutu elle kopyala.'}}
+$('read').onclick=()=>{$('json').value=JSON.stringify(plan,null,2)}
+function validate(p){
+ const str=(v,n)=>typeof v==='string'&&v.length<=n;
+ if(!str(p.kanal,24)||!Array.isArray(p.sahneler)||!p.sahneler.length||p.sahneler.length>20)throw Error('Kanal adını ve sahne listesini kontrol et.');
+ p.sahneler.forEach((s,i)=>{if(!Object.hasOwn(sceneTypes,s.tip)||!Number.isFinite(s.sure)||s.sure<2||s.sure>12||!str(s.baslik,46)||!str(s.metin,105)||!str(s.etiket??'',34)||!str(s.vurgu??'',20))throw Error((i+1)+'. sahnedeki tür, süre veya metin uzunluğu geçersiz.')});return p
+}
+$('apply').onclick=()=>{try{
+ let p=validate(JSON.parse($('json').value));stop();imgs.clear();$('clear').click();plan=p;tm=0;rebuild();$('feedback').textContent='Plan uygulandı.';$('data').open=false;message('Yeni plan hazır.')
+}catch(e){$('feedback').textContent='Plan değişmedi. '+e.message}}
+validate(plan);rebuild()
+</script></html>

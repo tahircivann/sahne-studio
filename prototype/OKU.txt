@@ -1,0 +1,76 @@
+İZİNİ SÜR   /   KODLA VİDEO STÜDYOSU
+=====================================
+
+1. İlk deneme • Kurulum veya API anahtarı gerekmez
+
+ZIP'i çıkar. Bilgisayarda Studyo.html dosyasını güncel Chrome veya Edge ile aç.
+Oynat'a bas. Bir sahne başlığına tıkla ve yazıları değiştir. Dikey ve yatay
+tasarımları karşılaştır. Görsel seç ile kendi PNG, JPEG veya WebP dosyanı ekle.
+Çizime dön ile şablonun çizimini geri getir. Kart ve Arşiv şablonları genel amaçlı.
+Bina ve Arama bu örnek için hazırlanmış Sopot çizimlerini kullanıyor.
+
+Ses ekle ile Tema.mp3 dosyasını veya kendi ses kaydını seç. Tek ses dosyası
+desteklenir. Ses 0. saniyede başlar ve görüntü bitince kesilir. Seslendirmeyi
+önce kaydet, sahne sürelerini bu kayda göre düzenle. Otomatik eşleme yok.
+Video indir'e bas ve kayıt bitene kadar sekmeyi ön planda tut. Tarayıcıya göre
+MP4 veya WebM kaydeder. Kayıt gerçek zamanlıdır. Akıcılık cihaza bağlı olabilir.
+SRT indir ile sahne başlığı ve metnini içeren altyazı alabilirsin. Bu, sesin
+otomatik deşifresi değildir. Ekrandaki metin zaten videoya dahildir.
+JSON indir ile sahne planını sakla. Yerel resimler ve ses JSON'a kaydedilmez.
+Sayfa yenilenince taslak sıfırlanır. Bu prototip sunucuya bağlanmaz.
+
+2. ChatGPT ile yeni bölüm • Kopyala ve yapıştır
+
+Komut.txt dosyasını ChatGPT'ye yapıştır. Sonuna konunu, doğruladığın olguları
+ve kaynak notlarını ekle. notlar.txt örnek bir araştırma kartıdır.
+Gelen JSON'u stüdyoda “Yapay zekâ ile senaryo” bölümüne yapıştır.
+Planı uygula düğmesi mevcut sahneleri ve medya eklerini değiştirir. Önce kaydet.
+İçeriği ve atıfları kontrol et. Yapay zekâ metni doğru görünse bile yanlış olabilir.
+Yeni konularda örnek görseller yerine kendi görsellerini seç. Gerçekçi yapay
+canlandırmalarda YouTube'un değiştirilmiş içerik açıklaması kurallarını kontrol et.
+
+3. Terminalden MP4 • İsteğe bağlı
+
+Node.js 20+, npm ve libx264 desteği olan FFmpeg gerekir. ZIP'i çıkarttığın klasörde
+terminal aç. Bu komutlar Playwright ve Chromium'u internetten indirir.
+
+npm install playwright
+npx playwright install chromium
+node render.cjs ornek.json deneme.mp4 dikey Tema.mp3
+node render.cjs ornek.json yatay.mp4 yatay
+
+Dosya adında boşluk varsa çift tırnakla yaz. Yeni çıktı ismi seç, var olan
+dosyanın üzerine yazılmaz. Komut satırı, yerleşik çizimler ve metinlerle çalışır.
+Tarayıcıdaki geçici görselleri almaz. Son parametre olarak ses dosyası ekleyebilirsin.
+Kendi görsellerini kullanıyorsan HTML'den video indir. WebM'i MP4'e dönüştürmek için
+
+ffmpeg -i video.webm -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart sonuc.mp4
+
+4. API ile otomatik taslak • İsteğe bağlı ve ücretli
+
+Bu adım bağımsızdır. İlk üç bölüm için gerekmez. OpenAI API faturalandırması
+ChatGPT aboneliğinden ayrıdır. OPENAI_API_KEY ve OPENAI_MODEL ortam değişkenlerini
+kendi terminalinde güvenli biçimde tanımla. Responses API ve Structured Outputs
+destekleyen, erişimin olan bir model kimliği seç. Anahtarı HTML'e veya dosyalara
+yazma. Aşağıdaki çağrı Komut.txt ve seçtiğin notları OpenAI'a gönderir.
+Hassas bilgi ekleme. Betik internette araştırma yapmaz, bağlantıları açmaz.
+
+node planla.cjs notlar.txt taslak.json
+
+taslak.json dosyasını incele. İçeriği onayladıktan sonra HTML'e yapıştırabilir
+veya node render.cjs taslak.json bolum.mp4 dikey Tema.mp3 komutunu kullanabilirsin.
+Canlı API çağrısı yapılmadı. Akış örnek bir API yanıtıyla test edildi.
+
+5. Kod nerede?
+
+Studyo.html içinde draw() zaman çizelgesini, art() şablonları, tower() bina
+geometrisini, validate() plan denetimini yönetir. render.cjs aynı çizimleri
+Playwright üzerinden kare kare FFmpeg'e iletir. Çıktı saniyede 30 kare,
+720 × 1280 veya 1280 × 720 pikseldir. Örnek tema kodla üretilmiştir.
+Bu proje doğrudan JavaScript Canvas kullanır. Remotion ve HyperFrames gerekmez.
+
+Denenecek geliştirme komutu
+“Studyo.html içindeki art() fonksiyonuna bir zaman çizelgesi şablonu ekle.
+Mevcut sahneleri koru. Yeni türü doğrulayıcıya, planla.cjs şemasına, Komut.txt'ye
+ve HTML içindeki yapay zekâ komutuna ekle. Örnek JSON üret. Dikey ve yatay
+ekranlarda metin taşmasını ve dışa aktarmayı test et.”
