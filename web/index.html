@@ -23,8 +23,11 @@
 <div class="row"><h3 id="focusName"></h3><span class="spacer"></span><button id="up" title="Yukarı taşı" data-ico="up"></button><button id="down" title="Aşağı taşı" data-ico="down"></button><button id="remove" title="Sahneyi sil" data-ico="trash"></button></div>
 <div class="row"><label class="grow">Şablon<select id="tip"></select></label><label style="width:82px">Süre (sn)<input id="sure" type="number" step=".1" min="1" max="60"></label></div>
 <div id="modelUI" hidden>
-<div class="row"><button id="objLoad">OBJ yükle</button><button id="resetObj">Cıvata seti</button></div>
+<div class="row"><button id="objLoad">Model yükle</button><button id="resetObj">Cıvata seti</button></div>
 <small id="objStatus"></small>
+<details><summary>OBJ, GLB, glTF, STL ve FBX</summary><p>Statik modellerde OBJ, GLB, glTF ve STL seçebilirsin. glTF için gerekiyorsa aynı anda .bin dosyasını da seç. Doku ve özgün animasyonlar aktarılmaz.</p>
+<p>FBX ve karmaşık modeller için yerel pakette Blender 4.3 veya üstüyle şu komutu çalıştır. Yalnız güvendiğin dosyaları aç.</p>
+<code>python tools/convert_model.py model.fbx</code><p>Çıkan model-sahne.obj dosyasını buradan yükle.</p></details>
 <label>Montaj adımı<select id="hareket"></select></label>
 <label id="focusRow">Vurgulanan parça<select id="parca"></select></label>
 <label id="axisRow">Hareket eden parçalar<select id="eksen">
@@ -70,8 +73,8 @@
 <label id="emphasis">Vurgu<input id="vurgu" maxlength="32"></label>
 <div class="row"><label id="number1" class="grow">Değer (%)<input type="number" id="deger" min="0" max="100"></label><label id="number2" class="grow">İkinci değer (%)<input type="number" id="ikinci" min="0" max="100"></label></div>
 <label>Kaynak veya görsel kredisi<input id="kaynak" maxlength="85"></label>
-<div class="row"><button data-ico="photo" id="picture">Görsel ekle</button><button id="noPic">Kaldır</button></div>
-<label class="check" id="cropLine"><input type="checkbox" id="crop">Kadrajı doldur ve yakınlaştır</label>
+<div class="row"><button data-ico="photo" id="picture">Dosya ekle</button><button id="stockSearch">Medya ara</button><button id="noPic">Kaldır</button></div>
+<div id="mediaCredit" hidden></div><label class="check" id="cropLine"><input type="checkbox" id="crop">Kadrajı doldur ve yakınlaştır</label>
 </div>
 <div class="tab" id="design" hidden>
 <h3>Video kimliği</h3><label>Kanal adı<input id="brand" maxlength="29"></label><label>Renk paleti<select id="color"><option value="deniz">Okyanus · Nane</option><option value="gunes">Gün batımı · Kehribar</option><option value="mor">Gece · Lavanta</option></select></label>
@@ -123,17 +126,48 @@
 <button data-ico="download" id="save">Projeyi indir</button><button data-ico="folder" id="load">Dosyadan aç</button><button data-ico="plus" id="new">Boş proje</button><button id="sample">Dünya örneği</button><button id="sample3">3D montaj örneği</button>
 <p id="last"></p></dialog>
 <dialog id="production">
-<div class="row"><h2>Konudan video</h2><span class="spacer"></span><button data-close aria-label="Kapat">✕</button></div>
-<p>Konu başlığını yaz. Kaynaklardan cümle seç veya kendi anlatımını ekle.</p>
-<div class="row"><input id="topic" aria-label="Konu" maxlength="64" placeholder="Örneğin Ay"><button id="research" class="main">Kaynak ara</button></div>
-<p>Arama yalnızca başlığı Türkçe Vikipedi’ye gönderir. Bilgileri başka kaynaklarla doğrula. Uyarlamalarda CC BY-SA 4.0 koşullarını kontrol et.</p>
-<div class="row"><button id="addNote">Not ekle</button><button id="manualMode">Metinden oluştur</button><button id="prodBackup">Açık projeyi indir</button></div>
+<div class="row"><h2>Konudan video</h2><span class="spacer"></span><span id="draftState"></span><button data-close aria-label="Kapat">✕</button></div>
+<div class="steps" aria-label="Üretim adımları">
+<button id="goSources">1 · Kaynaklar</button><button id="goPlan">2 · Sahne planı</button><button id="goProduce">3 · Ses ve çıktı</button>
+</div>
+<section id="sourcesStep">
+<label for="topic">Videonun konusu</label>
+<div class="row"><input id="topic" maxlength="64" placeholder="Örneğin güneş enerjisi"><button id="research" class="main">Kaynak ara</button></div>
+<p>Sadece konu başlığı Türkçe Vikipedi ve Crossref’e gönderilir. Kaynak metinlerinin kullanım hakkını kontrol et. Vikipedi metinleri CC BY-SA 4.0 kapsamındadır.</p>
+<div class="row"><button id="addNote">Not veya kaynak ekle</button><button id="manualMode">Metinden oluştur</button><span class="spacer"></span><button id="clearDraft">Taslağı temizle</button></div>
 <div id="sourceRows"></div>
+<div class="row"><span id="selectedCount"></span><span class="spacer"></span><button id="toPlan" class="main">Sahneleri düzenle</button></div>
+</section>
+<section id="planStep" hidden>
+<div class="row"><h3 id="planSummary"></h3><span class="spacer"></span><button id="matchPics">Fotoğraf öner</button></div>
+<p>Metinleri kendi cümlelerinle yaz. İki metinde aynı birimle farklı sayılar bulunursa uyarı gösterilir. Çelişki ve bağlam kontrolünü kendin yap.</p>
+<div id="scenePlan"></div>
+<div class="row"><button id="backResearch">Kaynaklara dön</button><span class="spacer"></span><button id="toProduce" class="main">Anlatımı seç</button></div>
+</section>
+<section id="produceStep" hidden>
+<div id="productionSummary"></div>
 <label>Anlatıcı<select id="narrator"><option value="none">Müzik ve yazı · seslendirme yok</option><option value="file">Kendi sesim · tek kaydı sahnelere böl</option></select></label>
-<label id="takeFile" hidden>Seçtiğin metinleri sırayla oku. Aralarında bir saniye sessizlik bırak. İlk kanaldaki en uzun aralar kullanılır.<input id="take" type="file" accept="audio/*"></label>
+<label id="takeFile" hidden>Seçtiğin metinleri sırayla oku. Aralarında bir saniye sessizlik bırak. İlk kanaldaki en uzun aralar kullanılır.<input id="take" type="file" accept="audio/*"><span id="takeInfo"></span></label>
 <p id="voiceLicense" hidden>Piper DFKI eğitim verisi CC BY-NC-SA 4.0. Ticari yayın için kullanma.</p>
+<p>Dosya ve ses seçimlerin bu tarayıcıdaki taslağa kaydedilir. Taslağı Kaynaklar adımında silebilirsin. Klipler sessiz ve döngülü oynar. Seçtiğin kaynakları atıf dosyasıyla birlikte indirebilirsin. Onay verdiğinde açık projenin yerini bu bölüm alır.</p>
+<div class="row"><button id="prodBackup">Açık projeyi indir</button><span class="spacer"></span><button id="makeDraft">Editörde incele</button><button class="main" id="makeVideo">Onayla ve video üret</button></div>
+</section>
 <p id="prodStatus" role="status"></p>
-<div class="row"><button id="makeDraft">Editörde incele</button><button class="main" id="makeVideo">Onayla ve video üret</button></div>
+</dialog>
+<dialog id="stockPicker">
+<div class="row"><h2>Wikimedia Commons</h2><span class="spacer"></span><button data-close aria-label="Kapat">✕</button></div>
+<p>Arama metni Vikipedi ve Commons’a gönderilir. Video dosyaları en çok 35 MB olabilir. Kliplerin orijinal sesi kullanılmaz.</p>
+<div class="row"><input id="stockQuery" maxlength="80" aria-label="Medya konusu"><select id="stockType" aria-label="Medya türü"><option value="photo">Fotoğraf</option><option value="clip">Video</option></select><button class="main" id="stockFind">Ara</button></div>
+<p id="stockStatus" role="status"></p><div id="stockResults"></div>
+</dialog>
+<dialog id="noteDialog">
+<div class="row"><h2>Not veya kaynak ekle</h2><span class="spacer"></span><button data-close>✕</button></div>
+<label>İlgili metin<textarea id="manualText" rows="5" maxlength="600"></textarea></label>
+<label>Kaynak başlığı<input id="manualTitle" maxlength="150"></label>
+<label>Kaynak bağlantısı<input id="manualURL" type="url" placeholder="https://" maxlength="1024"></label>
+<label>Yayın tarihi<input id="manualDate" type="date"></label>
+<p id="noteWarning" role="alert"></p>
+<button class="main" id="insertNote">Listeye ekle</button>
 </dialog>
 <dialog id="writer"><div class="row"><h2>Metinden sahneler oluştur</h2><span class="spacer"></span><button data-close>✕</button></div>
 <p>Paragrafları boş satırla ayır. Her paragrafın ilk satırı başlık olur. Süreler sözcük sayısından tahmin edilir. Onay verdiğinde açık projenin yerini alır.</p><textarea id="notes" rows="10" placeholder="İlk başlık&#10;Bu sahnede anlatacağın fikir.&#10;&#10;İkinci başlık&#10;Anlatımın devamı."></textarea>
@@ -145,5 +179,5 @@
 <p id="formatNote">H.264 + AAC • MP4<br>Çıktı projenin output klasörüne de kaydedilir. Dışa aktarım bitene kadar sekmeyi açık tut.</p>
 <div class="row"><button id="getSrt">SRT indir</button><button id="credits" hidden>Kaynakları indir</button></div><progress hidden id="meter" max="100"></progress><p id="report"></p><div class="row"><button id="cancel" hidden>İptal</button><button id="start" class="main" data-ico="download">MP4 oluştur</button><a id="download" hidden>MP4 indir</a></div>
 </dialog><div id="toast" hidden></div>
-<input type="file" id="objFile" accept=".obj" hidden><input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="voiceFile" accept="audio/*" hidden><input type="file" id="musicFile" accept="audio/*" hidden><input type="file" id="dataFile" accept=".json,.sahne" hidden>
-<script src="audio.js"></script><script src="polka.js"></script><script src="lessons.js"></script><script src="motion.js"></script><script src="model.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="record.js"></script><script src="producer.js"></script><script src="workspace.js"></script></body></html>
+<input type="file" id="objFile" accept=".obj,.glb,.gltf,.bin,.stl" multiple hidden><input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><input type="file" id="voiceFile" accept="audio/*" hidden><input type="file" id="musicFile" accept="audio/*" hidden><input type="file" id="dataFile" accept=".json,.sahne" hidden>
+<script src="audio.js"></script><script src="polka.js"></script><script src="lessons.js"></script><script src="motion.js"></script><script src="meshio.js"></script><script src="model.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="record.js"></script><script src="research.js"></script><script src="stock.js"></script><script src="producer.js"></script><script src="workspace.js"></script></body></html>

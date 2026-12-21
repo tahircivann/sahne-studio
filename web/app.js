@@ -59,18 +59,21 @@ function validate(obj){
   for(let k of ['deger','ikinci'])o[k]=clip(Number(s[k]??50)||0,0,100);
   if(s.other&&typeof s.other==='object')o.other=Voice.track(s.other);
   for(const [k,l,h] of [['gravity',.1,30],['elastic',0,98],['balls',1,18]])if(Number.isFinite(s[k]))o[k]=clip(s[k],l,h);
-  if(/^data:image\/(png|jpeg|webp);base64,/.test(s.pic))o.pic=s.pic;
+  if(Stock.permitted(s.pic)){
+   o.pic=s.pic;o.stock=Stock.metadata(s.stock);
+   if(o.stock)o.stock.video=s.pic.startsWith('data:video/')
+  }
   if(/^data:audio\//.test(s.voice))o.voice=s.voice;
-  o.reference=Producer.citation(s.reference);o.sure=s.sure;o.crop=!!s.crop;return o
+  o.reference=Producer.citation(s.reference);o.comparison=Producer.citation(s.comparison);o.sure=s.sure;o.crop=!!s.crop;return o
  });return b
 }
-async function readImages(obj){
+async function readImages(obj,signal){
  const ready=new Map();
- for(let s of obj.scenes)if(s.pic&&!ready.has(s.pic)){let im=new Image();im.src=s.pic;await im.decode();ready.set(s.pic,im)}
- images.clear();for(const [k,v] of ready)images.set(k,v)
+ for(let s of obj.scenes)if(s.pic&&!ready.has(s.pic)){ready.set(s.pic,await Stock.decode(s.pic))}
+ signal?.throwIfAborted();images.clear();for(const [k,v] of ready)images.set(k,v)
 }
-async function load(obj){
- stop();let b=validate(obj);await readImages(b);p=b;idx=0;t=0;buffers.clear();setup();saveNow()
+async function load(obj,signal){
+ stop();let b=validate(obj);await readImages(b,signal);p=b;idx=0;t=0;buffers.clear();setup();saveNow()
 }
 let thumbs=[];
 function thumb(i){
@@ -128,8 +131,8 @@ $('objFile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
   stop();const s=cur();
-  if(f.size>3000000)throw Error('OBJ en fazla 3 MB olabilir.');
-  const raw=await f.text(),parts=Model3D.parseObj(raw);
+  const raw=await MeshIO.read(e.target.files),parts=Model3D.parseObj(raw);
+  if(s!==cur())return;
   s.obj=raw;s.eksen='all';s.hareket=parts.length>1?'explode':'turn';s.parca=-1;sync3();apply3();
   toast(parts.length+' parça yüklendi. Malzemeler otomatik renklendirildi.')
  }catch(err){fail(err)}
@@ -161,11 +164,16 @@ function sync(){
  $('codePanel').hidden=s.tip!=='code';
  if(['polka','code','physics'].includes(s.tip)){$('picture').parentElement.hidden=true;$('cropLine').hidden=true}
  $('delSound').hidden=!s.voice;$('voiceInfo').textContent=s.voice?'Ses bağlı. Metni değiştirirsen sesi yeniden kaydet.':'Kayıt veya dosya ekleyince sahne süresi sese göre ayarlanır.';
+ const credit=$('mediaCredit');credit.replaceChildren();credit.hidden=!s.pic||$('picture').parentElement.hidden;
+ if(!credit.hidden){
+  if(s.stock)credit.append(webLink(s.stock.artist,s.stock.source),webLink(s.stock.license,s.stock.terms));
+  if(s.pic.startsWith('data:video/'))credit.append(' Sessiz klip · döngü')
+ }
  refreshVoice();
  for(const id of ['items','blocks'])Array.from($(id).children).forEach((el,j)=>el.classList.toggle('active',j===idx))
 }
 function frame(){
- paint($('frame'),p,t);$('elapsed').textContent=fmtTime(t);$('needle').style.left=100*clip(t/total())+'%';
+ Stock.follow(p,t,playing);paint($('frame'),p,t);$('elapsed').textContent=fmtTime(t);$('needle').style.left=100*clip(t/total())+'%';
  let i=locate(p,t)[0];if(i!==idx){idx=i;sync()}
 }
 function jump(i){stop();idx=clip(i,0,p.scenes.length-1);t=offset(p,idx)+Math.min(.8,cur().sure*.42);sync();frame()}
@@ -253,12 +261,16 @@ function attach(button,input,action){
  $(input).onchange=async e=>{try{let file=e.target.files[0];if(file){if(file.size>35*1024*1024)throw Error('En fazla 35 MB dosya seç.');await action(file);saveSoon()}}catch(err){fail(err)}e.target.value=''}
 }
 attach('picture','imageFile',async f=>{
- if(!['image/webp','image/jpeg','image/png'].includes(f.type))throw Error('JPEG, PNG veya WebP seç.');
- const im=new Image();im.src=await asData(f);await im.decode();
- const scale=Math.min(1,2048/Math.max(im.width,im.height)),c=sheet(im.width*scale,im.height*scale);
- c.getContext('2d').drawImage(im,0,0,c.width,c.height);cur().pic=c.toDataURL('image/webp',.94);images.set(cur().pic,c);thumb(idx);sync();frame()
+ const scene=cur();
+ let data=await asData(f),im=await Stock.decode(data);
+ if(!im.cover){
+  const scale=Math.min(1,2048/Math.max(im.width,im.height)),c=sheet(im.width*scale,im.height*scale);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);data=c.toDataURL('image/webp',.94);im=c
+ }
+ if(!p.scenes.includes(scene))return;
+ scene.pic=data;scene.stock=null;images.set(data,im);thumb(p.scenes.indexOf(scene));sync();frame()
 });
-$('noPic').onclick=()=>{cur().pic='';thumb(idx);sync();frame();saveSoon()};
+$('noPic').onclick=()=>{stop();cur().pic='';cur().stock=null;thumb(idx);sync();frame();saveSoon()};
 async function setVoice(s,f){
  let url=await asData(f),buf=await decode(url);
  if(buf.duration>59.7)throw Error('Bir sahne için en fazla 59,7 saniyelik kayıt seç.');
@@ -328,7 +340,7 @@ function wav(buf){
 }
 let playRequest=0;
 function stop(){
- silenceTake();playRequest++;playing=false;cancelAnimationFrame(anim);if(mix){try{mix.stop()}catch{}mix=null}icon($('play'),'play')
+ Stock.pause();silenceTake();playRequest++;playing=false;cancelAnimationFrame(anim);if(mix){try{mix.stop()}catch{}mix=null}icon($('play'),'play')
 }
 $('play').onclick=async()=>{
  if(playing){stop();return}
@@ -352,7 +364,7 @@ async function recordBrowser(c){
  try{
   rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:8500000});
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  paint(c,p,0);
+  await Stock.seek(p,0);paint(c,p,0);
   await new Promise((ok,no)=>{
    rec.onstop=ok;rec.onerror=()=>no(Error('Tarayıcı kaydı durdu.'));
    rec.start();src.start();let begin=ac.currentTime;
@@ -360,7 +372,7 @@ async function recordBrowser(c){
     if(rec.state==='inactive')return;
     if(cancelled){rec.stop();return}
     const sec=ac.currentTime-begin,pct=Math.floor(100*clip(sec/total()));
-    paint(c,p,Math.min(sec,total()));$('meter').value=pct;$('report').textContent='Kayıt • %'+pct;
+    Stock.follow(p,Math.min(sec,total()),true);paint(c,p,Math.min(sec,total()));$('meter').value=pct;$('report').textContent='Kayıt • %'+pct;
     if(sec>=total())rec.stop();else raf=requestAnimationFrame(step)
    }step()
   });
@@ -393,7 +405,7 @@ $('start').onclick=async()=>{
    const start=j,parts=[];
    for(let k=0;k<8&&j<n;k++,j++){
     if(cancelled)throw Error('Çıktı iptal edildi.');
-    paint(c,p,j/fps);
+    await Stock.seek(p,j/fps);paint(c,p,j/fps);
     let blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.965));
     let bin=new DataView(new ArrayBuffer(4));bin.setUint32(0,blob.size);parts.push(bin,blob)
    }
@@ -404,7 +416,7 @@ $('start').onclick=async()=>{
   let {file}=await post('bitir/'+job);job=null;
   $('meter').value=100;$('report').textContent='Tamamlandı • '+file;$('download').href='/'+file;$('download').download=file;$('download').hidden=false
  }catch(e){$('report').textContent=e.message;if(job)await post('iptal/'+job).catch(()=>{})}
- finally{busy=false;$('closeRender').hidden=$('start').hidden=false;$('cancel').hidden=true}
+ finally{Stock.pause();busy=false;frame();$('closeRender').hidden=$('start').hidden=false;$('cancel').hidden=true}
 };
 async function boot(){
  document.body.inert=true;
@@ -417,7 +429,7 @@ async function boot(){
    $('formatNote').textContent='Tarayıcı kaydı • WebM • 30 fps hedefi. Kayıt bitene kadar sekmeyi ön planda tut.';$('menu').querySelector('p').textContent='Yerel dosya kaydı tarayıcıya göre değişir. Kapatmadan önce projeyi indir.';
   }
   if(!cap.mp4){$('export').disabled=true;toast('FFmpeg yok. kur.py çalıştır.')}
-  wireExtras();wireProducer();await load(last||(Model3D.available()?howTo():demo()));if(!Model3D.available())toast('3D için tarayıcıda WebGL 2 ve donanım hızlandırmayı aç.');
+  wireExtras();await wireProducer(wireStock());await load(last||(Model3D.available()?howTo():demo()));if(!Model3D.available())toast('3D için tarayıcıda WebGL 2 ve donanım hızlandırmayı aç.');
  }catch(e){console.error(e);toast('Açılış sorunu • '+e.message);setup()}
  finally{document.body.inert=false}
 }

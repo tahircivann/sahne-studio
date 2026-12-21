@@ -4,3 +4,8 @@
 *.ttf binary
 *.png binary
 *.obj text eol=lf
+
+*.glb binary
+*.fbx binary
+*.stl binary
+*.bin binary

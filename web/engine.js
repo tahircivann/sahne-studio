@@ -80,7 +80,7 @@ function paint(canvas,p,time,explicitIndex=-1){
  const txt=(v,x,y,sz,col,wt=700,align='left',max=W-80)=>{
   g.fillStyle=col;g.font=wt+' '+sz+'px Manrope,Arial,sans-serif';g.textAlign=align;g.fillText(v,x,y,max)
  };
- function lines(v,x,y,width,siz,limit,color,align='left',weight=780,center=false){
+ function lines(v,x,y,width,siz,limit,color,align='left',weight=800,center=false){
   let rows=[],z=siz;
   for(;z>10;z-=2){
    g.font=weight+' '+z+'px Manrope,Arial,sans-serif';rows=[''];
@@ -95,7 +95,7 @@ function paint(canvas,p,time,explicitIndex=-1){
  g.globalAlpha=1;
  const art=['physics','model','globe','image','ring','compare','date'].includes(type)||!!s.pic;
  if(type==='physics'){Motion.particles(g,s,t,mid,tall?620:369,fg)}else if(type==='model'){Model3D.paint(g,s,u,mid,tall?620:369,tall,q,fg)}else if(s.pic&&images.has(s.pic)){
-  const pic=images.get(s.pic),w=tall?590:558,h=tall?467:474,rate=(s.crop?Math.max:Math.min)(w/pic.width,h/pic.height)*(s.crop?1+.055*u:1);
+  const asset=images.get(s.pic),pic=explicitIndex>=0&&asset.cover?asset.cover:asset,w=tall?590:558,h=tall?467:474,rate=(s.crop?Math.max:Math.min)(w/pic.width,h/pic.height)*(s.crop?1+.055*u:1);
   g.save();g.beginPath();g.roundRect(mid-w/2,cy-h/2,w,h,26);g.clip();g.drawImage(pic,mid-pic.width*rate/2,cy-pic.height*rate/2,pic.width*rate,pic.height*rate);g.restore()
  }else if(type==='globe'){
   const r=tall?261:300;
@@ -129,8 +129,8 @@ function paint(canvas,p,time,explicitIndex=-1){
  if(!art&&type==='quote')txt('“',W/2,headY-22,82,fg,800,'center');
  lines(s.baslik,ax,(art?(tall?282:384):(tall?568:380))+slide*25,art?(tall?584:522):W-155,size,art?(tall?2:3):3,'#fff',cent,800,true);
  if(!art&&s.vurgu)txt(s.vurgu,W/2,tall?795:539,22,fg,600,'center',W-124);
- if(p.captions&&s.metin)lines(s.metin,ax,(tall?967:(art?574:609))+slide*15,art?(tall?570:542):W-185,tall?34:27,tall?4:(art?3:2),sub,cent,540,true);
- if(s.kaynak)txt(s.kaynak,x,tall?1110:674,17,sub+'bb',550,'left',tall?526:985);
+ if(p.captions&&s.metin)lines(s.metin,ax,(tall?967:(art?574:609))+slide*15,art?(tall?570:542):W-185,tall?34:27,tall?4:(art?3:2),sub,cent,500,true);
+ if(s.kaynak)txt(s.kaynak,x,tall?1110:674,17,sub+'bb',500,'left',tall?526:985);
  if(p.progress){let f=explicitIndex>=0?offset(p,i)+t:time;rect(0,H-6,W*clip(f/duration(p)),6,fg)}
  if(p.fade&&i&&t<.22)rect(0,0,W*(1-ease(t/.22)),H,fg);
 }

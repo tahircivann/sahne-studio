@@ -6,11 +6,17 @@ Sahne Studio, Türkçe anlatımlı eğitim videoları ve 3D montaj dersleri haz�
 
 ## Konudan video
 
-1. **Konudan video** ile konu başlığını gir. **Kaynak ara** başlığı Türkçe Vikipedi’ye yollar. Arama yanıt vermezse aynı başlığın maddesine bakar. Kendi notlarınla çevrimdışı da çalışabilirsin.
-2. **Kaynağı oku** ile bilginin bağlamını ve güncelliğini incele. Gösterilen tarih madde sürümüne aittir. Sistem çelişki kontrolü yapmaz. Yalnız kullanacağın cümleleri seç, düzenle ve sıralarını kontrol et. Her seçili cümle bir sahne olur.
-3. Kendi sesini kullanmak için tüm cümleleri sırayla tek dosyaya oku. Aralarında en az birer saniye bekle. İlk kanaldaki en uzun sessizlikler sınır olarak alınır. **Editörde incele** ile kesimleri dinle. Gerekirse ilgili sahneyi yeniden kaydet. Tek dosya sınırı 35 MB ve 10 dakika, sahne başına en fazla 59 saniyedir.
-4. Yerel kurulumda eSpeak NG veya isteğe bağlı Piper DFKI seçebilirsin. Piper denemesi için `python3 ses_kur.py` çalıştır ve sunucuyu yeniden başlat. Lisans gereği bu sesi ticari videolarda kullanmadan önce ayrıca izinleri doğrula. Canlı sürüm kendi ses kaydın veya müzikli yazıyla çalışır.
-5. Önce açık projeyi indir. **Onayla ve video üret** yeni projeyi açar ve varsayılan ayarlarla dışa aktarır. Tarayıcıda sekmeyi açık tut. Çıktı başarısız olursa düzenleyicideki projeden tekrar dışa aktar. SRT ve kaynak dosyası ayrı indirilir. Vikipedi metnini kullanırken [atıf ve aynı lisansla paylaşım koşullarına](https://creativecommons.org/licenses/by-sa/4.0/deed.tr) uy. Kaynak dosyasını gözden geçirip uygun atfı yayın açıklamana ekle.
+1. **Kaynaklar** adımında konu başlığını yaz. **Kaynak ara** Türkçe Vikipedi ve Crossref üzerinde arama yapar. Sonuçta Vikipedi için sürüm, Crossref için dizindeki yayın tarihi görünür. **Not veya kaynak ekle** ile kendi notunu veya HTTPS bağlantılı bir kaynak, tarih ve alıntı ekleyebilirsin. En çok 12 metni sahne olarak işaretle.
+2. **Sahne planı** içinde başlık ve anlatım metnini düzenle, sıralamayı değiştir. Makale özeti seçtiğinde anlatımı kendin yaz. Karşılaştırma kutusundan ikinci bir kaynak seçebilirsin. İkinci kaynak için ayrı bir sahne açmak gerekmez. Eksik tarih ve kaynaklara, aynı birimle verilen farklı sayılara dikkat et. Yazılı sayılar, birim dönüşümleri, tarih bağlamı ve anlam çelişkileri editör kontrolü gerektirir.
+3. **Fotoğraf öner** seçili başlıklarla Wikimedia Commons üzerinde arama yapar. **Öneriyi kullan** ile seçimi onayla veya **Medya seç** ile fotoğraf ya da video ara. Sonuç yoksa İngilizce bir terim dene. Doğrudan editörden de **Sahne → Medya ara** ile seçim yapabilirsin. İndirilen medya ve atıf bilgileri projeye gömülür. Videolar sessiz ve döngülü oynar. En fazla 35 MB boyutunda yerel WebM veya MP4 de kullanabilirsin. Oynatma tarayıcının codec desteğine bağlıdır.
+4. **Ses ve çıktı** içinde kayıt veya kurulu motoru seç. Kendi kayıt dosyanda cümleleri sırayla oku ve aralarda birer saniye sessizlik bırak. İlk kanaldaki en uzun sessizlikler sınır olarak alınır. Dosya sınırı 35 MB ve 10 dakika, sahne başına en fazla 59 saniyedir. Yerel eSpeak NG veya isteğe bağlı Piper DFKI için aşağıdaki açıklamalara bak. Piper denemesi için `python3 ses_kur.py` çalıştır ve sunucuyu yeniden başlat. Ticari projelerde önce hakları doğrula.
+5. Açık projeni yedekle. **Editörde incele** ile önizle veya **Onayla ve video üret** ile doğrudan dışa aktar. Tarayıcıda sekmeyi açık tut. SRT ve kaynak dosyasını ayrıca indir. Video otomatik paylaşılmaz.
+
+### Taslağa devam etme ve gizlilik
+
+Taslak ile açık proje farklı IndexedDB kayıtlarıdır. Aynı tarayıcı ve adreste **Konudan video** bölümünü açarak devam et. Yarım kalan ses sentezini yeniden başlattığında aynı motor ve aynı metin için tamamlanan sesler korunur. Başarısız render, editörden yeniden başlatılır. Tek tek kareler arasında devam edilmez. Kayıt engelliyse veya depolama alanı bittiyse taslak yalnızca o sekmede kalır. **Kaynaklar → Taslağı temizle** ile taslaktaki kayıt ve medya seçimlerini silebilirsin. Açık projenin ayrı kopyası korunur.
+
+Aramada konu veya medya sorgusu ilgili sağlayıcılara gider. Mikrofon kaydı, yerel dosyalar ve sahne anlatımı arama sorgularına otomatik eklenmez. Yayımdan önce [Vikipedi metinlerinin koşullarını](https://creativecommons.org/licenses/by-sa/4.0/deed.tr), diğer yayınların haklarını ve Commons dosya sayfalarını kontrol et. Lisans filtresi kamu malı, CC0, CC BY ve CC BY-SA etiketleriyle sınırlıdır. Etiket yasal uygunluk garantisi vermez. Kaynak dosyasındaki atıfları yayın açıklamana ekle.
 
 ## Kanal ve kayıt
 
@@ -47,6 +53,10 @@ Başlatıcı, FFmpeg yoksa ilk çalıştırmada proje dizinine indirir. Tarayıc
 
 Diğer örnekler için `Sehpa.sahne`, `Sehpa.obj`, `ornek.json` ve `3D-montaj.json` dosyalarına bak. Ayrıntılar [kullanım kılavuzunda](BASLA.txt).
 
+## 3D içe aktarma
+
+**Sahne → 3D montaj → Model yükle** ile OBJ, GLB, glTF veya STL seçebilirsin. Ayrı bir glTF tamponu varsa .bin dosyasını da birlikte seç. FBX için [yerel dönüştürücüyü](docs/blender.md#diğer-model-biçimleri) kullan. [Örnekler](examples/models) aynı tabanı ve pimi dört dosya biçiminde gösterir.
+
 ## Geliştirme
 
 Yerel sunucuyu tarayıcı açmadan başlatmak için proje kökünde şu komutları çalıştır.
@@ -58,6 +68,8 @@ python3 studio.py
 
 | Dosya | Görevi |
 | --- | --- |
+| `web/producer.js`, `web/research.js` | Taslak, ses üretimi, kaynak seçimi ve karşılaştırma |
+| `web/stock.js`, `web/meshio.js` | Commons medyası, klip oynatma ve 3D içe aktarma |
 | `web/app.js` | Zaman çizelgesi, proje yönetimi, ses ve dışa aktarma |
 | `web/engine.js` | Canvas sahneleri, grafikler ve dünya animasyonu |
 | `web/model.js` | WebGL 2, OBJ içe aktarma ve montaj hareketleri |
@@ -82,3 +94,15 @@ python3 studio.py
 - `prototype/planla.cjs` isteğe bağlı olarak notları OpenAI API üzerinden senaryoya dönüştürür. Bu işlem ücretli olabilir. Anahtarı yalnızca ortam değişkeninde sakla.
 
 Yeni geliştirmeler için kök dizindeki Python sunucusunu ve `web/` kaynaklarını kullan.
+
+## Testler
+
+Depo kökünden Node 20+ ve Python 3.10+ kullan. MP4 testi için Pillow, FFmpeg ve ffprobe gerekir. İsteğe bağlı ses testleri ilgili motorlar kurulduğunda çalışır.
+
+```sh
+node tests/studio.cjs
+node tests/production.cjs
+python3 -m unittest discover -s tests -v
+```
+
+Kesilen ses üretimi ve yeniden açma testi için jsdom 26 kuruluysa `node tests/production_flow.cjs` çalıştır. Bu test depolama ve ses motorunu taklit eder. Blender karşılaştırması için `tools/convert_model.py` ile dört örneği ayrı bir klasöre `converted_glb.obj`, `converted_gltf.obj`, `converted_stl.obj` ve `converted_fbx.obj` olarak dönüştür. Klasörü `node tests/production.cjs` komutuna son argüman olarak ver.

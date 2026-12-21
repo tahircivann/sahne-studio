@@ -44,3 +44,21 @@ Başlıklı ve sesli çıktı için oluşan `blender.sahne` dosyasını düzenle
 blender -b output/blender/Sehpa.blend -t 2 -o '//frames/####' -F PNG -a
 ffmpeg -framerate 30 -start_number 1 -i output/blender/frames/%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart output/blender/Sehpa.mp4
 ```
+
+## Diğer model biçimleri
+
+[Örneklerde](../examples/models) aynı taban ve pim GLB, glTF, STL ve FBX olarak yer alır. Editörün **Model yükle** düğmesi OBJ, GLB, glTF 2.0 ve STL dosyalarını tarayıcıda okur. Ayrık glTF için `montaj.gltf` ile `montaj.bin` dosyalarını aynı anda seç. Uzak bağlantılardan tampon indirilmez. glTF düğüm dönüşümleri uygulanır. Sıkıştırılmamış üçgen yüzeyler, statik konumlar ve parça adları kullanılır. Kaplama, iskelet, orijinal animasyon ve malzemeler dönüştürülmez. Sahne parçaları otomatik renklendirir.
+
+FBX ve karmaşık modeller için yerel Python ve Blender 4.3+ ile aşağıdaki komutu kullan. Yalnızca güvendiğin dosyaları dönüştür. Blender kendi dosya bağımlılıklarını okuyabilir.
+
+```sh
+python3 tools/convert_model.py examples/models/montaj.fbx --out montaj.obj
+```
+
+Dönüştürücü aynı zamanda GLB, glTF, STL ve OBJ açabilir. Çıkış dosyasını Sahne'de **Model yükle** ile seç. Mevcut dosyanın üzerine yazılmaz. OBJ için 3 MB, 64 parça ve 45.000 üçgen sınırı geçerlidir. Düzenleyici önizlemede modeli kadraja sığdırır. OBJ üzerinde parça oranları ve konumlar korunur. STL birim ve yön bildirmediği için Z yukarı kabul edilip Y yukarı biçimine çevrilir. İkili STL standart parça adları içermez.
+
+Örnek dosyaları yeniden üretmek için boş bir klasör kullan.
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tests/export_models.py -- output/ornekler
+```
