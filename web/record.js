@@ -27,7 +27,7 @@ function refreshVoice(){
  if(s.voice)Voice.prepare(s).then(d=>{
   if(id!==voiceRefresh)return;
   $('voiceInfo').textContent=d.empty?'Konuşma seviyesi çok düşük. Mikrofonu kontrol et.':
-   'Kayıt '+fmt(d.original)+' sn  ·  Düzenlenen '+fmt(d.buffer.duration)+' sn  ·  '+(d.gain>0?'+':'')+fmt(d.gain)+' dB'+(d.buffer.duration+s.delay>s.sure+.02?' • Ses sahneyi aşıyor. Süreyi eşitle.':'')
+   'Kayıt '+fmt(d.original)+' sn  ·  Düzenlenen '+fmt(d.buffer.duration)+' sn  ·  '+(d.gain>0?'+':'')+fmt(d.gain)+' dB'+(d.fixed?'  ·  '+d.fixed+' kısa kesinti onarıldı':'')+(d.buffer.duration+s.delay>s.sure+.02?' • Ses sahneyi aşıyor. Süreyi eşitle.':'')
  }).catch(e=>{if(id===voiceRefresh)$('voiceInfo').textContent=e.message})
 }
 async function fitVoice(s){
@@ -53,6 +53,13 @@ $('volumeV').oninput=e=>$('volumeVV').textContent='%'+e.target.value;
 $('duck').onchange=()=>{stop();p.duck=$('duck').checked;saveSoon()};
 $('before').onclick=()=>previewTake(true);$('after').onclick=()=>previewTake(false);
 $('fit').onclick=()=>fitVoice(cur()).catch(fail);
+$('voiceTrack').onclick=async()=>{
+ stop();
+ if(!p.scenes.some(s=>s.voice))return toast('Önce en az bir sahneye ses ekle.');
+ const button=$('voiceTrack');button.disabled=true;
+ try{dl(p.title+'-anlatim.wav',new Blob([wav(await mixed(false))],{type:'audio/wav'}))}
+ catch(e){fail(e)}finally{button.disabled=false}
+};
 $('voiceSave').onclick=async()=>{try{const d=await Voice.prepare(cur());dl('sahne-'+(idx+1)+'.wav',new Blob([wav(d.buffer)],{type:'audio/wav'}))}catch(e){fail(e)}};
 $('language').onchange=e=>{cur().lang=e.target.value;saveSoon()};
 $('pronounce').onclick=()=>{
@@ -88,7 +95,7 @@ $('record').onclick=async()=>{
   const analyser=audio().createAnalyser();analyser.fftSize=1024;
   input=audio().createMediaStreamSource(stream);input.connect(analyser);
   const samples=new Float32Array(1024);
-  m=new MediaRecorder(stream);
+  m=new MediaRecorder(stream,{audioBitsPerSecond:160000});
   m.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   m.onerror=()=>{take.cancel=true;close();toast('Ses kaydı kesildi.')};
   m.onstop=async()=>{

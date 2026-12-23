@@ -141,3 +141,35 @@ body{font-size:16px}button,input,textarea,select,.form label,label,.bar,.transpo
 @media(max-width:1300px){header{gap:7px}#state{display:none}#title{width:14vw}}
 @media(max-width:1080px){header{flex-wrap:wrap;height:auto;padding:8px}header button{padding:6px;font-size:12px}}
 @media(max-width:600px){#original{display:grid;gap:9px}#original img{width:100%}#original strong{font-size:17px}#release .row{gap:5px;padding:6px}#release button{padding:7px 8px;font-size:12px}}
+/* Playback uses the finished MP4, independent of the editable canvas. */
+.screening>header,.screening>main,.screening>footer{display:none}
+#film{--edge:#29333e;--glass:#151c24;--note:#a8b7c7;background:#0d1219;min-height:100dvh;color:#f0f5fb}
+.movieHead,.filmTop,.filmControls,.filmLinks,.railTitle{display:flex;align-items:center;gap:12px}
+.movieHead{background:var(--glass);padding:16px clamp(16px,3vw,54px);border-bottom:1px solid var(--edge)}
+#filmLogo .logo{margin:0}.modeTag{color:var(--green);font-weight:750;font-size:15px}
+#film a{text-decoration:none}#film button,#film a{font-size:13px;font-weight:700}
+.screen{max-width:1840px;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,410px);gap:clamp(16px,2.4vw,48px);margin:auto;padding:clamp(18px,2.4vw,44px) clamp(16px,3vw,54px)}
+.screenLeft{min-width:0;align-self:start}.filmTop{justify-content:space-between;margin-bottom:18px}
+#filmTitle{font-size:clamp(19px,1.8vw,31px);letter-spacing:-.7px;line-height:1.32;margin:6px 0 0;overflow-wrap:anywhere}
+#filmLabel{color:var(--green);font-size:12px;font-weight:750;letter-spacing:1px;text-transform:uppercase}
+#filmFormat,#filmCount{font-size:12px;color:#c0cfe0;white-space:nowrap}#filmFormat:empty{display:none}
+#filmPlayer{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;max-height:calc(100dvh - 322px);min-height:265px;background:#06080c;border-radius:12px;border:1px solid var(--edge)}
+#filmAlert{margin-top:12px;color:#ffca9b}
+.filmControls{margin:16px 0 12px;color:#d9e8f3}.filmControls button{padding:7px}
+#filmNow{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#filmClock{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--note)}
+#filmTrack{display:flex;gap:3px}#filmTrack button{padding:5px 0;border-radius:5px;background:#1f303e;color:var(--note);border-color:#314658;font-size:11px}
+#filmTrack button.current{background:var(--green);color:#08241b}#filmTrack button:hover{border-color:var(--green)}
+.filmLinks{margin-top:20px;gap:8px;flex-wrap:wrap}
+#filmHelp{color:var(--note);margin-bottom:0}
+.filmRail{background:var(--glass);border-radius:14px;border:1px solid var(--edge);overflow:hidden;align-self:start}
+.railTitle{padding:18px 20px;justify-content:space-between;border-bottom:1px solid var(--edge)}
+#filmCount{background:#26333e;padding:3px 9px;border-radius:7px}
+#filmShots{max-height:calc(100dvh - 218px);min-height:175px;overflow:auto;scrollbar-color:#40515b transparent;padding:8px}
+#filmShots button{background:transparent;display:flex;width:100%;white-space:normal;text-align:left;padding:11px 9px;min-height:57px;gap:12px;border-color:transparent;line-height:1.45}
+#filmShots button+button{margin-top:3px}#filmShots button:hover{background:#212c38}#filmShots button.current{border-color:#488372;background:#193833;color:var(--green)}
+#filmShots span{flex:1;overflow-wrap:anywhere}#filmShots time,#filmShots small{font-size:11px;font-variant-numeric:tabular-nums;color:var(--note);padding:0;margin:0;background:transparent}
+#filmShots i{display:block;width:26%;max-width:100px;border-radius:5px;aspect-ratio:16/9}
+@media(min-width:1081px) and (max-width:1380px){header{gap:6px;padding:0 12px}header button{padding:8px;font-size:12px}#title{width:125px}#state{display:none}}
+@media(max-width:940px){.screen{grid-template-columns:1fr}.filmTop{margin-bottom:12px}#filmPlayer{max-height:none;min-height:0}#filmShots{max-height:365px}.filmRail{min-width:0}.movieHead{gap:8px}}
+@media(max-width:560px){.movieHead{padding:10px 12px;flex-wrap:wrap}#filmLogo .logo{font-size:18px;gap:5px}#filmLogo .logo:after,.modeTag,#filmFormat,.filmLinks .spacer{display:none}#film .movieHead button,#film .filmLinks>*{font-size:12px;padding:7px}#filmTitle{font-size:19px}.filmControls{gap:6px}#filmNow,#filmClock{font-size:11px}#filmTrack{gap:2px}#filmTrack button{font-size:9px}#filmLabel{font-size:10px}}

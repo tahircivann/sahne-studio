@@ -39,7 +39,7 @@ function saveNow(){
 }
 window.addEventListener('pagehide',saveNow);
 function loadDb(){return new Promise(ok=>{
- const op=indexedDB.open('Sahne',1);op.onupgradeneeded=()=>op.result.createObjectStore('plans');
+ const op=indexedDB.open(window.privatePreset?.storage||'Sahne',1);op.onupgradeneeded=()=>op.result.createObjectStore('plans');
  op.onerror=()=>ok();op.onsuccess=()=>{db=op.result;let r=db.transaction('plans').objectStore('plans').get('last');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}
 })}
 function validate(obj){
@@ -313,17 +313,19 @@ async function waveform(){
   }
  }catch(e){fail(e)}
 }
-async function mixed(){
+async function mixed(withMusic=true){
  const len=total();if(len>600)throw Error('Projeyi en fazla 10 dakikalık bölümlere ayır.');
  const rate=48000,frames=Math.round(len*rate),context=new OfflineAudioContext(1,frames,rate);
- const scenes=p.scenes.slice(),music=musicPath(),volume=p.volume/100,duck=p.duck;
+ const scenes=p.scenes.slice(),music=withMusic&&musicPath(),volume=p.volume/100,duck=p.duck;
  let when=0;
  for(const s of scenes){
   if(s.voice&&s.delay<s.sure){
    const {buffer}=await Voice.prepare(s);
    const node=context.createBufferSource(),gain=context.createGain(),from=when+s.delay,dur=Math.min(buffer.duration,s.sure-s.delay);
    node.buffer=buffer;node.connect(gain);gain.connect(context.destination);
-   gain.gain.setValueAtTime(s.volumeV/100,from+Math.max(0,dur-.015));
+   gain.gain.setValueAtTime(0,from);
+   gain.gain.linearRampToValueAtTime(s.volumeV/100,from+Math.min(.004,dur/4));
+   gain.gain.setValueAtTime(s.volumeV/100,from+Math.max(dur/4,dur-.015));
    gain.gain.linearRampToValueAtTime(0,from+dur);node.start(from,0,dur)
   }when+=s.sure
  }
@@ -359,7 +361,7 @@ $('play').onclick=async()=>{
  }catch(e){stop();fail(e)}
 };
 $('mute').onclick=()=>{muted=!muted;icon($('mute'),muted?'mute':'vol');if(mix){mix.disconnect();if(!muted)mix.connect(ac.destination)}};
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('play').click()}});
+document.addEventListener('keydown',e=>{if($('film').hidden&&e.code==='Space'&&!['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('play').click()}});
 let cancelled=false;
 async function recordBrowser(c){
  if(!window.MediaRecorder||!MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus'))throw Error('WebM için güncel Chrome veya Edge kullan.');
@@ -435,8 +437,8 @@ async function boot(){
    $('formatNote').textContent='Tarayıcı kaydı • WebM • 30 fps hedefi. Kayıt bitene kadar sekmeyi ön planda tut.';$('menu').querySelector('p').textContent='Yerel dosya kaydı tarayıcıya göre değişir. Kapatmadan önce projeyi indir.';
   }
   if(!cap.mp4){$('export').disabled=true;toast('FFmpeg yok. kur.py çalıştır.')}
-  wireWorkshop();wireExtras();await wireProducer(wireStock());await load(last||(Model3D.available()?howTo():demo()));if(!Model3D.available())toast('Cıvata ve kesit için WebGL 2 gerekli. OBJ önizlemesi kullanılabilir.');
+  wireWorkshop();wireExtras();await wireProducer(wireStock());await load(last||window.privatePreset?.project||(Model3D.available()?howTo():demo()));if(!Model3D.available())toast('Cıvata ve kesit için WebGL 2 gerekli. OBJ önizlemesi kullanılabilir.');
  }catch(e){console.error(e);toast('Açılış sorunu • '+e.message);setup()}
  finally{document.body.inert=false}
 }
-window.addEventListener('DOMContentLoaded',boot);
+window.addEventListener('DOMContentLoaded',()=>{bindPublication();bindFilm(boot)});

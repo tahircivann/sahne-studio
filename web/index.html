@@ -4,8 +4,29 @@
 <header>
 <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="#87e8ca"/><path d="M8 11L14 7H24L19 12H8M8 15H24L18 20H8M8 23H17L12 26H8" fill="#172423"/></svg>Sahne</div>
 <button id="project" data-ico="folder">Proje</button><input id="title" maxlength="64" aria-label="Proje adı"><span id="state"></span>
-<div class="spacer"></div><button id="yamlOpen" title="YAML ile senaryo ve 3D model">YAML</button><button id="library" data-ico="photo">Şablonlar</button><button id="publish" title="YouTube için metin ve bölüm hazırla">YouTube</button><button id="openProducer" data-ico="wand">Konudan video</button><button id="draft" hidden>Metinden oluştur</button><button class="main" id="export" data-ico="download">Dışa aktar</button>
+<div class="spacer"></div><button id="yamlOpen" title="YAML ile senaryo ve 3D model">YAML</button><button id="library" data-ico="photo">Şablonlar</button><button id="filmOpen" title="Bitmiş videoyu aç">Film</button><button id="publish" title="YouTube için metin ve bölüm hazırla">YouTube</button><button id="openProducer" data-ico="wand">Konudan video</button><button id="draft" hidden>Metinden oluştur</button><button class="main" id="export" data-ico="download">Dışa aktar</button>
 </header>
+<section id="film" hidden aria-label="Bitmiş video">
+<div class="movieHead"><div id="filmLogo"></div><span class="modeTag">Film</span><span class="spacer"></span>
+<button id="editDraft">Taslağa geç</button><button id="filmPublish" class="main">YouTube'a hazırla</button></div>
+<div class="screen">
+<div class="screenLeft">
+<div class="filmTop"><div><span id="filmLabel"></span><h1 id="filmTitle"></h1></div><span id="filmFormat"></span></div>
+<video id="filmPlayer" controls playsinline preload="auto" aria-label="Bitmiş videoyu oynat"></video>
+<div id="filmAlert" role="status" hidden></div>
+<div class="filmControls"><button id="filmPrev" title="Önceki sahne" data-ico="prev" aria-label="Önceki sahne"></button>
+<button id="filmNext" title="Sonraki sahne" data-ico="next" aria-label="Sonraki sahne"></button>
+<strong id="filmNow"></strong><span id="filmClock"></span></div>
+<div id="filmTrack" aria-label="Sahne zamanları"></div>
+<div class="filmLinks"><a id="filmSave" class="main" download>Videoyu indir</a>
+<a id="filmSound" download>Anlatım · WAV</a><a id="filmSrt" download>Altyazı · SRT</a><span class="spacer"></span>
+<button id="filmRestore" hidden>İlk videoya dön</button><button id="filmLocal">Yerel video seç</button>
+<input type="file" id="filmFile" accept="video/mp4,video/webm,.mp4,.webm" hidden></div>
+<p id="filmHelp">Burada bitmiş video oynar. Taslakta sade 3D model üzerinde çalışabilirsin. Taslaktaki değişiklikler bu videoyu değiştirmez.</p>
+</div>
+<div class="filmRail"><div class="railTitle"><h2>Sahneler</h2><span id="filmCount"></span></div><div id="filmShots"></div></div>
+</div>
+</section>
 <main>
 <aside id="left">
 <div class="section"><h2>Sahneler <small id="count"></small></h2><button data-ico="plus" id="add" title="Sahne ekle"></button></div>
@@ -91,7 +112,7 @@
 <label>Seslendirme metni<textarea id="speech" rows="4" maxlength="380" placeholder="Boşsa başlık ve metin okunur."></textarea></label>
 <div class="row"><button id="chooseAudio" data-ico="upload">Ses yükle</button><button id="record" data-ico="mic">Kaydet</button></div>
 <label class="check"><input type="checkbox" id="enhance" checked>Otomatik ses düzenleme</label>
-<p>Baş ve son sessizliği keser, düşük gürültüyü azaltır ve konuşma seviyesini dengeler. Ham ses korunur.</p>
+<p>Kısa ses kesintilerini onarmayı dener, baş ve son sessizliği keser, konuşma seviyesini dengeler. Ham ses korunur.</p>
 <p id="voiceInfo"></p>
 <div id="voiceTools" hidden>
 <div class="row"><button id="before">Ham ses</button><button id="after">Düzenlenmiş</button><button id="stopSolo">Durdur</button></div>
@@ -105,7 +126,7 @@
 <button id="tts" data-ico="wand">Türkçe ses üret</button><p id="ttsHelp"></p>
 <hr><h3>Arka plan müziği</h3><label class="check"><input id="duck" type="checkbox">Konuşurken müziği kıs</label>
 <label>Parça<select id="music"><option value="tema">Stüdyo teması</option><option value="none">Müziksiz</option><option value="custom">Kendi müziğim</option></select></label>
-<button id="chooseMusic" data-ico="upload">Müzik yükle</button><label>Müzik seviyesi <b id="level"></b><input type="range" id="volume" min="0" max="100"></label>
+<button id="voiceTrack">Tüm anlatımı indir · WAV</button><p>Sahne süreleri korunur. Studio fon müziği eklenmez.</p><button id="chooseMusic" data-ico="upload">Müzik yükle</button><label>Müzik seviyesi <b id="level"></b><input type="range" id="volume" min="0" max="100"></label>
 </div></aside>
 </main>
 <footer><div class="row"><h3>Zaman çizelgesi</h3><span id="length"></span><div class="spacer"></div><span class="muted" id="timelineFps">30 fps</span><button data-ico="small" id="less" title="Uzaklaştır"></button><button data-ico="plus" id="more" title="Yakınlaştır"></button></div>
@@ -116,7 +137,7 @@
 <div class="row"><button id="recDiscard">Vazgeç</button><button id="recPause">Duraklat</button><button class="main" id="recKeep">Bitir ve kullan</button></div>
 </dialog>
 <dialog id="templates"><div class="row"><h2>Bir bölüm başlat</h2><span class="spacer"></span><button data-close>✕</button></div>
-<button id="original"><img alt="" id="originalThumb"><span><small>ORİJİNAL 3D · 13 SAHNE</small><strong>ESP32 ile mini dron</strong>Türkçe seslendirme, montaj hareketleri ve pervane okları<b>İzle ve YouTube için hazırla →</b></span></button>
+<button id="original"><img alt="" id="originalThumb"><span><small>ORİJİNAL 3D · 13 SAHNE</small><strong>ESP32 ile mini dron</strong>Türkçe seslendirme, montaj hareketleri ve pervane okları<b>Bitmiş videoyu aç →</b></span></button>
 <p>Aşağıdaki şablonlar düzenlenebilir. Dron taslağı sabit parça gruplarını kullanır. Orijinal animasyonu üstteki karttan izle.</p>
 <div id="cards"></div><div class="row"><button id="backup">Açık projeyi indir</button><button id="tableSample">Blender · Mini sehpa</button></div>
 </dialog>
@@ -206,4 +227,4 @@
 <div class="row"><button id="getSrt">SRT indir</button><button id="credits" hidden>Kaynakları indir</button></div><progress hidden id="meter" max="100"></progress><p id="report"></p><div class="row"><button id="cancel" hidden>İptal</button><button id="start" class="main" data-ico="download">MP4 oluştur</button><a id="download" hidden>MP4 indir</a></div>
 </dialog><div id="toast" hidden></div>
 <input type="file" id="objFile" accept=".obj,.glb,.gltf,.bin,.stl" multiple hidden><input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><input type="file" id="voiceFile" accept="audio/*" hidden><input type="file" id="musicFile" accept="audio/*" hidden><input type="file" id="dataFile" accept=".json,.sahne" hidden>
-<script src="audio.js"></script><script src="polka.js"></script><script src="lessons.js"></script><script src="motion.js"></script><script src="meshio.js"></script><script src="jsyaml.js"></script><script src="recipe.js"></script><script src="model.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="record.js"></script><script src="research.js"></script><script src="stock.js"></script><script src="producer.js"></script><script src="workspace.js"></script><script src="workshop.js"></script></body></html>
+<script src="audio.js"></script><script src="polka.js"></script><script src="lessons.js"></script><script src="motion.js"></script><script src="meshio.js"></script><script src="jsyaml.js"></script><script src="recipe.js"></script><script src="model.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="record.js"></script><script src="research.js"></script><script src="stock.js"></script><script src="producer.js"></script><script src="workspace.js"></script><script src="workshop.js"></script><script src="film.js"></script></body></html>

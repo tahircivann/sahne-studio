@@ -15,7 +15,7 @@ function droneProject(data){
 }
 function wireExtras(){
  bindMotion();
- bindPublication();
+
  if(cap.espeak){$('tts').disabled=false;$('tts').textContent='Ses üret';$('ttsHelp').textContent='eSpeak NG • Türkçe ve Lehçe yerel sentez. Standart sesler ticari amaçla kullanılabilir. Kendi metninin haklarını kontrol et. Sesler mekanik tınılıdır.'}
  if(!window.pack)$('ollama').hidden=false;
  $('language').onchange=e=>{cur().lang=e.target.value;saveSoon()};
@@ -48,7 +48,7 @@ function wireExtras(){
   }catch(e){toast('Dron şablonu okunamadı. '+e.message)}
   if(window.privatePreset){
    const {profile,project}=window.privatePreset;
-   card('ESP32 ile mini dron','Voicebox · '+profile+' · Özel',()=>project,0,3,true)
+   card(project.title,(profile?'Voicebox · '+profile:'Kendi kaydım')+' · Taslak',()=>project,0,3,true)
   }
  };
  $('cover').onclick=()=>{stop();$('posterText').value=cur().baslik;drawPoster();$('poster').showModal()};
@@ -168,7 +168,7 @@ function bindPublication(){
   stop();
   try{
    const template=window.pack?window.pack.yayin:await (await fetch('yayin.html')).text();
-   const example=window.privatePreset?.publication||await resource('esp32-yayin.json');
+   const example=window.filmEdition||window.privatePreset?.publication||await resource('esp32-yayin.json');
    let elapsed=0;
    const scenes=p.scenes.map(s=>{
     const row=[elapsed,String(s.baslik||s.etiket||'Sahne').replace(/\s+/g,' ')];
@@ -179,6 +179,8 @@ function bindPublication(){
     Object.assign(project,{description:example.description,tags:example.tags,comment:example.comment,footer:example.footer})
    }
    const data=official?example:project;
+   $('currentTab').hidden=!$('film').hidden;
+   $('officialTab').textContent=window.privatePreset?'Bitmiş video':'Orijinal 3D';
    const dest=official?$('officialFrame'):$('currentFrame');
    const json=JSON.stringify(data).replace(/</g,'\\u003c');
    if(dest.sourceData!==json){
@@ -196,6 +198,6 @@ function bindPublication(){
   }catch(e){toast('Yayın hazırlığı açılamadı. '+e.message)}
  }
  dialog.addEventListener('close',()=>{pause($('officialFrame'));pause($('currentFrame'))});
- $('original').onclick=$('officialTab').onclick=()=>open(true);
+ $('officialTab').onclick=()=>open(true);
  $('publish').onclick=$('currentTab').onclick=()=>open(false)
 }

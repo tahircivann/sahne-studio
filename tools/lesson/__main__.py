@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--voicebox",metavar="PROFİL",help="Bu bölümde yerel Voicebox profilini kullan")
     parser.add_argument("--recording", type=Path, help="Yerel video veya ses dosyasının sesini kullan")
     parser.add_argument("--timing", type=Path, help="Sahne ve altyazı zamanlarını içeren YAML")
+    parser.add_argument("--studio", action="store_true", help="Bitmiş MP4 ile açılan yerel Studio üret")
     parser.add_argument("--dub",action="store_true",help="Anlatımsız bir kopya da üret")
     parser.add_argument("--height",type=int,choices=[720,1080])
     task = parser.add_mutually_exclusive_group()
@@ -31,6 +32,8 @@ def main():
         parser.error("--recording ve --timing birlikte kullanılmalı")
     if args.recording and (args.mode or args.voicebox is not None or args.dub or args.check):
         parser.error("--recording ile --mode, --voicebox, --dub veya --check kullanılamaz")
+    if args.studio and (args.check or args.preview or args.assets):
+        parser.error("--studio için tam video üretimi gerekli")
     if args.dub and (args.preview or args.check or args.assets):
         parser.error("--dub için tam video üretimi gerekli")
     doc,parts,anchors = load(args.recipe)
@@ -79,7 +82,10 @@ def main():
             mix(doc,out,WEB)
         movie(design,out)
         from .publish import write_page
-        write_page(doc, args.recipe.parent, out)
+        publication = write_page(doc, args.recipe.parent, out)
+        if args.studio:
+            from .personal import private_studio
+            private_studio(out, None, publication)
         if args.dub:
             music_copy(doc,out,WEB)
     print("Hazır •",out)

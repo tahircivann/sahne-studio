@@ -53,6 +53,18 @@ Her satırda sahne kimliğini, başlangıç saniyesini ve her altyazının başl
 
 `--preview` ile önce görüntüleri ve altyazıları denetleyebilirsin. Kayıt içeren proje, video ve WAV dosyalarını özel tut. Görüntüyü oluşturmak için FFmpeg ve OpenGL gerekir.
 
+## Yerel Studio'da bitmiş videoyu izleme
+
+```sh
+python -m tools.lesson examples/esp32/bolum.yaml --mode silent --studio --out output/dron-studio
+```
+
+Tam üretime `--studio` eklersen aynı klasöre `Studio-Ozel.html` yazılır. Yerel kayıtla `--recording` ve `--timing` de kullanılabilir. HTML'yi video, kapak ve altyazıyla birlikte sakla. HTML'yi tarayıcıda açtığında **Film** ekranı gerçek MP4'ü oynatır. İnternet, sunucu veya ekran kartı hızlandırması gerektirmez. Video dosyasının adı değiştiyse **Yerel video seç** ile aç. Elle seçilen dosyaya başka bir videonun bölüm zamanları uygulanmaz.
+
+**Taslağa geç** düzenlenebilir modeli açar. Her bölüm kendi yerel taslağını kullanır. **Film** düğmesi çıktıya geri döner. Taslağın kamera ve yazı değişiklikleri bitmiş MP4'ü değiştirmez. Montaj hareketleri ve işaretleri koruyarak yeni çıktı almak için kaynak YAML'dan yeniden çiz.
+
+**Ses → Tüm anlatımı indir · WAV** tüm sahneleri aynı zaman çizelgesiyle tek bir ses dosyasına kaydeder. Studio'nun ayrı müzik kanalını eklemez. Bir kaydın içine önceden karışmış müzik bu işlemde ayrılmaz. Yeni çekimlerde temiz mikrofon kaydını sakla. Otomatik düzenleme kısa sayısal kesintileri yakındaki ses örüntüsünden onarmayı dener. Ham kayıt korunur.
+
 ## YouTube için hazırlık
 
 Tam video üretildiğinde `YouTube.html` dosyasını çıktı klasöründen aç. İstersen bölümün yanına [yayin.yaml](../examples/esp32/yayin.yaml) ekleyerek başlık, açıklama, etiketler, sabit yorum, kaynak adları ve bölüm adlarını tanımla. Sahne isimleri ve süreleri yeni çizimden alınır. `reference` yalnızca yayımlanmış örnek videonun karelerini belirtir. Yeni videoların zamanlarını etkilemez.

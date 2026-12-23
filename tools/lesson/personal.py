@@ -1,4 +1,5 @@
 """Build a private, voiced copy of the ESP32 lesson on the profile owner's computer."""
+import base64
 import hashlib
 import json
 import os
@@ -28,7 +29,7 @@ def open_file(path):
         print("Dosyayı elle açabilirsin:",path)
 
 
-def private_studio(out,profile,publication=None):
+def private_studio(out,profile,publication=None,*,embed=False):
     # Only ever write the private template inside the selected output directory.
     portable = ROOT/"Studio.html"
     if not portable.exists():
@@ -40,8 +41,30 @@ def private_studio(out,profile,publication=None):
     if html.count(marker)!=1:
         raise ValueError("Studio.html sürümünü kontrol et.")
     project = json.loads((out/"proje.sahne").read_text(encoding="utf-8"))
-    data = json.dumps(dict(profile=profile,project=project,publication=publication),ensure_ascii=True,separators=(",",":"))
-    html = html.replace(marker,"<script>window.privatePreset="+data.replace("<","\\u003c")+";window.pack=",1)
+    preset = dict(profile=profile, project=project, publication=publication)
+    extra = ""
+    if publication:
+        # Use a distinct local draft key so the editor never restores an unrelated project.
+        preset["storage"] = "Sahne-" + hashlib.sha256((out/"proje.sahne").read_bytes()).hexdigest()[:20]
+        if (out/"plan.jpg").is_file():
+            preset["sheet"] = "data:image/jpeg;base64," + base64.b64encode((out/"plan.jpg").read_bytes()).decode()
+        if embed:
+            # Bundle only explicit local media from the render folder, never a URL or outside path.
+            for field, mime in [("video", "video/mp4"), ("cover", "image/jpeg"), ("srt", "application/x-subrip")]:
+                filename = publication.get(field)
+                if not filename:
+                    continue
+                path = (out/filename).resolve(strict=True)
+                if path.parent != out.resolve() or path.name != filename:
+                    raise ValueError("Paket yalnızca çıktı klasöründeki dosyaları içerebilir.")
+                content = base64.b64encode(path.read_bytes()).decode("ascii")
+                extra += f'<script type="{mime}" id="{field}Bytes">{content}</script>'
+        elif (out/"Anlatim.wav").is_file():
+            preset["sound"] = "Anlatim.wav"
+        elif (out/"anlatim.wav").is_file():
+            preset["sound"] = "anlatim.wav"
+    data = json.dumps(preset,ensure_ascii=True,separators=(",",":"))
+    html = html.replace(marker,extra+"<script>window.privatePreset="+data.replace("<","\\u003c")+";window.pack=",1)
     (out/"Studio-Ozel.html").write_text(html,encoding="utf-8")
 
 

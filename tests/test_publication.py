@@ -59,3 +59,22 @@ class PublicationTest(unittest.TestCase):
         self.assertNotIn("</script><script>alert", page({"title": "</script><script>alert(1)"}))
         self.assertEqual(data["video"], "ESP32-Dron.mp4")
         self.assertNotIn("voicebox", page(data).lower())
+
+    def test_studio_links_or_embeds_only_rendered_media(self):
+        import base64
+        from tools.lesson.personal import private_studio
+        record = {"video": "bolum.mp4", "cover": "", "srt": "altyazi.srt"}
+        (self.out/"proje.sahne").write_text('{"scenes":[]}', encoding="utf-8")
+        (self.out/"bolum.mp4").write_bytes(b"movie-test-data")
+        (self.out/"altyazi.srt").write_text("1", encoding="utf-8")
+        dest = self.out/"Studio-Ozel.html"
+        private_studio(self.out, None, record)
+        self.assertIn('id="filmPlayer"', dest.read_text())
+        self.assertNotIn('id="videoBytes"', dest.read_text())
+        private_studio(self.out, None, record, embed=True)
+        contents = dest.read_text()
+        payload = contents.split('id="videoBytes">', 1)[1].split('</script>', 1)[0]
+        self.assertEqual(base64.b64decode(payload), b"movie-test-data")
+        with self.assertRaises((ValueError, OSError)):
+            private_studio(self.out, None, dict(record, video=str(DEMO/"bolum.yaml")), embed=True)
+        self.assertEqual(dest.read_text(), contents)

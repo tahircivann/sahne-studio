@@ -1,11 +1,44 @@
 /* Non-destructive narration chain. Analysis runs in 10 ms windows. */
 const Voice=(()=>{
+// Repair only short, hard-edged digital dropouts. The source buffer is never modified.
+ function repair(x,rate){
+  const lo=Math.ceil(rate*.0006),hi=Math.ceil(rate*.004),window=Math.ceil(rate*.0025);
+  let fixed=0;
+  for(let i=1;i<x.length-1;i++){
+   if(Math.abs(x[i])>1/32768)continue;
+   const a=i;
+   while(i<x.length&&Math.abs(x[i])<=1/32768)i++;
+   const n=i-a;
+   if(n<lo||n>hi||i>=x.length||Math.min(Math.abs(x[a-1]),Math.abs(x[i]))<.006)continue;
+   const first=Math.max(n+1,Math.floor(rate/350)),last=Math.min(a-window,x.length-i-window,Math.ceil(rate/75));
+   let lag=0,best=.55;
+   // Find a local pitch period on either side. Avoid interpolating noisy consonants.
+   for(let k=first;k<=last;k++){
+    let dot=0,power=0;
+    for(let j=0;j<window;j+=2){
+     const u=x[a-1-j],v=x[a-1-j-k],r=x[i+j],s=x[i+j+k];
+     dot+=u*v+r*s;power+=u*u+v*v+r*r+s*s
+    }
+    const match=2*dot/(power+1e-10);
+    if(match>best){best=match;lag=k}
+   }
+   if(!lag)continue;
+   for(let j=0;j<n;j++){
+    const t=(j+1)/(n+1);
+    x[a+j]=(1-t)*x[a+j-lag]+t*x[a+j+lag]
+   }
+   fixed++
+  }
+  return fixed
+ }
  function analyse(input,rate,enhance=true){
   const n=input.length,step=Math.max(1,Math.round(rate*.01)),x=new Float32Array(n);
   const levels=[],cut=Math.exp(-2*Math.PI*75/rate);
+  for(let i=0;i<n;i++)x[i]=Number.isFinite(input[i])?input[i]:0;
+  const fixed=enhance?repair(x,rate):0;
   let y=0,last=0;
   for(let i=0;i<n;i++){
-   const v=Number.isFinite(input[i])?input[i]:0;
+   const v=x[i];
    y=cut*(y+v-last);last=v;x[i]=enhance?y:v
   }
   for(let i=0;i<n;i+=step){
@@ -33,7 +66,7 @@ const Voice=(()=>{
     out[i]=val*Math.min(1,i/(.005*rate),(out.length-1-i)/(.012*rate))
    }
   }
-  return {audio:out,trim:(n-out.length)/rate,empty:false,gain:20*Math.log10(gain),levels}
+  return {audio:out,fixed,trim:(n-out.length)/rate,empty:false,gain:20*Math.log10(gain),levels}
  }
  function settings(s){
   const finite=(v,d,l,h)=>Number.isFinite(v)?Math.max(l,Math.min(h,v)):d;

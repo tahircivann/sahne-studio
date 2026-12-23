@@ -53,3 +53,13 @@ for(const scene of drone.scenes){
  assert.ok(Model3D.parseObj(scene.obj).length>0);
 }
 console.log('ESP32 şablonunun 13 modeli açıldı.');
+const tone=Float32Array.from({length:rate},(_,i)=>.09*Math.sin(2*Math.PI*160*i/rate+.91));
+tone.fill(0,2000,2048);
+const gaps=Voice.analyse(tone,rate);
+assert.equal(gaps.fixed,1);
+assert(gaps.audio.slice(2000,2048).some(v=>Math.abs(v)>.04));
+assert(tone.slice(2000,2048).every(v=>v===0));
+assert.deepEqual(Voice.analyse(tone,rate,false).audio,tone);
+tone.fill(0,2000,4000);
+assert.equal(Voice.analyse(tone,rate).fixed,0);
+console.log('Kısa kesinti, uzun sessizlik ve ham kayıt koruması geçti.');

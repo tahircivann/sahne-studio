@@ -31,6 +31,8 @@ python -m tools.lesson.review examples/esp32/bolum.yaml --out output/dron-oneri
 
 ## Orijinal animasyon ve YouTube hazırlığı
 
+**Film** düğmesi gerçek MP4'ü gösterir. Kişisel Studio paketinde bu ekran ilk açılışta gelir. Kendi kayıtlarınla tam üretim yaparken [`--studio` seçeneğini](docs/3d-ders.md#yerel-studioda-bitmiş-videoyu-izleme) ekle. **Taslağa geç** ile 3D modeli düzenle. **Ses** sekmesinden ayrı müzik kanalını eklemeden tüm anlatımı WAV olarak indirebilirsin.
+
 [Orijinal ESP32 videosu ve YouTube metinleri](https://tahircivann.github.io/sahne-studio/yayin.html) · [Yerel kayıt ve YAML kılavuzu](docs/3d-ders.md#tek-dosyadan-seslendirme)
 
 **Şablonlar → Orijinal 3D** ile hareketli montajı, işaretleri ve pervane oklarını izle. **Düzenlenebilir taslak** kamera ve metin düzenlemek için sade bir model açar. Orijinal animasyonu kendi sesinle üretmek için yerel 3D ders aracını kullan.
