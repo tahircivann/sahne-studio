@@ -1,0 +1,163 @@
+1
+00:00:00,333 --> 00:00:04,167
+Dört motor da çalışsa, dron neden kalkışta devrilebilir?
+
+2
+00:00:04,417 --> 00:00:08,292
+Bir pervane ters tipteyse o köşe yeterli itki üretemeyebilir.
+
+3
+00:00:08,542 --> 00:00:12,917
+Bugün ESP32 ile bir mini dron kurup bu eşleşmeyi çözeceğiz.
+
+4
+00:00:13,750 --> 00:00:18,708
+ESP32-S2-Drone kartının bir nokta iki sürümünü kullanıyoruz.
+
+5
+00:00:18,958 --> 00:00:22,250
+Hareket sensörü kartın eğimini ölçmeye yardım eder.
+
+6
+00:00:22,500 --> 00:00:27,667
+Motorları doğrudan GPIO uçlarına bağlama. Akımı sürücüler sağlar.
+
+7
+00:00:28,500 --> 00:00:33,125
+Dört adet 720 motor, dört lastik halka ve ayaklar gerekiyor.
+
+8
+00:00:33,375 --> 00:00:37,083
+46 milimetrelik pervanelerden iki A ve iki B ayır.
+
+9
+00:00:37,333 --> 00:00:41,083
+Tek hücreli LiPo pili ve ona uygun şarj cihazını hazırla.
+
+10
+00:00:41,917 --> 00:00:46,292
+Pil ve USB kablosu ayrıyken, ayakları panelden dikkatle ayır.
+
+11
+00:00:46,542 --> 00:00:51,000
+Her kolun altına bir ayak tak. Düz masada sallanıyor mu kontrol et.
+
+12
+00:00:51,250 --> 00:00:54,333
+Lastik halkaları dört motor yuvasına yerleştir.
+
+13
+00:00:55,167 --> 00:00:57,833
+Motoru milinden tutarsan mili eğebilirsin.
+
+14
+00:00:58,083 --> 00:01:00,958
+Gövdesinden tutup dik olarak halkaya geçir.
+
+15
+00:01:01,208 --> 00:01:05,292
+Kabloları altta bırak. Dört milin yüksekliğini karşılaştır.
+
+16
+00:01:06,125 --> 00:01:11,000
+Kartı çevir. Her motorun iki teli, kendi kolundaki iki pede gider.
+
+17
+00:01:11,250 --> 00:01:15,833
+Kutupları kart ve motor şemasından doğrula. Tel rengine güvenme.
+
+18
+00:01:16,083 --> 00:01:21,417
+Gözlük tak. Havalandırma kullan. Lehimden sonra kısa devreyi kontrol et.
+
+19
+00:01:22,250 --> 00:01:26,750
+ESP-IDF 5.5 terminalinde resmî ESP-Drone projesini aç.
+
+20
+00:01:27,000 --> 00:01:31,792
+Hedef olarak esp32s2 seç. Ardından ayar menüsüne gir.
+
+21
+00:01:32,042 --> 00:01:35,583
+Kart sürümünü ve 720 motor seçimini doğrula.
+
+22
+00:01:36,417 --> 00:01:40,625
+Açılış motor testini kapalı bırak. Ayarları kaydet ve derle.
+
+23
+00:01:40,875 --> 00:01:45,625
+Pil ayrıyken veri kablosunu tak. PORT yerine kartın seri portunu yaz.
+
+24
+00:01:45,875 --> 00:01:50,042
+Yazılımı yükle. Bu ayarla açılışta motorların durması normal.
+
+25
+00:01:50,875 --> 00:01:55,167
+USB’yi ayır. Şişmiş veya hasarlı pili kullanma.
+
+26
+00:01:55,417 --> 00:01:59,250
+Pili ortaya sabitle ve kablosunu pervane alanından uzak tut.
+
+27
+00:01:59,500 --> 00:02:04,167
+Fişin uyması yeterli değil. Bağlamadan önce artı ve eksiyi kontrol et.
+
+28
+00:02:05,000 --> 00:02:09,917
+Pervaneler sökükken dronu düz bir zemine koy. Pili bağla ve kıpırdatma.
+
+29
+00:02:10,167 --> 00:02:14,667
+Dronun Wi-Fi ağına bağlan. Uygulamada Connect seçeneğine dokun.
+
+30
+00:02:14,917 --> 00:02:19,375
+Motorları kilitli tut. Sensör testini ve kumanda yönlerini doğrula.
+
+31
+00:02:19,625 --> 00:02:24,125
+Motor yönlerini pervanesiz doğrula. Hata varsa gücü kes ve dur.
+
+32
+00:02:24,958 --> 00:02:29,167
+Şimdi pili ayır. Anten sana, dronun burnu karşıya baksın.
+
+33
+00:02:29,417 --> 00:02:34,167
+Sol ön ve sağ arka, A tipi. Üstten bakınca saat yönünde dönerler.
+
+34
+00:02:34,417 --> 00:02:38,750
+Sağ ön ve sol arka, B tipi. Saat yönünün tersine dönerler.
+
+35
+00:02:39,000 --> 00:02:43,417
+İşaretleri doğrula ve pervaneleri millere tak. Renklere güvenme.
+
+36
+00:02:44,250 --> 00:02:48,583
+Pil ayrıyken korumaları tak. Her pervaneyi elle yavaşça çevir.
+
+37
+00:02:48,833 --> 00:02:52,292
+Bir yere sürtüyorsa ya da kabloya değiyorsa burada dur.
+
+38
+00:02:52,542 --> 00:02:56,708
+İlk uçuş için insanlardan uzak, izinli ve açık bir alan seç.
+
+39
+00:02:57,542 --> 00:03:01,250
+Anten sana bakıyor. Sol ön ve sağ arka hangi tipti?
+
+40
+00:03:01,500 --> 00:03:04,375
+İkisi de A. Diğer çapraz çift ise B.
+
+41
+00:03:04,625 --> 00:03:08,792
+Bu bir montaj canlandırması. Gerçek uçuş testi ayrı bir adım.

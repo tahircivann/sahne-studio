@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file: blob:; img-src 'self' file: blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Sahne • YouTube hazırlığı</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1117;--panel:#171c24;--line:#303846;--dim:#a6b3c5;--mint:#83e8ca;--ink:#f4f6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:1480px;padding:0 clamp(16px,3vw,48px);margin:auto}header,.row,.logo,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding-block:20px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font-size:20px;font-weight:780;letter-spacing:-.7px}.logo svg{width:32px}.logo span{font-size:14px;color:var(--dim);font-weight:550;letter-spacing:0;border-left:1px solid var(--line);padding-left:14px;margin-left:4px}
+main{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(20px,3vw,42px);padding-block:25px 48px}section{min-width:0}h1,h2,p{margin:0}h1{font-size:clamp(21px,2vw,30px);line-height:1.25;letter-spacing:-.8px;margin:6px 0 17px}h2{font-size:16px;letter-spacing:-.25px}
+.small,small,p{font-size:13px;color:var(--dim)}.eyebrow{font-size:11px;color:var(--mint);letter-spacing:1.5px;font-weight:750;text-transform:uppercase}
+a,button{font:650 13px/1.4 system-ui,sans-serif;color:inherit;text-decoration:none;background:#242c37;border:1px solid #394451;border-radius:8px;cursor:pointer;padding:9px 13px}
+button:hover,a:hover{background:#32404e;border-color:#58758b}.primary{background:var(--mint);border-color:transparent;color:#0d2520}.primary:hover{background:#aff9df}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}[hidden]{display:none!important}
+video{display:block;width:100%;aspect-ratio:16/9;background:#080b10;object-fit:contain}
+.player,.chapters,.copybox{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.player .row{padding:10px 14px;justify-content:space-between}#source{overflow-wrap:anywhere;flex:1;font-size:13px}
+.actions{margin-block:14px 8px;gap:7px}.actions a{padding:7px 10px}.plain{background:transparent;color:var(--mint);border:none;padding-inline:4px}
+.chapters{margin-top:20px;padding:16px}.row{justify-content:space-between}#list{max-height:210px;overflow:auto;scrollbar-color:#456074 transparent;margin-top:12px}
+#list button{width:100%;border:0;display:flex;gap:16px;align-items:center;text-align:left;background:transparent;padding:9px;font-weight:550}
+#list button span{font-variant-numeric:tabular-nums;color:var(--dim)}#list button:hover{background:#202a38}#list button[aria-current]{background:#1b3c39;color:var(--mint)}#list button[aria-current] span{color:inherit}
+.copybox{padding:clamp(15px,1.7vw,24px)}.field+.field{margin-top:14px}.field label{font-weight:650;font-size:14px}.field small{margin-left:auto;font-variant-numeric:tabular-nums}
+.copy{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;color:var(--mint)}.copy:before{content:"";border:1px solid;border-radius:2px;width:8px;height:10px;box-shadow:-3px -3px 0 -1px #242c37,-3px -3px 0 0 currentColor;margin:3px 1px 0 3px}
+textarea{width:100%;display:block;resize:vertical;margin-top:8px;padding:11px 13px;line-height:1.53;font-size:14px;font-family:inherit;border:1px solid var(--line);border-radius:8px;background:#0f141c;color:var(--ink)}
+textarea:focus{border-color:var(--mint)}.warn,#warning{color:#ffd098}#warning{margin-top:10px}#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--mint);color:#08241b;border-radius:10px;font-weight:650;font-size:14px;padding:11px 18px;box-shadow:0 4px 20px #0007;width:max-content;max-width:92vw}
+#notice:empty{display:none}.check{display:flex;gap:8px;align-items:flex-start;color:var(--dim);font-size:13px;margin-top:12px}input{accent-color:var(--mint)}.instructions{margin-top:14px;line-height:1.7}#chaptersHint{margin-top:9px}
+@media(max-width:850px){main{grid-template-columns:1fr}#list{max-height:156px}header{padding-block:13px;gap:14px}.logo span{font-size:13px}.actions{gap:6px}main{padding-top:18px}}
+@media(max-width:440px){header .row{width:100%}header .row>*{flex:1;text-align:center}a,button{font-size:12px;padding:8px}#source{min-width:115px}#desc{height:245px}#tags{height:110px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#83e8ca"/><path d="M8 11L14 7H24L19 12H8M8 15H24L18 20H8M8 23H17L12 26H8" fill="#172423"/></svg>Sahne <span>YouTube hazırlığı</span></div>
+<div class="row"><button id="save">Metinleri indir</button><a class="primary" href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" stroke="currentColor" stroke-width="2" fill="none"/></svg></a></div>
+</header>
+<main>
+<section>
+<div class="eyebrow" id="edition"></div>
+<h1 id="name">Video önizleme</h1>
+<div class="player">
+<video id="video" playsinline controls preload="metadata" aria-label="Video önizleme"></video>
+<div class="row"><span id="source"></span><button id="select">Yerel video seç</button><input id="file" type="file" hidden accept="video/mp4,video/webm,.mp4,.webm,.mov"></div>
+</div>
+<div id="assets" class="actions">
+<a id="download" download>MP4 indir</a><a id="cover" download>Kapağı indir</a><a id="srt" download>Altyazı indir</a>
+<button id="reset" class="plain" hidden>Örneğe dön</button>
+</div>
+<p id="privacy">Seçtiğin dosyayı tarayıcın açar. Video ve metinler otomatik olarak yüklenmez. Değişikliklerini saklamak için metinleri indir.</p>
+<p id="warning" role="status" hidden></p>
+<div class="chapters">
+<div class="row"><h2 id="count">Sahneler</h2><button class="copy" id="copyTimes">Bölümleri kopyala</button></div>
+<div id="list"></div>
+<div class="row"><button id="import" class="plain">Bölüm zamanlarını aç · TXT</button><input type="file" id="times" accept=".txt,text/plain" hidden><span class="small" id="time"></span></div>
+<p id="chaptersHint"></p>
+</div>
+<p class="instructions">Önce ses ve görüntüyü kontrol et. YouTube Studio’da videoyu seç, metinleri ilgili alanlara yapıştır ve kapağı ekle. Altyazı dosyasını videonun dili altında yükleyebilirsin. Sabit yorumu video yayımlandıktan sonra ekle.</p>
+</section>
+<section>
+<div class="copybox">
+<div class="field"><div class="row"><label for="title">Başlık</label><small></small><button class="copy" data-copy="title">Kopyala</button></div><textarea id="title" rows="2"></textarea></div>
+<div class="field"><div class="row"><label for="desc">Açıklama</label><small></small><button class="copy" data-copy="desc">Kopyala</button></div><textarea id="desc" rows="13"></textarea>
+<label class="check"><input type="checkbox" id="include" checked><span>Bölümleri açıklamanın sonuna ekle</span></label></div>
+<div class="field"><div class="row"><label for="tags">Etiketler</label><small></small><button class="copy" data-copy="tags">Kopyala</button></div><textarea id="tags" rows="3" placeholder="Virgülle ayır"></textarea></div>
+<div class="field"><div class="row"><label for="comment">Sabit yorum</label><small></small><button class="copy" data-copy="comment">Kopyala</button></div><textarea id="comment" rows="3"></textarea></div>
+</div>
+</section>
+</main>
+<div id="notice" role="status" aria-live="polite"></div>
+<script id="episode" type="application/json">{"title":"ESP32 ile Mini Dron Nasıl Yapılır? | 3D Montaj ve Pervane Yönleri","description":"Dört motor da çalışırken bir dron neden kalkışta devrilebilir? ESP32-S2-Drone V1.2 üzerinde iki pervane tipinin hangi köşelere takıldığını üstten görünüm ve yön oklarıyla gösteriyorum.\n\nKartı ve 720 motorları tanıyıp mekanik montajı, ESP-IDF 5.5 ayarlarını, LiPo bağlantısını ve pervanesiz kontrolleri adım adım inceleyelim.\n\nBu video bir 3D montaj canlandırmasıdır. Gerçek uçuş testi yapılmadı. Kart sürümünü ve bağlantıları üretici belgesinden doğrula. Montaj sırasında gücü kes ve masa testlerinde pervaneleri sök.","tags":"ESP32, ESP32 dron, ESP32 drone, ESP-Drone, ESP32-S2, mini dron yapımı, drone nasıl yapılır, Espressif, ESP-IDF, pervane yönleri, elektronik, 3D montaj","comment":"Dronun burnu karşıya, anteni sana bakıyor. Sol ön pervane A ise diğer A hangi köşede olmalı? Cevabını ve bir sonraki bölümde görmek istediğin montajı yaz.","footer":"Kaynaklar\nKart ve bağlantılar • https://docs.espressif.com/projects/espressif-esp-drone/en/latest/hardware.html\nMontaj kılavuzu • https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/docs/en/rst/gettingstarted.rst\nPervane yönleri • https://docs.espressif.com/projects/espressif-esp-drone/en/latest/_images/espdrone_s2_v1_2_diretion2.png\nESP-IDF ile yükleme • https://docs.espressif.com/projects/esp-idf/en/release-v5.5/esp32s2/get-started/start-project.html\n\n#ESP32 #MiniDron #Elektronik","scenes":[[0.0,"Dron neden devrilebilir?"],[13.416666666666666,"ESP32-S2 kartı ve motor sürücüleri"],[28.166666666666668,"Gerekli parçalar"],[41.583333333333336,"Ayaklar ve lastik halkalar"],[54.833333333333336,"Motorların yerleştirilmesi"],[65.79166666666667,"Kablolar ve lehim kontrolü"],[81.91666666666667,"ESP-IDF ve kart seçimi"],[96.08333333333333,"Derleme ve yazılım yükleme"],[110.54166666666667,"LiPo pilin konumu ve kutupları"],[124.66666666666667,"Pervanesiz masa testi"],[144.625,"A ve B pervanelerinin dönüş yönleri"],[163.91666666666666,"Korumalar ve uçuş öncesi kontrol"],[177.20833333333334,"Pervane yönü sorusu"]],"duration":189.29166666666666,"video":"ESP32-Dron.mp4","cover":"ESP32-Kapak.jpg","srt":"ESP32-TR.srt","label":"Orijinal 3D · Türkçe prova"}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('episode').textContent);
+const video=$('video'), fields={title:'Başlık',desc:'Açıklama',tags:'Etiketler',comment:'Sabit yorum'};
+const clock=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+let buffered='',pending=null,scan=false,loadId=0;
+let objectUrl='',filename='',scenes=[],duration=0,chapters='',noticeTimer,active=-1;
+function tell(msg){
+  $('notice').textContent=msg;clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>$('notice').textContent='',3500);
+}
+function warn(msg){$('warning').textContent=msg;$('warning').hidden=!msg}
+function value(id){
+  const suffix=id==='desc'&&$('include').checked&&chapters?'\n\nBölümler\n'+chapters:'';
+  return ($(id).value.trim()+suffix).trim()
+}
+function update(){
+  $('name').textContent=$('title').value.trim()||'Video önizleme';
+  for(const [id,max] of Object.entries({title:100,desc:5000,tags:500,comment:10000})){
+    const info=$(id).previousElementSibling.querySelector('small');
+    const str=value(id);
+    const count=id==='tags'?str.split(',').map(s=>s.trim()).filter(Boolean).map(s=>s.includes(' ')?'"'+s+'"':s).join(',').length:str.length;
+    info.textContent=count+' / '+max;
+    info.classList.toggle('warn',count>max||(['title','desc'].includes(id)&&/[<>]/.test(str)))
+  }
+}
+async function copy(str){
+  if(!str.trim())return tell('Önce metin gir.');
+  try{await navigator.clipboard.writeText(str)}
+  catch{
+    const box=document.createElement('textarea');box.value=str;
+    document.body.append(box);box.select();
+    let ok=false;
+    try{ok=document.execCommand('copy')}catch{}
+    if(!ok){box.scrollIntoView();box.onblur=()=>box.remove();return tell('Seçili metni Ctrl+C veya ⌘C ile kopyala.')}
+    box.remove()
+  }
+  tell('Panoya kopyalandı.')
+}
+function highlight(){
+  const t=video.currentTime||0;
+  $('time').textContent=clock(t)+' / '+clock(duration);
+  let i=scenes.length-1;
+  while(i>=0&&scenes[i][0]>t+.025)i--;
+  if(active===i)return;
+  active=i;
+  [...$('list').children].forEach((el,k)=>{if(k===i)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')});
+  const el=$('list').children[i];
+  if(el&&!video.paused)$('list').scrollTop+=el.getBoundingClientRect().top-$('list').getBoundingClientRect().top-50
+}
+async function seek(t){
+  if(!video.readyState)return tell('Önce videoyu aç.');
+  const playing=!video.paused;
+  const playable=video.seekable;
+  const remote=/^https?:/.test(video.src);
+  if(!remote||buffered||objectUrl||t===0||(playable.length&&t<=playable.end(playable.length-1))){
+    video.currentTime=t;highlight();return
+  }
+  // A static host can return the whole file even for byte range requests.
+  const current=++loadId;
+  tell('İleri sarma için video belleğe alınıyor…');
+  try{
+    const response=await fetch(video.src,{mode:'same-origin'});
+    if(!response.ok)throw Error();
+    const blob=await response.blob();
+    if(current!==loadId)return;
+    pending={t,playing};
+    buffered=URL.createObjectURL(blob);
+    video.src=buffered
+  }catch{if(current===loadId)warn('İleri sarmak için videoyu indirip yerel dosya olarak seç.')}
+}
+function show(rows,seconds){
+  scenes=rows;duration=seconds;active=-1;
+  $('count').textContent=rows.length?rows.length+' sahne':'Bölümler';
+  $('list').replaceChildren();
+  const starts=[];
+  for(const [t,name] of rows){
+    const button=document.createElement('button'),at=document.createElement('span');
+    at.textContent=clock(t);button.append(at,document.createTextNode(name));
+    button.onclick=()=>seek(t);
+    $('list').append(button);
+    const start=Math.floor(t);
+    if(seconds-start>=10&&(!starts.length||start-starts.at(-1)[0]>=10))starts.push([start,name])
+  }
+  chapters=starts.length>=3&&starts[0][0]===0?starts.map(([t,title])=>clock(t)+' '+title).join('\n'):'';
+  $('copyTimes').hidden=!chapters;
+  $('include').disabled=!chapters;$('include').checked=!!chapters;
+  $('chaptersHint').textContent=chapters?starts.length+' bölüm hazır. Süreye tıklayarak sahneyi izle.':'YouTube için ilk bölüm 00:00’da başlamalı. En az 3 bölüm ve bölüm başına en az 10 saniye gerekiyor.';
+  highlight();update()
+}
+function asset(id,path){const a=$(id);a.hidden=!path;if(path)a.href=path;else a.removeAttribute('href')}
+function load(file){
+  loadId++;pending=null;scan=false;
+  if(buffered)URL.revokeObjectURL(buffered);
+  buffered='';
+  video.pause();video.removeAttribute('poster');video.removeAttribute('src');video.load();
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=file?URL.createObjectURL(file):'';
+  filename=file?file.name:data.video;
+  $('source').textContent=filename||'MP4 veya WebM dosyası seç';
+  $('reset').hidden=!file||!data.video;
+  asset('download',file?'':data.video);asset('cover',file?'':data.cover);asset('srt',file?'':data.srt);
+  warn('');
+  if(!file&&data.cover)video.poster=data.cover;
+  if(file||data.video)video.src=objectUrl||data.video;
+  show(file?[]:data.scenes||[],file?0:data.duration||0)
+}
+video.ontimeupdate=highlight;
+video.onloadedmetadata=()=>{
+  if(pending){
+    const {t,playing}=pending;pending=null;video.currentTime=t;
+    if(playing)video.play().catch(()=>{});
+    highlight();tell('Sahne açıldı.');return
+  }
+  if(!isFinite(video.duration)){
+    if(objectUrl&&!scan){scan=true;video.currentTime=1e7}
+    return
+  }
+  $('source').textContent=filename+' · '+video.videoHeight+'p';
+  const matches=data.duration&&Math.abs(video.duration-data.duration)<.25;
+  show(matches?data.scenes:[],video.duration);
+  if(!matches)warn('Videonun süresine uygun bölüm listesini aç. Eski zamanlar açıklamadan çıkarıldı.');
+  else if(objectUrl)warn('Süreler eşleşiyor. Kopyalamadan önce sahne sırasını kontrol et.')
+};
+video.ondurationchange=()=>{
+  if(scan&&Number.isFinite(video.duration)){
+    scan=false;video.currentTime=0;video.onloadedmetadata()
+  }
+};
+video.onerror=()=>{if(video.hasAttribute('src'))warn('Video açılamadı. MP4 veya WebM dosyasını bilgisayarından seç.')};
+$('title').value=data.title||'';$('desc').value=[data.description,data.footer].filter(Boolean).join('\n\n');
+$('tags').value=data.tags||'';$('comment').value=data.comment||'';
+$('edition').textContent=data.label||'Yerel proje';
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(value(b.dataset.copy)));
+document.querySelectorAll('textarea').forEach(t=>t.oninput=update);
+$('include').onchange=update;
+$('copyTimes').onclick=()=>copy(chapters);
+$('select').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(f)load(f);e.target.value=''};
+$('reset').onclick=()=>load(null);
+$('import').onclick=()=>$('times').click();
+$('times').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    if(!duration||f.size>51200)throw Error();
+    let last=-1;
+    const rows=(await f.text()).trim().split(/\r?\n/).map(line=>{
+      const match=line.match(/^(\d{1,3}):([0-5]\d)\s+(.{1,160})$/);
+      if(!match)throw Error();
+      const t=+match[1]*60+(+match[2]);
+      if(t<=last||t>=duration)throw Error();
+      last=t;return [t,match[3]]
+    });
+    if(rows[0][0]!==0)throw Error();
+    show(rows,duration);warn('');tell('Bölüm zamanları güncellendi.')
+  }catch{warn('Önce videoyu aç. TXT içinde her satıra 00:00 Giriş gibi bir zaman ve ad yaz. Süreler sıralı ve video içinde olmalı.')}
+};
+$('save').onclick=()=>{
+  const text=Object.entries(fields).map(([id,label])=>label+'\n'+value(id)).join('\n\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  a.download='YouTube.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+load(null);
+</script>
+</body>
+</html>
