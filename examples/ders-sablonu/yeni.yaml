@@ -1,0 +1,13 @@
+id: ilk-sehpa
+template: ders-sablonu
+title: Sehpa tablasını ortala
+product: Sehpa
+revision: "V1"
+language: tr
+target_seconds: 25
+question: Tablanın dört ayağın üzerinde ortalandığını nasıl anlarsın?
+answer: Karşılıklı kenarlardaki boşlukların eşit olduğunu kontrol et.
+stop: Tabla kayıyorsa montajı durdur ve parçaları sabitle.
+parts: ["1 tabla", "4 ayak"]
+sources:
+  model: https://github.com/tahircivann/sahne-studio/blob/main/examples/ders-sablonu/parcalar.yaml

@@ -10,8 +10,8 @@ Güncel durumu [GitHub Issues](https://github.com/tahircivann/sahne-studio/issue
 
 | Sıra | Görev | Önce gerekenler |
 | --- | --- | --- |
-| P1 | [#20](https://github.com/tahircivann/sahne-studio/issues/20) Yalnızca seçilen sahnenin anlatımına öneri al. Giriş ve çıkış tokenlarını ölç. | — |
-| P1 | [#21](https://github.com/tahircivann/sahne-studio/issues/21) Kısa YAML formuyla yeni bir bölüm klasörü oluştur. | — |
+| Tamamlandı | [#20](https://github.com/tahircivann/sahne-studio/issues/20) Yalnızca seçilen sahnenin anlatımına öneri al. Giriş ve çıkış tokenlarını ölç. | — |
+| Tamamlandı | [#21](https://github.com/tahircivann/sahne-studio/issues/21) Kısa YAML formuyla yeni bir bölüm klasörü oluştur. | — |
 | P1 | [#22](https://github.com/tahircivann/sahne-studio/issues/22) Ürün, sürüm ve kaynak çelişkilerini incele. | #21 |
 | P1 | [#23](https://github.com/tahircivann/sahne-studio/issues/23) Ortak 3D parça, kamera ve hareket kataloğu oluştur. | — |
 | P1 | [#24](https://github.com/tahircivann/sahne-studio/issues/24) Onaylı bilgilerden çekim planı öner. Değişen sahneleri editöre göster. | #20–23 |

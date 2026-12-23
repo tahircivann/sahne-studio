@@ -15,6 +15,17 @@ python -m tools.lesson examples/ders-sablonu/bolum.yaml --out output/ilk
 
 Bu komut eSpeak olmadan iki sahnelik sehpa videosu üretir. `output/ilk/bolum.mp4` dosyasını izle. Aynı klasöre tekrar yazılmaz. Her denemeye yeni bir ad ver. İlk pilotta Linux, Python 3.12, ModernGL 5.12, Mesa llvmpipe ve FFmpeg kullanıldı.
 
+## YAML formuyla bölüm başlatma
+
+[`yeni.yaml`](../examples/ders-sablonu/yeni.yaml) dosyasının kopyasına ürün, sürüm, parça listesi, kaynak, açılış sorusu, güvenlik uyarısı ve cevabı gir. `template` alanında `ders-sablonu` veya `esp32` seç. İlk deneme için örneği olduğu gibi çalıştırabilirsin.
+
+```sh
+python -m tools.lesson.start examples/ders-sablonu/yeni.yaml
+python -m tools.lesson episodes/ilk-sehpa/bolum.yaml --check
+```
+
+Araç çevrimdışı çalışır. `episodes/<id>/` klasörüne üç sahnelik `bolum.yaml`, şablonun modeli `parcalar.yaml`, [anlatım ayarları](anlatim.md) için `anlatim.yaml` ve `kontrol.txt` yazar. Her bölüm için yeni bir `id` kullan. Mevcut klasör korunur. `target_seconds` kontrol listesinde bir hedeftir. Gerçek süre anlatıma göre hesaplanır. Ürüne uygun modeli ve ara montaj adımlarını tamamla.
+
 ## ESP32 bölümünü yeniden üretme
 
 ```sh

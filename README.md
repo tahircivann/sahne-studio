@@ -6,7 +6,7 @@ Sahne Studio, Türkçe anlatımlı eğitim videoları ve 3D montaj dersleri haz�
 
 ## Yapay zekâ gerektirmeyen 3D dersler
 
-[Üretim kılavuzu](docs/3d-ders.md) · [ESP32 mini dron yapım notları](examples/esp32/NOTLAR.md) · [İki sahnelik şablon](examples/ders-sablonu/bolum.yaml)
+[YAML ile yeni bölüm](docs/3d-ders.md#yaml-formuyla-bölüm-başlatma) · [Üretim kılavuzu](docs/3d-ders.md) · [ESP32 mini dron yapım notları](examples/esp32/NOTLAR.md) · [İki sahnelik şablon](examples/ders-sablonu/bolum.yaml)
 
 Yerel araç model parçalarını, kamera hareketini, ölçülü zaman çizelgesini ve altyazıları YAML dosyalarından üretir. Python paketlerine ek olarak FFmpeg ve OpenGL 3.3 gerekir. Şablon müzikle çalışır. Kendi kayıtların için `--mode takes`, eSpeak NG ile Türkçe prova için `--mode espeak` kullan.
 
