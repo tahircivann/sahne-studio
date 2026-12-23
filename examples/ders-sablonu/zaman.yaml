@@ -1,0 +1,4 @@
+# İlk sayı sahne başlangıcı, sonraki her ikili bir altyazı aralığıdır.
+# Süreler kaydın başından itibaren saniye olarak belirtilir.
+hizala: [0, [0.3, 3.2], [3.6, 6.8]]
+denetle: [7.2, [7.5, 11.6]]

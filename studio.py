@@ -2,9 +2,12 @@
 import io, json, os, re, secrets, shutil, socket, subprocess, sys, tempfile, threading, time, wave, webbrowser
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-import mimetypes, importlib.util
+import mimetypes, importlib.util, hashlib, base64
 ROOT=Path(__file__).resolve().parent
 WEB=ROOT/'web'
+# srcdoc inherits the editor policy. Allow only the specific inline publication script.
+publication_script=(WEB/'yayin.html').read_text(encoding="utf-8").split('<script>')[-1].split('</script>')[0]
+publication_hash=base64.b64encode(hashlib.sha256(publication_script.encode()).digest()).decode()
 LOCAL_YAML=ROOT/'studio.local.yaml'
 OUT=ROOT/'output'
 OUT.mkdir(exist_ok=True)
@@ -86,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200);self.send_header('Content-Type',typ)
         self.send_header('Content-Length',str(n));self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Content-Security-Policy',"default-src 'self'; connect-src 'self' https://tr.wikipedia.org https://api.crossref.org https://commons.wikimedia.org https://thumb.wikimedia.org https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://thumb.wikimedia.org https://upload.wikimedia.org; media-src 'self' blob: data: https://upload.wikimedia.org; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'sha256-"+publication_hash+"'; connect-src 'self' https://tr.wikipedia.org https://api.crossref.org https://commons.wikimedia.org https://thumb.wikimedia.org https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://thumb.wikimedia.org https://upload.wikimedia.org; media-src 'self' blob: data: https://upload.wikimedia.org; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers()
     def send(self,data,typ='application/json'):
         if not isinstance(data,bytes):data=json.dumps(data,ensure_ascii=False).encode()
@@ -102,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(config.read_bytes(),'text/plain;charset=utf-8')
         if k=='status':return self.send({'tts':CAN_TTS or voice_assets.available(),'piper':CAN_TTS,'espeak':voice_assets.available(),'whisper':assistant_local.installed(),'mp4':bool(FF)})
         if re.fullmatch('Sahne-[0-9]{8}-[0-9]{6}-[a-f0-9]{5}[.]mp4',k):p=OUT/k
-        elif k in {'esp32.json','jsyaml.js','recipe.js','workshop.js','jsyaml.LICENSE.txt','studio.yaml','meshio.js','research.js','stock.js','producer.js','motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
+        elif k in {'esp32-yayin.json','yayin.html','esp32-preview.jpg','ESP32-Dron.mp4','ESP32-Kapak.jpg','ESP32-TR.srt','esp32.json','jsyaml.js','recipe.js','workshop.js','jsyaml.LICENSE.txt','studio.yaml','meshio.js','research.js','stock.js','producer.js','motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
         else:return self.send_error(404)
         if not p.is_file():return self.send_error(404)
         self.headers_out({'js':'text/javascript','ttf':'font/ttf','mp3':'audio/mpeg'}.get(p.suffix[1:]) or mimetypes.guess_type(k)[0] or 'application/octet-stream',p.stat().st_size)

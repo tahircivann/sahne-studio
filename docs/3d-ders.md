@@ -41,6 +41,26 @@ python -m tools.lesson examples/esp32/bolum.yaml --dub --out output/dron-01
 - `--dub` aynı karelerden, aynı süreli, anlatımsız bir kopya ekler. Müzik sıfırsa kopyada ses kanalı yoktur.
 - `--mode silent` seslendirme kullanmaz. Okuma süresini yazının uzunluğundan tahmin eder. Müzik seviyesini `audio.music` ile ayarla. Bu modda sürelerin değişmesi normaldir.
 
+## Tek dosyadan seslendirme
+
+Bir WebM veya MP4 kaydının sesini tam 3D görüntülerle kullanabilirsin. WAV, MP3, FLAC ve M4A da desteklenir. Ses dosyanı proje dışında veya Git'in izlemeyeceği `episodes/` klasöründe tut. [Zaman örneği](../examples/ders-sablonu/zaman.yaml) yaklaşık 12 saniyelik bir kayda göre hazırlanmıştır.
+
+```sh
+python -m tools.lesson examples/ders-sablonu/bolum.yaml --recording episodes/kayit.webm --timing examples/ders-sablonu/zaman.yaml --out output/kayit-01
+```
+
+Her satırda sahne kimliğini, başlangıç saniyesini ve her altyazının başlangıç ve bitiş saniyelerini yaz. Tüm sayılar kaydın başına göredir. İlk sahne 0'da başlar. Son sahne kayıtla biter. Çakışan veya eksik aralıklar reddedilir. Zamanlar elle belirlenir. Ses hızını değiştirmeden hareketler yeniden çizilir. Araç ilk ses kanalını kullanır ve ayrıca fon müziği eklemez. Müzik kaydın içindeyse korunur. Altyazı metnini `bolum.yaml` ile kaydına göre düzenle.
+
+`--preview` ile önce görüntüleri ve altyazıları denetleyebilirsin. Kayıt içeren proje, video ve WAV dosyalarını özel tut. Görüntüyü oluşturmak için FFmpeg ve OpenGL gerekir.
+
+## YouTube için hazırlık
+
+Tam video üretildiğinde `YouTube.html` dosyasını çıktı klasöründen aç. İstersen bölümün yanına [yayin.yaml](../examples/esp32/yayin.yaml) ekleyerek başlık, açıklama, etiketler, sabit yorum, kaynak adları ve bölüm adlarını tanımla. Sahne isimleri ve süreleri yeni çizimden alınır. `reference` yalnızca yayımlanmış örnek videonun karelerini belirtir. Yeni videoların zamanlarını etkilemez.
+
+Sayfada video değiştiğinde yeni süreye uygun `bolumler.txt` dosyasını açabilirsin. Her satırda dakika ve saniyeden sonra bir boşluk ve bölüm adı olmalı. Açıklamayı kopyalarken en az 10 saniyelik bölümler kullanılır. Değişiklikleri saklamak için metinleri indir. YouTube hesabına bağlantı veya otomatik yükleme yapılmaz.
+
+Kaynak koddan Pages sürümünü hazırlamak için `python -m tools.lesson.publish`, ardından `python tools/portable.py` çalıştır. `dist/yayin.html` ve `Sahne-3D.html` (adı `index.html` olacak) ile aynı dizine genel sesli `ESP32-Dron.mp4`, `ESP32-Kapak.jpg` ve `ESP32-TR.srt` koy. Tek başına editör HTML'si 3D videoyu içermez. Yerel sunucuda aynı üç dosya `web/` altından okunabilir.
+
 ## Kendi sesini kullanma
 
 Voicebox'ta klon profilin varsa [yerel seslendirme kılavuzunu](voicebox.md) kullan. Kendi kayıtlarını doğrudan eklemek için aşağıdaki adımları izle.

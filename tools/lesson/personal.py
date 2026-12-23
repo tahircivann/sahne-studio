@@ -28,7 +28,7 @@ def open_file(path):
         print("Dosyayı elle açabilirsin:",path)
 
 
-def private_studio(out,profile):
+def private_studio(out,profile,publication=None):
     # Only ever write the private template inside the selected output directory.
     portable = ROOT/"Studio.html"
     if not portable.exists():
@@ -40,7 +40,7 @@ def private_studio(out,profile):
     if html.count(marker)!=1:
         raise ValueError("Studio.html sürümünü kontrol et.")
     project = json.loads((out/"proje.sahne").read_text(encoding="utf-8"))
-    data = json.dumps(dict(profile=profile,project=project),ensure_ascii=True,separators=(",",":"))
+    data = json.dumps(dict(profile=profile,project=project,publication=publication),ensure_ascii=True,separators=(",",":"))
     html = html.replace(marker,"<script>window.privatePreset="+data.replace("<","\\u003c")+";window.pack=",1)
     (out/"Studio-Ozel.html").write_text(html,encoding="utf-8")
 
@@ -119,8 +119,7 @@ def run():
     print("Özel çıktı klasörü:",out,flush=True)
     plan(doc,LESSON.parent,out,voice=speaker)
     handoff(doc,parts,out)
-    private_studio(out,speaker.name)
-    print("Proje ve özel şablon hazır. Müzik ve anlatım birleştiriliyor.",flush=True)
+    print("Proje hazır. Müzik ve anlatım birleştiriliyor.",flush=True)
     mix(doc,out,WEB)
     if source:
         print("Görüntü ve altyazılar yeni ses sürelerine uyarlanıyor…",flush=True)
@@ -130,6 +129,10 @@ def run():
         design = Design(doc,parts,anchors)
         proofs(design,out)
         movie(design,out)
+    from .publish import write_page
+    publication = write_page(doc, LESSON.parent, out)
+    private_studio(out, speaker.name, publication)
+    print("YouTube metinleri •",out/"YouTube.html")
     print("Hazır •",out/"bolum.mp4")
     print("Studio-Ozel.html → Şablonlar → Voicebox")
     print("Bu klasörde kişisel ses verisi var. Herkese açık depoya yükleme.")

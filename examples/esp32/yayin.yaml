@@ -1,0 +1,33 @@
+title: ESP32 ile Mini Dron Nasıl Yapılır? | 3D Montaj ve Pervane Yönleri
+description: |-
+  Dört motor da çalışırken bir dron neden kalkışta devrilebilir? ESP32-S2-Drone V1.2 üzerinde iki pervane tipinin hangi köşelere takıldığını üstten görünüm ve yön oklarıyla gösteriyorum.
+
+  Kartı ve 720 motorları tanıyıp mekanik montajı, ESP-IDF 5.5 ayarlarını, LiPo bağlantısını ve pervanesiz kontrolleri adım adım inceleyelim.
+
+  Bu video bir 3D montaj canlandırmasıdır. Gerçek uçuş testi yapılmadı. Kart sürümünü ve bağlantıları üretici belgesinden doğrula. Montaj sırasında gücü kes ve masa testlerinde pervaneleri sök.
+tags: [ESP32, ESP32 dron, ESP32 drone, ESP-Drone, ESP32-S2, mini dron yapımı, drone nasıl yapılır, Espressif, ESP-IDF, pervane yönleri, elektronik, 3D montaj]
+hashtags: [ESP32, MiniDron, Elektronik]
+comment: "Dronun burnu karşıya, anteni sana bakıyor. Sol ön pervane A ise diğer A hangi köşede olmalı? Cevabını ve bir sonraki bölümde görmek istediğin montajı yaz."
+sources:
+  kart: Kart ve bağlantılar
+  montaj: Montaj kılavuzu
+  yon: Pervane yönleri
+  yukleme: ESP-IDF ile yükleme
+chapters:
+  giris: Dron neden devrilebilir?
+  kart: ESP32-S2 kartı ve motor sürücüleri
+  malzeme: Gerekli parçalar
+  ayak: Ayaklar ve lastik halkalar
+  motor: Motorların yerleştirilmesi
+  lehim: Kablolar ve lehim kontrolü
+  yazilim: ESP-IDF ve kart seçimi
+  yukleme: Derleme ve yazılım yükleme
+  pil: LiPo pilin konumu ve kutupları
+  baglanti: Pervanesiz masa testi
+  yon: A ve B pervanelerinin dönüş yönleri
+  son: Korumalar ve uçuş öncesi kontrol
+  kapanis: Pervane yönü sorusu
+# Sadece yayımlanmış örnek MP4'ün dizini. Yeni üretimlerde süreler otomatik hesaplanır.
+reference:
+  fps: 24
+  frames: [0, 322, 676, 998, 1316, 1579, 1966, 2306, 2653, 2992, 3471, 3934, 4253, 4543]

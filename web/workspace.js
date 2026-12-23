@@ -15,6 +15,7 @@ function droneProject(data){
 }
 function wireExtras(){
  bindMotion();
+ bindPublication();
  if(cap.espeak){$('tts').disabled=false;$('tts').textContent='Ses üret';$('ttsHelp').textContent='eSpeak NG • Türkçe ve Lehçe yerel sentez. Standart sesler ticari amaçla kullanılabilir. Kendi metninin haklarını kontrol et. Sesler mekanik tınılıdır.'}
  if(!window.pack)$('ollama').hidden=false;
  $('language').onchange=e=>{cur().lang=e.target.value;saveSoon()};
@@ -43,7 +44,7 @@ function wireExtras(){
   programs.forEach(([title,name,fn],i)=>card(title,name,fn,i===3?1:0,i===2?3.4:2.9));
   try{
    const data=await resource('esp32.json');
-   card('ESP32 ile mini dron','3D montaj · Kendi sesini ekle',()=>droneProject(data),0,3,true)
+   card('ESP32 ile mini dron','Düzenlenebilir taslak · Sade 3D',()=>droneProject(data),0,3,true)
   }catch(e){toast('Dron şablonu okunamadı. '+e.message)}
   if(window.privatePreset){
    const {profile,project}=window.privatePreset;
@@ -156,4 +157,45 @@ function bindMotion(){
   }
   t=offset(p,idx);setup();saveSoon()
  }
+}
+
+// Keep both drafts in the browser. Closing the dialog pauses playback without losing copy edits.
+function bindPublication(){
+ const dialog=$('release');
+ $('originalThumb').src=window.pack?window.pack.poster:'esp32-preview.jpg';
+ function pause(frame){frame.contentDocument?.querySelector('video')?.pause()}
+ async function open(official){
+  stop();
+  try{
+   const template=window.pack?window.pack.yayin:await (await fetch('yayin.html')).text();
+   const example=window.privatePreset?.publication||await resource('esp32-yayin.json');
+   let elapsed=0;
+   const scenes=p.scenes.map(s=>{
+    const row=[elapsed,String(s.baslik||s.etiket||'Sahne').replace(/\s+/g,' ')];
+    elapsed+=s.sure;return row
+   });
+   const project={title:p.title,label:'Açık proje',scenes,duration:elapsed};
+   if(p.title.startsWith('ESP32')&&p.scenes.length===example.scenes.length){
+    Object.assign(project,{description:example.description,tags:example.tags,comment:example.comment,footer:example.footer})
+   }
+   const data=official?example:project;
+   const dest=official?$('officialFrame'):$('currentFrame');
+   const json=JSON.stringify(data).replace(/</g,'\\u003c');
+   if(dest.sourceData!==json){
+    if(dest.sourceData&&!confirm('Proje değişti. Yayın metinlerini yeni projeyle değiştirmek istiyor musun?'))return;
+    dest.srcdoc=template.replace('type="application/json">{}<\/script>',()=> 'type="application/json">'+json+'<\/script>');
+    dest.sourceData=json
+   }
+   for(const name of ['current','official']){
+    const frame=$(name+'Frame');frame.hidden=frame!==dest;
+    if(frame.hidden)pause(frame);
+    $(name+'Tab').setAttribute('aria-pressed',String(frame===dest))
+   }
+   if($('templates').open)$('templates').close();
+   if(!dialog.open)dialog.showModal()
+  }catch(e){toast('Yayın hazırlığı açılamadı. '+e.message)}
+ }
+ dialog.addEventListener('close',()=>{pause($('officialFrame'));pause($('currentFrame'))});
+ $('original').onclick=$('officialTab').onclick=()=>open(true);
+ $('publish').onclick=$('currentTab').onclick=()=>open(false)
 }

@@ -4,7 +4,7 @@
 <header>
 <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="#87e8ca"/><path d="M8 11L14 7H24L19 12H8M8 15H24L18 20H8M8 23H17L12 26H8" fill="#172423"/></svg>Sahne</div>
 <button id="project" data-ico="folder">Proje</button><input id="title" maxlength="64" aria-label="Proje adı"><span id="state"></span>
-<div class="spacer"></div><button id="yamlOpen" title="YAML ile senaryo ve 3D model">YAML</button><button id="library" data-ico="photo">Şablonlar</button><button id="openProducer" data-ico="wand">Konudan video</button><button id="draft" hidden>Metinden oluştur</button><button class="main" id="export" data-ico="download">Dışa aktar</button>
+<div class="spacer"></div><button id="yamlOpen" title="YAML ile senaryo ve 3D model">YAML</button><button id="library" data-ico="photo">Şablonlar</button><button id="publish" title="YouTube için metin ve bölüm hazırla">YouTube</button><button id="openProducer" data-ico="wand">Konudan video</button><button id="draft" hidden>Metinden oluştur</button><button class="main" id="export" data-ico="download">Dışa aktar</button>
 </header>
 <main>
 <aside id="left">
@@ -116,9 +116,14 @@
 <div class="row"><button id="recDiscard">Vazgeç</button><button id="recPause">Duraklat</button><button class="main" id="recKeep">Bitir ve kullan</button></div>
 </dialog>
 <dialog id="templates"><div class="row"><h2>Bir bölüm başlat</h2><span class="spacer"></span><button data-close>✕</button></div>
-<p>Seçtiğin şablon düzenlenebilir bir proje olarak açılır. Mevcut çalışmanı önce indirebilirsin.</p>
+<button id="original"><img alt="" id="originalThumb"><span><small>ORİJİNAL 3D · 13 SAHNE</small><strong>ESP32 ile mini dron</strong>Türkçe seslendirme, montaj hareketleri ve pervane okları<b>İzle ve YouTube için hazırla →</b></span></button>
+<p>Aşağıdaki şablonlar düzenlenebilir. Dron taslağı sabit parça gruplarını kullanır. Orijinal animasyonu üstteki karttan izle.</p>
 <div id="cards"></div><div class="row"><button id="backup">Açık projeyi indir</button><button id="tableSample">Blender · Mini sehpa</button></div>
 </dialog>
+<dialog id="release" aria-label="YouTube için hazırla">
+<div class="row"><button id="officialTab">ESP32 · Orijinal 3D</button><button id="currentTab">Açık proje</button><span class="spacer"></span><button aria-label="Kapat" data-close>✕</button></div>
+<iframe id="officialFrame" title="ESP32 orijinal video ve YouTube metinleri" hidden></iframe>
+<iframe id="currentFrame" title="Açık projenin YouTube metinleri" hidden></iframe></dialog>
 <dialog id="poster"><div class="row"><h2>Video kapağı</h2><span class="spacer"></span><button data-close>✕</button></div><canvas id="posterFrame" width="1280" height="720"></canvas>
 <label>Kapak başlığı<input id="posterText" maxlength="62"></label><button class="main" id="posterSave">PNG indir · 1280 × 720</button></dialog>
 <dialog id="subEdit"><h2>Sahne altyazıları</h2><p>Zamanlar sesin başlangıcına göre saniye cinsindendir.</p><div id="cueRows"></div><p id="cueError"></p><div class="row"><button data-close>Vazgeç</button><button id="cueSave">Kaydet</button></div></dialog>

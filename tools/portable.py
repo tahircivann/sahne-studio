@@ -21,6 +21,9 @@ def build():
         "url(manrope.ttf)", f"url(data:font/ttf;base64,{encoded('manrope.ttf')})"
     )
     assets = {
+        "esp32-yayin.json": json.loads(text("esp32-yayin.json")),
+        "yayin": text("yayin.html"),
+        "poster": "data:image/jpeg;base64," + encoded("esp32-preview.jpg"),
         "esp32.json": json.loads(text("esp32.json")),
         "polski.json": json.loads(text("polski.json")),
         "blender.sahne": json.loads(text("blender.sahne")),

@@ -18,6 +18,8 @@ def main():
     parser.add_argument("--out",type=Path,help="Yeni çıktı klasörü")
     parser.add_argument("--mode",choices=["espeak","silent","takes"])
     parser.add_argument("--voicebox",metavar="PROFİL",help="Bu bölümde yerel Voicebox profilini kullan")
+    parser.add_argument("--recording", type=Path, help="Yerel video veya ses dosyasının sesini kullan")
+    parser.add_argument("--timing", type=Path, help="Sahne ve altyazı zamanlarını içeren YAML")
     parser.add_argument("--dub",action="store_true",help="Anlatımsız bir kopya da üret")
     parser.add_argument("--height",type=int,choices=[720,1080])
     task = parser.add_mutually_exclusive_group()
@@ -25,6 +27,10 @@ def main():
     task.add_argument("--preview",action="store_true",help="Sahne planı, kapak, sesler ve proje üret")
     task.add_argument("--assets",action="store_true",help="GL ve FFmpeg olmadan yalnızca proje ve kaynaklar")
     args = parser.parse_args()
+    if bool(args.recording) != bool(args.timing):
+        parser.error("--recording ve --timing birlikte kullanılmalı")
+    if args.recording and (args.mode or args.voicebox is not None or args.dub or args.check):
+        parser.error("--recording ile --mode, --voicebox, --dub veya --check kullanılamaz")
     if args.dub and (args.preview or args.check or args.assets):
         parser.error("--dub için tam video üretimi gerekli")
     doc,parts,anchors = load(args.recipe)
@@ -50,11 +56,15 @@ def main():
         parser.error("Çıktı klasörü var. Yeni bir ad gir.")
     if not args.assets and not args.preview:
         ffmpeg()
-    if doc["audio"]["mode"]=="espeak" and not shutil.which("espeak-ng"):
+    if not args.recording and doc["audio"]["mode"]=="espeak" and not shutil.which("espeak-ng"):
         parser.error("eSpeak NG kur veya --mode silent seç")
     out = args.out
     out.mkdir(parents=True)
-    plan(doc,args.recipe.resolve().parent,out)
+    if args.recording:
+        from .recording import plan_recording, encode
+        plan_recording(doc, args.recording, args.timing, out)
+    else:
+        plan(doc,args.recipe.resolve().parent,out)
     print(f'{doc["frames"]} kare • {doc["frames"]/doc["render"]["fps"]:.2f} sn',flush=True)
     handoff(doc,parts,out)
     if args.assets:
@@ -63,8 +73,13 @@ def main():
     design = Design(doc,parts,anchors)
     proofs(design,out)
     if not args.preview:
-        mix(doc,out,WEB)
+        if args.recording:
+            encode(out)
+        else:
+            mix(doc,out,WEB)
         movie(design,out)
+        from .publish import write_page
+        write_page(doc, args.recipe.parent, out)
         if args.dub:
             music_copy(doc,out,WEB)
     print("Hazır •",out)

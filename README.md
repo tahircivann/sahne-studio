@@ -29,6 +29,14 @@ python -m tools.lesson.review examples/esp32/bolum.yaml --out output/dron-oneri
 
 [3D dersler için geliştirme sırası](docs/backlog.md)
 
+## Orijinal animasyon ve YouTube hazırlığı
+
+[Orijinal ESP32 videosu ve YouTube metinleri](https://tahircivann.github.io/sahne-studio/yayin.html) · [Yerel kayıt ve YAML kılavuzu](docs/3d-ders.md#tek-dosyadan-seslendirme)
+
+**Şablonlar → Orijinal 3D** ile hareketli montajı, işaretleri ve pervane oklarını izle. **Düzenlenebilir taslak** kamera ve metin düzenlemek için sade bir model açar. Orijinal animasyonu kendi sesinle üretmek için yerel 3D ders aracını kullan.
+
+Üst çubukta **YouTube → Açık proje** üzerinden videonu seçip başlığı, açıklamayı, bölümleri, etiketleri ve sabit yorumu hazırla. Kopyalama ve TXT indirme tarayıcıda çalışır. Dosya yükleme ve yayınlama kararını YouTube Studio'da sen verirsin.
+
 ## Voicebox ile kendi sesini kullan
 
 **Şablonlar → ESP32 ile mini dron** kartında 13 düzenlenebilir sahne var. Voicebox'ta Chatterbox Multilingual modelini kur, ardından Windows'ta `Seslendir.bat`, macOS ve Linux'ta `sh Seslendir.command` ile başla. İlk cümleyi dinleyip onayladığında program yerel MP4 ve sesli şablonunu içeren `Studio-Ozel.html` dosyasını üretir. Kaynak koddan çalıştırırken tam 3D çizim için OpenGL 3.3 gerekir.

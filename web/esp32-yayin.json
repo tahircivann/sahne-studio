@@ -1,0 +1,66 @@
+{
+  "title": "ESP32 ile Mini Dron Nasıl Yapılır? | 3D Montaj ve Pervane Yönleri",
+  "description": "Dört motor da çalışırken bir dron neden kalkışta devrilebilir? ESP32-S2-Drone V1.2 üzerinde iki pervane tipinin hangi köşelere takıldığını üstten görünüm ve yön oklarıyla gösteriyorum.\n\nKartı ve 720 motorları tanıyıp mekanik montajı, ESP-IDF 5.5 ayarlarını, LiPo bağlantısını ve pervanesiz kontrolleri adım adım inceleyelim.\n\nBu video bir 3D montaj canlandırmasıdır. Gerçek uçuş testi yapılmadı. Kart sürümünü ve bağlantıları üretici belgesinden doğrula. Montaj sırasında gücü kes ve masa testlerinde pervaneleri sök.",
+  "tags": "ESP32, ESP32 dron, ESP32 drone, ESP-Drone, ESP32-S2, mini dron yapımı, drone nasıl yapılır, Espressif, ESP-IDF, pervane yönleri, elektronik, 3D montaj",
+  "comment": "Dronun burnu karşıya, anteni sana bakıyor. Sol ön pervane A ise diğer A hangi köşede olmalı? Cevabını ve bir sonraki bölümde görmek istediğin montajı yaz.",
+  "footer": "Kaynaklar\nKart ve bağlantılar • https://docs.espressif.com/projects/espressif-esp-drone/en/latest/hardware.html\nMontaj kılavuzu • https://github.com/espressif/esp-drone/blob/9d5a4f85199ea056f40472b2248e10dcb6988b5c/docs/en/rst/gettingstarted.rst\nPervane yönleri • https://docs.espressif.com/projects/espressif-esp-drone/en/latest/_images/espdrone_s2_v1_2_diretion2.png\nESP-IDF ile yükleme • https://docs.espressif.com/projects/esp-idf/en/release-v5.5/esp32s2/get-started/start-project.html\n\n#ESP32 #MiniDron #Elektronik",
+  "scenes": [
+    [
+      0.0,
+      "Dron neden devrilebilir?"
+    ],
+    [
+      13.416666666666666,
+      "ESP32-S2 kartı ve motor sürücüleri"
+    ],
+    [
+      28.166666666666668,
+      "Gerekli parçalar"
+    ],
+    [
+      41.583333333333336,
+      "Ayaklar ve lastik halkalar"
+    ],
+    [
+      54.833333333333336,
+      "Motorların yerleştirilmesi"
+    ],
+    [
+      65.79166666666667,
+      "Kablolar ve lehim kontrolü"
+    ],
+    [
+      81.91666666666667,
+      "ESP-IDF ve kart seçimi"
+    ],
+    [
+      96.08333333333333,
+      "Derleme ve yazılım yükleme"
+    ],
+    [
+      110.54166666666667,
+      "LiPo pilin konumu ve kutupları"
+    ],
+    [
+      124.66666666666667,
+      "Pervanesiz masa testi"
+    ],
+    [
+      144.625,
+      "A ve B pervanelerinin dönüş yönleri"
+    ],
+    [
+      163.91666666666666,
+      "Korumalar ve uçuş öncesi kontrol"
+    ],
+    [
+      177.20833333333334,
+      "Pervane yönü sorusu"
+    ]
+  ],
+  "duration": 189.29166666666666,
+  "video": "ESP32-Dron.mp4",
+  "cover": "ESP32-Kapak.jpg",
+  "srt": "ESP32-TR.srt",
+  "label": "Orijinal 3D · Türkçe prova"
+}
