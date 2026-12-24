@@ -42,6 +42,16 @@ def handoff(doc,parts,out):
                      kaynak=doc["subject"]+"  •  Temsili model",enhance=False)
         scenes.append(scene)
     (out/"model.obj").write_text(assets[tuple(sorted(doc["shots"][0]["show"]))],encoding="utf-8")
+    if doc.get("catalog"):
+        # Catalog versions never change, so this list is enough to redraw the same model later.
+        rows = [f"{key}  {count}×  {digest}" for key,(count,digest) in sorted(doc["catalog"].items())]
+        (out/"katalog.txt").write_text("# Bu bölümün kullandığı katalog parçaları\n"+"\n".join(rows)+"\n",encoding="utf-8")
+    project(doc,scenes,chapters,notes,out)
+
+
+def project(doc,scenes,chapters,notes,out):
+    """Chapter list, shot plan and the Studio project, shared by 3D lessons and coding videos."""
+    fps = doc["render"]["fps"]
     (out/"bolumler.txt").write_text("\n".join(chapters)+"\n",encoding="utf-8")
     (out/"cekim-plani.md").write_text("# "+doc["title"]+"\n\n"+"\n".join(notes),encoding="utf-8")
     opts = doc["audio"]

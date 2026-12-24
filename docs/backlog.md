@@ -12,8 +12,8 @@ Güncel durumu [GitHub Issues](https://github.com/tahircivann/sahne-studio/issue
 | --- | --- | --- |
 | Tamamlandı | [#20](https://github.com/tahircivann/sahne-studio/issues/20) Yalnızca seçilen sahnenin anlatımına öneri al. Giriş ve çıkış tokenlarını ölç. | — |
 | Tamamlandı | [#21](https://github.com/tahircivann/sahne-studio/issues/21) Kısa YAML formuyla yeni bir bölüm klasörü oluştur. | — |
+| Tamamlandı | [#23](https://github.com/tahircivann/sahne-studio/issues/23) Ortak 3D parça, kamera ve hareket kataloğu oluştur. [Kılavuz](katalog.md) | — |
 | P1 | [#22](https://github.com/tahircivann/sahne-studio/issues/22) Ürün, sürüm ve kaynak çelişkilerini incele. | #21 |
-| P1 | [#23](https://github.com/tahircivann/sahne-studio/issues/23) Ortak 3D parça, kamera ve hareket kataloğu oluştur. | — |
 | P1 | [#24](https://github.com/tahircivann/sahne-studio/issues/24) Onaylı bilgilerden çekim planı öner. Değişen sahneleri editöre göster. | #20–23 |
 | P1 | [#25](https://github.com/tahircivann/sahne-studio/issues/25) Görünürlük, montaj sırası, yön ve güvenli durumları denetle. | #22 |
 | P1 | [#26](https://github.com/tahircivann/sahne-studio/issues/26) Telaffuz sözlüğü ve hedef süreyle ses provası yap. | — |
@@ -23,6 +23,17 @@ Güncel durumu [GitHub Issues](https://github.com/tahircivann/sahne-studio/issue
 | P2 | [#30](https://github.com/tahircivann/sahne-studio/issues/30) İki dersin ilk üretim ve revizyon maliyetlerini karşılaştır. | #20, #26, #27 |
 
 [İlk çalışan özellik](anlatim.md) tek sahneyi inceler, cümleleri karşılaştırır ve metin değişmediyse son öneriyi tekrar kullanır.
+
+## Kodlama mülakatı videoları
+
+[Kılavuz](kodlama.md) · [Number of Islands örneği](../examples/kodlama/ada-sayisi/bolum.yaml)
+
+| Sıra | Görev | Önce gerekenler |
+| --- | --- | --- |
+| Tamamlandı | `kind: kod` bölümleri: grid gezinmesi, vurgulu kod, kartlar ve uç durumlar. İlk soru Number of Islands. | — |
+| P1 | Soru, neden kritik, fikir ve uç durumlardan oluşan kısa formdan taslak bölüm üret. | — |
+| P1 | Dizi, iki işaretçi, ağaç ve dinamik programlama soruları için animasyonlu görünümler ekle. | Sıradaki soru |
+| P2 | Sayaç ve durum etiketlerini YAML'dan seç. Şimdilik ada sayısına göre yazılı. | Sıradaki soru |
 
 ## Doğrulama
 

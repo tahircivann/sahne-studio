@@ -1,0 +1,27 @@
+title: "Number of Islands (LeetCode 200) | BFS ve DFS ile Ada Sayısı | Kodlama Mülakatı"
+description: |-
+  Mülakatlarda en sık sorulan grid sorularından biri: '1' (kara) ve '0' (su) içeren bir matriste kaç ada var?
+
+  Soruyu adım adım çözüyoruz: dört yönlü komşuluk, satır satır tarama, BFS ile bağlı karaları işaretleme ve hücreyi kuyruğa eklerken işaretlemenin neden önemli olduğu. Ardından Python kodunu satır satır inceleyip zaman ve ek belleği O(M·N) olarak çıkarıyoruz.
+
+  Özyinelemeli DFS'te Python'un varsayılan 1000 çağrılık sınırına, boş matris ve 1×1 gibi uç durumlara, girdi matrisini değiştirmeden önce mülakatçıya neden sorman gerektiğine de bakıyoruz.
+tags: [Number of Islands, LeetCode 200, BFS, DFS, kodlama mülakatı, coding interview, Python, algoritma, graf, grid, veri yapıları, mülakat hazırlığı]
+hashtags: [KodlamaMülakatı, Python, Algoritma]
+comment: "Girdiyi değiştirmek serbest olsaydı seen kümesi yerine ne kullanırdın? Bir sonraki bölümde hangi mülakat sorusunu çözelim? Yorumlara yaz."
+sources:
+  soru: Soru (LeetCode 200)
+  deque: Python collections.deque
+  sinir: Python özyineleme sınırı
+chapters:
+  giris: "Soru: Number of Islands"
+  komsu: Dört yönlü komşuluk
+  neden: Mülakatçı neyi ölçer?
+  fikir: "Fikir: tara, bul, işaretle"
+  ilk-ada: "BFS adım adım: ilk ada"
+  diger-adalar: Diğer adalar ve cevap
+  kod: Python çözümü satır satır
+  karmasiklik: "Zaman ve bellek: O(M·N)"
+  ozyineleme: Özyinelemeli DFS ve 1000 sınırı
+  uc-durumlar: Uç durumlar
+  yerinde: "Girdiyi değiştirmek: önce sor"
+  ozet: Özet

@@ -176,6 +176,7 @@ function load(file){
   $('source').textContent=filename||'MP4 veya WebM dosyası seç';
   $('reset').hidden=!file||!data.video;
   asset('download',file?'':data.video);asset('cover',file?'':data.cover);asset('srt',file?'':data.srt);
+  $('download').download=file?'':data.filename||'';
   warn('');
   if(!file&&data.cover)video.poster=data.cover;
   if(file||data.video)video.src=objectUrl||data.video;

@@ -26,6 +26,12 @@ python -m tools.lesson episodes/ilk-sehpa/bolum.yaml --check
 
 Araç çevrimdışı çalışır. `episodes/<id>/` klasörüne üç sahnelik `bolum.yaml`, şablonun modeli `parcalar.yaml`, [anlatım ayarları](anlatim.md) için `anlatim.yaml` ve `kontrol.txt` yazar. Her bölüm için yeni bir `id` kullan. Mevcut klasör korunur. `target_seconds` kontrol listesinde bir hedeftir. Gerçek süre anlatıma göre hesaplanır. Ürüne uygun modeli ve ara montaj adımlarını tamamla.
 
+Yeni bir ürün için `template` yerine kendi `model` dosyanı ve `steps` listesini yaz. Bu durumda her montaj adımı hazır kamera, hareket ve etiketlerle bir çekim olur. Koordinat veya kamera sayısı yazılmaz. Örnek ve alanlar için [parça kataloğu ve hazır çekimler](katalog.md) sayfasına bak.
+
+```sh
+python -m tools.lesson.start examples/robot/yeni.yaml
+```
+
 ## ESP32 bölümünü yeniden üretme
 
 ```sh
@@ -63,11 +69,23 @@ Tam üretime `--studio` eklersen aynı klasöre `Studio-Ozel.html` yazılır. Ye
 
 **Taslağa geç** düzenlenebilir modeli açar. Her bölüm kendi yerel taslağını kullanır. **Film** düğmesi çıktıya geri döner. Taslağın kamera ve yazı değişiklikleri bitmiş MP4'ü değiştirmez. Montaj hareketleri ve işaretleri koruyarak yeni çıktı almak için kaynak YAML'dan yeniden çiz.
 
+### Filmi proje olarak düzenleme
+
+Her tam üretim, çıktı klasörüne `film.sahne` dosyasını da yazar. Bu projede her sahne, bitmiş filmin o çekimini tam ekran oynatan bir **Film sahnesi** olur. Anlatım ve altyazı zamanları sahneyle birlikte gelir. Sahneleri kısaltabilir, taşıyabilir, silebilir, sesini yenileyebilir ve **Dışa aktar** ile yeni MP4 alabilirsin. Çekim sahneden kısaysa son karede durur. Ekrandaki yazılar ve 3D hareketler filmin bir parçasıdır. Bunları değiştirmek için bölümü YAML'dan yeniden çiz.
+
+Yerel sunucuda (`Baslat.command`) **Film** ekranı `output/` altındaki en yeni bölümü açar. Birden fazla bölüm varsa üstteki listeden seç. **Projede düzenle** projeyi editöre yükler. Aynı projeler **Şablonlar** penceresinde *Film sahneleri* kartı olarak da görünür. Bu özellik gelmeden önce üretilmiş bir klasör için projeyi sonradan oluşturabilirsin.
+
+```sh
+python -m tools.lesson.film output/dron-01
+```
+
+Film projesi bölümün YouTube başlığını, açıklamasını ve etiketlerini de taşır. Sahne adları YouTube bölüm adlarıdır. Bir sahneye kendi sesini kaydettiğinde **Otomatik ses düzenleme** açılır: kayıt temizlenir ve diğer sahnelerin seviyesine yükseltilir (en fazla +24 dB). Bütün sahneler film çekimiyse ve ilerleme çizgisi veya geçiş eklenmediyse **Dışa aktar** kareleri yeniden çizmez. FFmpeg çekimleri yeni sesle birleştirir. 5 dakikalık 1080p bir bölüm yaklaşık 25 saniyede hazır olur.
+
 **Ses → Tüm anlatımı indir · WAV** tüm sahneleri aynı zaman çizelgesiyle tek bir ses dosyasına kaydeder. Studio'nun ayrı müzik kanalını eklemez. Bir kaydın içine önceden karışmış müzik bu işlemde ayrılmaz. Yeni çekimlerde temiz mikrofon kaydını sakla. Otomatik düzenleme kısa sayısal kesintileri yakındaki ses örüntüsünden onarmayı dener. Ham kayıt korunur.
 
 ## YouTube için hazırlık
 
-Tam video üretildiğinde `YouTube.html` dosyasını çıktı klasöründen aç. İstersen bölümün yanına [yayin.yaml](../examples/esp32/yayin.yaml) ekleyerek başlık, açıklama, etiketler, sabit yorum, kaynak adları ve bölüm adlarını tanımla. Sahne isimleri ve süreleri yeni çizimden alınır. `reference` yalnızca yayımlanmış örnek videonun karelerini belirtir. Yeni videoların zamanlarını etkilemez.
+Tam video üretildiğinde `YouTube.html` dosyasını çıktı klasöründen aç. Yerel Studio'da aynı sayfa **YouTube → Bitmiş film** sekmesinde açılır. Oradaki **MP4 indir** filmi klasör adıyla indirir, örneğin `dron-01.mp4`. İstersen bölümün yanına [yayin.yaml](../examples/esp32/yayin.yaml) ekleyerek başlık, açıklama, etiketler, sabit yorum, kaynak adları ve bölüm adlarını tanımla. Sahne isimleri ve süreleri yeni çizimden alınır. `reference` yalnızca yayımlanmış örnek videonun karelerini belirtir. Yeni videoların zamanlarını etkilemez.
 
 Sayfada video değiştiğinde yeni süreye uygun `bolumler.txt` dosyasını açabilirsin. Her satırda dakika ve saniyeden sonra bir boşluk ve bölüm adı olmalı. Açıklamayı kopyalarken en az 10 saniyelik bölümler kullanılır. Değişiklikleri saklamak için metinleri indir. YouTube hesabına bağlantı veya otomatik yükleme yapılmaz.
 
@@ -103,7 +121,7 @@ Voicebox'ta klon profilin varsa [yerel seslendirme kılavuzunu](voicebox.md) kul
 
 ### parcalar.yaml
 
-`palette` renk adlarını, `library` tekrar kullanılabilen parça dizilerini, `assembly` ise yerleşimi içerir. Ölçüler aynı birimde olmalı. +Y yukarı. Üstten bakınca +X sağa, −Z öne gider. Bir parçanın `at` alanı merkezini, `rotation` dereceyle X, Y, Z dönüşünü belirtir. Dönüşler üst nesneden miras alınır. `group` ile birlikte hareket edecek öğeleri seç. `anchor` tekil bir işaret noktasıdır.
+`palette` renk adlarını, `library` tekrar kullanılabilen parça dizilerini, `assembly` ise yerleşimi içerir. `unit` ile mm, cm veya m seç. Ölçüler bu birimdedir. +Y yukarı. Üstten bakınca +X sağa, −Z öne gider. Bir parçanın `at` alanı merkezini, `rotation` dereceyle X, Y, Z dönüşünü belirtir. Dönüşler üst nesneden miras alınır. `group` ile birlikte hareket edecek öğeleri seç. `anchor` tekil bir işaret noktasıdır.
 
 | Şekil | Alanlar |
 | --- | --- |
@@ -111,19 +129,21 @@ Voicebox'ta klon profilin varsa [yerel seslendirme kılavuzunu](voicebox.md) kul
 | cylinder | Aynı ölçüler ve Y ekseni, isteğe bağlı `bevel` ve `segments` |
 | arc | Dış çap, yükseklik ve radyal kalınlık. `range: [-90, 90]` yarım halka oluşturur. |
 | rod | `start`, `end` ve `diameter` ile iki nokta arasında çubuk veya kablo |
+| wire | `points` ve `diameter` ile birden çok noktadan geçen kablo |
 | blade | Uzunluk, kalınlık ve en. `twist` yönü belirler. Bu görsel bir geometridir. |
-| use | Kütüphane anahtarı. Her örneğe farklı konum ve dönüş verilebilir. |
+| use | Kütüphane anahtarı veya `elektronik/motor@1` gibi sürümlü katalog parçası. Parametreler `with` ile verilir. Her örneğe farklı konum ve dönüş verilebilir. |
 
-Örneğin tek bir masa ayağını dört köşede kullanmak için [sehpa parçalarına](../examples/ders-sablonu/parcalar.yaml) bak. Güvenilir dosyalar kullan. Model tanımında komut çalıştırılmaz.
+`count` ve `step` bir öğeyi sıra veya ızgara halinde, `around` ise Y ekseni çevresinde kopyalar. `on` öğeyi bir işaretin konumuna koyar. Tek satırdan dört masa ayağı için [sehpa parçalarına](../examples/ders-sablonu/parcalar.yaml) bak. Katalog biçimi, parça listesi ve sürüm kuralı [katalog sayfasındadır](katalog.md). Güvenilir dosyalar kullan. Model tanımında komut çalıştırılmaz. İfadeler yalnızca dört işlem ve birkaç matematik fonksiyonu kabul eder.
 
 ### bolum.yaml
 
 - `model` kaynak dizindeki şekil dosyasıdır. `sources` adlandırılmış kaynak bağlantılarıdır. Doğrulama bağlantıların içeriğini indirmez.
 - `stages` birlikte görünen grup listelerini adlandırır. Her sahnede `stage` ile bu adlardan birini veya doğrudan bir listeyi seç.
 - `shots` sıralı çekimlerdir. Her çekimde benzersiz `id`, `section`, en fazla iki satırlı `title`, 1–5 maddeli `lines`, `camera`, `captions`, `refs` ve `stage` bulunur. Kod alanında en fazla dört satır kullanılabilir. Listeyi bu durumda üç maddeyle sınırla. `code` yalnızca ekranda gösterilir.
-- `camera` bir veya iki satır alır. Sıra yatay açı, yükseliş, dikey görüş alanının model biriminde yüksekliği, hedef X, Y, Z. İki satır arasında kamera yumuşak geçiş yapar. Üst görünüş için ilk iki değer 0 ve 90.
-- `shifts` sabit açılımı, `moves` ise montaj hareketini tanımlar. `from` başlangıç farkıdır. `interval: [0.2, 0.8]` çekimin yüzde 20'sinden yüzde 80'ine kadar parçayı hedefine taşır. Sahnedeki `spin` saniye başına görsel tur sayısıdır. Parça üzerinde `spin: -1` veya `1` ile Y ekseninde yön belirlenir.
-- `labels` içindeki `target` işaret adı veya XYZ noktasıdır. `at` yazının 1920 × 1080 tasarım düzlemindeki konumudur. `after` 0 ile 1 arasında çıkış zamanıdır. `arrow` üstten görünümde cw veya ccw yönünü gösterir.
+- `camera` bir veya iki satır alır. Sıra yatay açı, yükseliş, dikey görüş alanının model biriminde yüksekliği, hedef X, Y, Z. İki satır arasında kamera yumuşak geçiş yapar. Üst görünüş için ilk iki değer 0 ve 90. Sayılar yerine `genel`, `yakin`, `ustten` gibi [hazır bir kamera](katalog.md#hazır-kameralar) ve `target` yazılabilir.
+- `shifts` sabit açılımı, `moves` ise montaj hareketini tanımlar. `moves` içinde `yerine-otur` ve `cikar` adları, sabit açılım için `explode: dikey` kullanılabilir. `from` başlangıç farkıdır. `interval: [0.2, 0.8]` çekimin yüzde 20'sinden yüzde 80'ine kadar parçayı hedefine taşır. Sahnedeki `spin` saniye başına görsel tur sayısıdır. Parça üzerinde `spin: -1` veya `1` ile Y ekseninde yön belirlenir.
+- `labels` içindeki `target` işaret adı veya XYZ noktasıdır. `at` yazının 1920 × 1080 tasarım düzlemindeki konumudur. Yazılmazsa konum otomatik seçilir. `after` 0 ile 1 arasında çıkış zamanıdır. `arrow` üstten görünümde cw veya ccw yönünü gösterir.
+- `render` içinde `footer`, `background`, `grid` ve `reveal` ile alt yazı, arka plan, ızgara ve madde hızı seçilir.
 - `captions` içindeki her liste tek cümledir. İlk alan izleyicinin okuyacağı metin, isteğe bağlı ikinci alan eSpeak telaffuzudur. Örnek `["ESP32 kartı hazır.", "E se pe otuz iki kartı hazır."]`. `refs` o çekime dayanak olan kaynak adlarını içerir.
 
 ### Dosyaları hangi programda açacağım?
@@ -136,6 +156,7 @@ Voicebox'ta klon profilin varsa [yerel seslendirme kılavuzunu](voicebox.md) kul
 | okuma.txt, altyazi.srt, bolumler.txt | Kayıt listesi, zamanlanmış altyazı ve YouTube bölüm başlıkları |
 | cekim-plani.md | Her çekimin metni ve dayandığı URL'ler |
 | model.obj | İlk çekimin montaj görünümü. Özel renk adları Sahne için saklanır. |
+| katalog.txt | Bölümün kullandığı katalog parçaları, adetleri ve özetleri |
 | proje.sahne | [Sahne Studio](https://tahircivann.github.io/sahne-studio/) içinde **Proje → Dosyadan aç**. Ses, nesneler ve metinler düzenlenebilir. |
 | studio.yaml | Studio'nun **YAML → Dosya aç** alanında kullanılan sadeleştirilmiş, ses verisi içermeyen sürüm. 4,5 milyon karakter sınırı aşılırsa atlanır. |
 

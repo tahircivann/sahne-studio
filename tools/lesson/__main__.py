@@ -6,14 +6,21 @@ import subprocess
 import sys
 import yaml
 
-from . import load
+from . import coding, load
 from .audio import mix, plan, music_copy, ffmpeg
 from .export import handoff, proofs
 from .geometry import obj_text
 
 
+def preset_name(spec):
+    if isinstance(spec,str):
+        return spec
+    target = spec.get("target")
+    return spec["preset"]+(f" ({target})" if isinstance(target,str) else "")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Yerel 3D ders üretimi")
+    parser = argparse.ArgumentParser(description="Yerel 3D ders ve kodlama videosu üretimi")
     parser.add_argument("recipe",type=Path)
     parser.add_argument("--out",type=Path,help="Yeni çıktı klasörü")
     parser.add_argument("--mode",choices=["espeak","silent","takes"])
@@ -36,7 +43,11 @@ def main():
         parser.error("--studio için tam video üretimi gerekli")
     if args.dub and (args.preview or args.check or args.assets):
         parser.error("--dub için tam video üretimi gerekli")
-    doc,parts,anchors = load(args.recipe)
+    # A coding episode (kind: kod) has no 3D model. Timing, voice and export are shared.
+    code = coding.is_coding(args.recipe)
+    if code and args.recording:
+        parser.error("--recording kodlama videolarında henüz kullanılamaz")
+    doc,parts,anchors = (coding.load(args.recipe),None,None) if code else load(args.recipe)
     if args.voicebox is not None:
         if args.mode or not args.voicebox.strip():
             parser.error("--voicebox tek başına bir profil adı alır")
@@ -46,11 +57,27 @@ def main():
         doc["audio"]["mode"] = args.mode
     if args.height:
         doc["render"]["height"] = args.height
-    stages = {tuple(sorted(s["show"])) for s in doc["shots"]}
-    print(f'{len(doc["shots"])} sahne • {len(parts)} öğe • {len(stages)} görünüm',flush=True)
+    if code:
+        print(f'{len(doc["shots"])} sahne • kodlama • {len(doc["grids"])} grid • {len(doc["code"])} kod',flush=True)
+    else:
+        stages = {tuple(sorted(s["show"])) for s in doc["shots"]}
+        print(f'{len(doc["shots"])} sahne • {len(parts)} öğe • {len(stages)} görünüm',flush=True)
+    for key,(count,digest) in sorted(doc["catalog"].items()):
+        print(f"Katalog • {key} • {count}× • {digest}")
+    for warning in doc["warnings"]:
+        print("Uyarı •",warning,flush=True)
+    if args.check and code:
+        print("\n".join(coding.describe(doc)))
+        print("YAML ve kod sahneleri doğrulandı.")
+        return
     if args.check:
         for stage in stages:
             obj_text(parts,stage)
+        for shot in doc["shots"]:
+            if "preset" in shot:
+                # The numbers a named camera resolved to, to copy into bolum.yaml for fine tuning.
+                cams = "  ".join("["+", ".join(f"{x:g}" for x in cam)+"]" for cam in shot["camera"])
+                print(f'Kamera • {shot["id"]} • {preset_name(shot["preset"])} → {cams}')
         print("YAML ve OBJ doğrulandı.")
         return
     if args.out is None:
@@ -69,12 +96,15 @@ def main():
     else:
         plan(doc,args.recipe.resolve().parent,out)
     print(f'{doc["frames"]} kare • {doc["frames"]/doc["render"]["fps"]:.2f} sn',flush=True)
-    handoff(doc,parts,out)
+    if code:
+        coding.handoff(doc,out)
+    else:
+        handoff(doc,parts,out)
     if args.assets:
         return
     from .render import Design, movie, WEB
-    design = Design(doc,parts,anchors)
-    proofs(design,out)
+    design = coding.Design(doc) if code else Design(doc,parts,anchors)
+    (coding.proofs if code else proofs)(design,out)
     if not args.preview:
         if args.recording:
             encode(out)
@@ -83,6 +113,8 @@ def main():
         movie(design,out)
         from .publish import write_page
         publication = write_page(doc, args.recipe.parent, out)
+        from .film import build as film_project
+        film_project(out)
         if args.studio:
             from .personal import private_studio
             private_studio(out, None, publication)

@@ -8,7 +8,8 @@ import moderngl as gl
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from .geometry import vec
+from .geometry import vec, camera_matrix, ease
+from .shots import offsets
 from .audio import ffmpeg
 
 WEB = Path(__file__).resolve().parents[2]/"web"
@@ -16,6 +17,7 @@ LEFT, TOP, WIDTH, HEIGHT = 744, 107, 1112, 802
 CX,CY = LEFT+WIDTH/2,TOP+HEIGHT/2
 WHITE = "#f3f6ff"
 MUTE = "#a3b8c9"
+FOOTER = {"tr": "3D CANLANDIRMA     /     TEMSİLİ MODEL", "pl": "ANIMACJA 3D     /     MODEL POGLĄDOWY"}
 
 VERTEX = """
 #version 330
@@ -60,22 +62,10 @@ void main(){
 """
 
 
-def ease(t):
-    x = min(1,max(0,t))
-    return x*x*(3-2*x)
-
-
 def pose(shot,t):
     a,b = shot["camera"][0],shot["camera"][-1]
     yaw,elev,span,x,y,z = np.array(a)+(np.array(b)-a)*ease(t)
-    h,v = np.radians([yaw,elev])
-    c,s,d,r = math.cos(h),math.sin(h),math.cos(v),math.sin(v)
-    camera = np.array([[c,0,s],[s*r,d,-r*c],[-s*d,r,d*c]])
-    shifts = {k:vec(delta) for k,delta in shot.get("shifts",{}).items()}
-    for group,move in shot.get("moves",{}).items():
-        start,end = move["interval"]
-        shifts[group] = vec(move["from"])*(1-ease((t-start)/(end-start)))
-    return camera,np.array([x,y,z]),HEIGHT/span,shifts
+    return camera_matrix(yaw,elev),np.array([x,y,z]),HEIGHT/span,offsets(shot,t)
 
 
 class Stage:
@@ -147,18 +137,21 @@ class Design:
         self.accent,self.warm = opts["accent"],opts["highlight"]
         self.s = opts["height"]/1080
         self.fps = opts["fps"]
+        self.reveal = opts.get("reveal",.55)
         self.size = self.pt(1920,1080)
         self.stage = Stage(parts,self.s)
         w,h = self.size
         y,x = np.ogrid[0:1080:h*1j,0:1920:w*1j]
         glow = np.exp(-((x-1290)/538)**2-((y-477)/489)**2)
-        rgb = np.array([8,17,30])+glow[...,None]*np.array([28,51,60])
+        base,light = (np.array(list(bytes.fromhex(c[1:]))) for c in opts.get("background",["#08111e","#1c333c"]))
+        rgb = np.clip(base+glow[...,None]*light,0,255)
         self.bg = Image.fromarray(rgb.astype("uint8"))
         g = ImageDraw.Draw(self.bg,"RGBA")
-        for a in range(772,1856,48):
-            g.line([self.pt(a,107),self.pt(a,909)],(171,219,243,12))
-        for b in range(124,910,48):
-            g.line([self.pt(744,b),self.pt(1856,b)],(171,219,243,12))
+        if opts.get("grid",True):
+            for a in range(772,1856,48):
+                g.line([self.pt(a,107),self.pt(a,909)],(171,219,243,12))
+            for b in range(124,910,48):
+                g.line([self.pt(744,b),self.pt(1856,b)],(171,219,243,12))
         for i in [0,1]:
             for j in [0,1]:
                 a,b = LEFT+WIDTH*i,TOP+HEIGHT*j
@@ -170,7 +163,8 @@ class Design:
         self.text(g,130,56,doc["brand"],30,WHITE,800)
         self.text(g,294,57,doc["series"]+"    /    "+doc["edition"],21,MUTE,700)
         self.text(g,1856,57,doc["subject"],22,WHITE,700,"rm")
-        self.text(g,78,867,"3D CANLANDIRMA     /     TEMSİLİ MODEL",19,"#839eb3",700)
+        footer = opts.get("footer") or FOOTER.get(doc["audio"].get("language","tr"),FOOTER["tr"])
+        self.text(g,78,867,footer,19,"#839eb3",700,limit=609)
         self.current = None
 
     def pt(self,x,y):
@@ -219,7 +213,7 @@ class Design:
         shot = self.doc["shots"][index]
         t,sec = frame/max(1,shot["frames"]-1),frame/self.fps
         caption = next((c["text"] for c in shot["cues"] if c["start"]<=sec<c["end"]),"")
-        visible = min(len(shot["lines"]),1+int(sec/0.55))
+        visible = len(shot["lines"]) if not self.reveal else min(len(shot["lines"]),1+int(sec/self.reveal))
         key = index,caption,visible
         if key!=self.current:
             self.layout_image = self.layout(index,shot,caption,visible)

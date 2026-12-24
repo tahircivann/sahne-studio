@@ -1,4 +1,6 @@
 # +Y yukarı. Üstten bakınca -Z ön, +Z anten tarafı. Temsili ölçüler.
+# Motor, pervane, yongalar, pedler, pil, USB ve kart katalog/elektronik.yaml dosyasından gelir.
+unit: mm
 palette:
   pcb: "#194553"
   navy: "#102a3c"
@@ -31,15 +33,9 @@ library:
     - {shape: box, size: [3,.32,1.8], at: [40,-.79,-2.4], color: pin}
     - {use: foot, group: ayak, at: [48,-1.7,0], rotation: [0,90,0]}
     - {shape: arc, group: halka, size: [10.5,5,1.7], at: [48,0,0], color: rubber}
-    - {use: motor, at: [48,0,0], group: motor}
+    - {use: elektronik/motor@1, at: [48,-8,0], group: motor}
     - {use: cable, group: kablo}
     - {use: guard, group: koruma, at: [48,0,0]}
-  motor:
-    - {shape: cylinder, size: [7,20,7], at: [0,2,0], bevel: .4, color: alu, metal: .9}
-    - {shape: cylinder, size: [6.8,1.4,6.8], at: [0,-8,0], color: rubber}
-    - {shape: cylinder, size: [6.8,.85,6.8], at: [0,11,0], color: chrome, metal: .95}
-    - {shape: cylinder, size: [3,1.4,3], at: [0,12,0], color: pin, metal: .8}
-    - {shape: cylinder, size: [1,5,1], at: [0,14.4,0], color: chrome, metal: .9}
   cable:
     - {shape: rod, start: [47,-8.4,1], end: [44,-9,2.4], diameter: .85, color: red}
     - {shape: rod, start: [44,-9,2.4], end: [40,-.9,2.4], diameter: .85, color: red}
@@ -52,45 +48,20 @@ library:
     - {shape: rod, start: [3,0,3], end: [17,9,19], diameter: 1.6, color: rubber}
     - {shape: rod, start: [17,9,-19], end: [17,14,-19], diameter: 1.6, color: rubber}
     - {shape: rod, start: [17,9,19], end: [17,14,19], diameter: 1.6, color: rubber}
-  propA:
-    - {shape: blade, size: [23,1.25,6.25], color: red, twist: -1}
-    - {shape: blade, size: [23,1.25,6.25], color: red, twist: -1, rotation: [0,180,0]}
-    - {shape: cylinder, size: [4.5,3.7,4.5], color: red, bevel: .55}
-    - {shape: cylinder, size: [1.35,.3,1.35], color: chrome, at: [0,1.9,0]}
-  propB:
-    - {shape: blade, size: [23,1.25,6.25], color: teal, twist: 1}
-    - {shape: blade, size: [23,1.25,6.25], color: teal, twist: 1, rotation: [0,180,0]}
-    - {shape: cylinder, size: [4.5,3.7,4.5], color: teal, bevel: .55}
-    - {shape: cylinder, size: [1.35,.3,1.35], color: chrome, at: [0,1.9,0]}
-  chip:
-    - {shape: box, size: [3.8,1.6,3.8], color: black}
-    - {shape: box, size: [4.6,.5,.5], at: [0,-.52,-1.25], color: alu}
-    - {shape: box, size: [4.6,.5,.5], at: [0,-.52,0], color: alu}
-    - {shape: box, size: [4.6,.5,.5], at: [0,-.52,1.25], color: alu}
-  pads:
-    - {shape: box, size: [2,.26,.7], color: pin, at: [0,0,-6]}
-    - {shape: box, size: [2,.26,.7], color: pin, at: [0,0,-4]}
-    - {shape: box, size: [2,.26,.7], color: pin, at: [0,0,-2]}
-    - {shape: box, size: [2,.26,.7], color: pin, at: [0,0,0]}
-    - {shape: box, size: [2,.26,.7], color: pin, at: [0,0,2]}
-    - {shape: box, size: [2,.26,.7], color: pin, at: [0,0,4]}
-    - {shape: box, size: [2,.26,.7], color: pin, at: [0,0,6]}
   controller:
-    - {shape: box, size: [34,1.4,36], color: pcb}
-    - {shape: box, size: [34,.28,36], at: [0,-.52,0], color: edge}
+    - {use: elektronik/kart@1, at: [0,-.7,0]}
     - {shape: box, size: [18,1,26], at: [0,1.15,10], color: navy, anchor: anten}
     - {shape: box, size: [17,2.1,18], at: [0,2.58,6], color: alu, metal: .86, anchor: islemci}
     - {shape: box, size: [16,.3,17], at: [0,3.66,6], color: chrome, metal: .7}
-    - {use: pads, at: [-9.6,1.2,6]}
-    - {use: pads, at: [9.6,1.2,6]}
-    - {use: pads, at: [0,1.7,19], rotation: [0,90,0]}
-    - {use: chip, at: [0,1.5,-8], anchor: sensor}
-    - {use: chip, at: [12.9,1.5,9]}
-    - {use: chip, at: [-12.9,1.5,9]}
-    - {use: chip, at: [12.9,1.5,-9]}
-    - {use: chip, at: [-12.9,1.5,-9]}
-    - {shape: box, size: [9,3.4,6], at: [0,1.9,-16.3], color: alu, metal: .9, anchor: usb}
-    - {shape: box, size: [7,1.9,.4], at: [0,1.9,-19.35], color: black}
+    - {use: elektronik/ped-dizisi@1, at: [-9.6,1.07,6]}
+    - {use: elektronik/ped-dizisi@1, at: [9.6,1.07,6]}
+    - {use: elektronik/ped-dizisi@1, at: [0,1.57,19], rotation: [0,90,0]}
+    - {use: elektronik/cip@1, at: [0,.7,-8], anchor: sensor}
+    - {use: elektronik/cip@1, at: [12.9,.7,9]}
+    - {use: elektronik/cip@1, at: [-12.9,.7,9]}
+    - {use: elektronik/cip@1, at: [12.9,.7,-9]}
+    - {use: elektronik/cip@1, at: [-12.9,.7,-9]}
+    - {use: elektronik/usb@1, at: [0,.2,-16.3], anchor: usb}
     - {shape: box, size: [4,4,7], at: [15.2,2.5,-2], color: white, anchor: soket}
     - {shape: box, size: [5,3,4], at: [-15.2,2.1,-2], color: white}
     - {shape: box, size: [2,1.1,1.4], at: [0,1.1,17], color: teal}
@@ -98,17 +69,7 @@ library:
     - {shape: box, size: [2,1.1,1.4], at: [-8,1.1,-16], color: blue}
     - {shape: box, size: [8,.25,.35], at: [6,1,-7], color: edge}
     - {shape: box, size: [8,.25,.35], at: [-6,1,-7], color: edge}
-    - {use: arm, rotation: [0,45,0]}
-    - {use: arm, rotation: [0,-45,0]}
-    - {use: arm, rotation: [0,-135,0]}
-    - {use: arm, rotation: [0,135,0]}
-  battery:
-    - {shape: box, size: [19,6,28], color: cell, metal: .55}
-    - {shape: box, size: [19.25,6.3,3.2], at: [0,0,-13], color: pin}
-    - {shape: box, size: [19.3,6.4,1.5], at: [0,0,13.4], color: pin}
-    - {shape: box, size: [20.4,7.3,5], color: rubber}
-    - {shape: box, size: [11,.3,1.4], at: [0,3.12,8], color: blue}
-    - {shape: box, size: [8,.3,.6], at: [-1.5,3.12,10], color: navy}
+    - {use: arm, around: [45,-45,-135,135]}
   freePlug:
     - {shape: rod, start: [4,0,-14], end: [13,0,-17], diameter: .9, color: red}
     - {shape: rod, start: [13,0,-17], end: [21,-3,-9], diameter: .9, color: red}
@@ -127,8 +88,8 @@ assembly:
   - {use: freePlug, group: fis, at: [0,8,0]}
   - {use: wired, group: bagli, at: [0,8,0]}
   - {use: controller, group: kart}
-  - {use: battery, group: pil, at: [0,8,0], anchor: pil}
-  - {use: propB, group: B, at: [33.94,15,-33.94], rotation: [0,-44,0], spin: 1, anchor: M1}
-  - {use: propA, group: A, at: [33.94,15,33.94], rotation: [0,49,0], spin: -1, anchor: M2}
-  - {use: propB, group: B, at: [-33.94,15,33.94], rotation: [0,8,0], spin: 1, anchor: M3}
-  - {use: propA, group: A, at: [-33.94,15,-33.94], rotation: [0,33,0], spin: -1, anchor: M4}
+  - {use: elektronik/lipo@1, group: pil, at: [0,5,0], anchor: pil}
+  - {use: elektronik/pervane@1, with: {yon: 1, renk: teal}, group: B, at: [33.94,15,-33.94], rotation: [0,-44,0], spin: 1, anchor: M1}
+  - {use: elektronik/pervane@1, with: {yon: -1, renk: red}, group: A, at: [33.94,15,33.94], rotation: [0,49,0], spin: -1, anchor: M2}
+  - {use: elektronik/pervane@1, with: {yon: 1, renk: teal}, group: B, at: [-33.94,15,33.94], rotation: [0,8,0], spin: 1, anchor: M3}
+  - {use: elektronik/pervane@1, with: {yon: -1, renk: red}, group: A, at: [-33.94,15,-33.94], rotation: [0,33,0], spin: -1, anchor: M4}

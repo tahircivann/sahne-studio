@@ -21,7 +21,7 @@ shots:
     moves:
       tabla: {from: [0, 25, 0], interval: [0.20, 0.85]}
     labels:
-      - {target: merkez, at: [1660, 235], text: Tabla}
+      - {target: tabla.merkez, at: [1660, 235], text: Tabla}
     captions:
       - ["Tablayı dört ayağın üzerinde ortala."]
       - ["Karşılıklı kenarlardaki boşluğu eşitle."]

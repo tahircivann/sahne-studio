@@ -16,6 +16,7 @@
 | `bolum.mp4` | İzlenecek video. Hazır görüntü yolunda 1080p, 24 kare/sn, H.264 ve AAC kullanılır. |
 | `Studio-Ozel.html` | Bu kopyayı açıp **Şablonlar → ESP32 ile mini dron → Voicebox** etiketli kartı seç. Sesler içine gömülüdür. |
 | `proje.sahne` | 13 sahneyi, modelleri ve anlatımı düzenleyebileceğin Studio projesi. |
+| `film.sahne` | Sahneleri bitmiş filmin çekimlerinden oluşan Studio projesi. Yerel sunucuda **Film → Projede düzenle** ile açılır. |
 | `anlatim.wav` | Müziksiz anlatım. |
 | `altyazi.srt` | Cümle zamanları güncellenmiş Türkçe altyazı. MP4'te de yazı bulunur. |
 | `okuma.txt`, `bolumler.txt` | Cümle zamanları ve bölüm başlangıçları. |

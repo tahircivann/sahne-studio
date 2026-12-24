@@ -4,6 +4,9 @@ function bindFilm(bootEditor){
  const panel=$('film'),video=$('filmPlayer'),rail=$('filmShots'),track=$('filmTrack');
  const preset=window.privatePreset;
  let editor=false,original=null,data=null,localUrl='',remoteUrl='',selected=-1,revision=0,resume=null;
+ // Finished lessons from the local server's output folder, newest first.
+ let local=[],sample=false;
+ const help=$('filmHelp').textContent;
  const pad=n=>String(n).padStart(2,'0');
  $('filmLogo').append(document.querySelector('header .logo').cloneNode(true));
  function message(text){
@@ -48,14 +51,16 @@ function bindFilm(bootEditor){
   $('filmLabel').textContent=data.label;
   $('filmCount').textContent=data.scenes.length;
   rail.replaceChildren();track.replaceChildren();
-  const sheet=data===original?preset?.sheet:null;
+  $('editDraft').textContent=data.project?'Projede düzenle':'Taslağa geç';
+  $('filmHelp').textContent=data.project?'Projede düzenle bu filmin sahnelerini editöre açar. Sahneleri kısaltabilir, sıralayabilir, sesini değiştirip yeni MP4 alabilirsin. Ekrandaki yazılar ve 3D hareketler için bölümü YAML’dan yeniden çiz.':help;
+  const sheet=data===original?data.sheet||preset?.sheet:null;
   data.scenes.forEach(([at,title],i)=>{
    const row=document.createElement('button'),marker=document.createElement('button');
    const number=document.createElement('small'),caption=document.createElement('span'),time=document.createElement('time');
    number.textContent=pad(i+1);caption.textContent=title;time.textContent=clocks(at);
    if(sheet){
     const image=document.createElement('i'),rows=Math.ceil(data.scenes.length/3);
-    image.style.backgroundImage='url('+sheet+')';
+    image.style.backgroundImage='url("'+sheet+'")';
     image.style.backgroundSize='300% '+rows*100+'%';
     image.style.backgroundPosition=(i%3)*50+'% '+(Math.floor(i/3)*100/Math.max(1,rows-1))+'%';
     row.append(image)
@@ -103,10 +108,10 @@ function bindFilm(bootEditor){
    video.removeAttribute('poster')
   }else{
    show(original);
-   if(original.cover)video.poster=original.cover
+   if(original.cover)video.poster=original.cover;else video.removeAttribute('poster')
   }
   asset('filmSave',data.video,file?.name||data.filename||data.video);
-  asset('filmSound',!file&&preset?.sound,'Anlatim.wav');
+  asset('filmSound',!file&&(data.sound||preset?.sound),'Anlatim.wav');
   asset('filmSrt',data.srt,'Altyazi.srt');
   video.src=data.video;
   video.load()
@@ -124,7 +129,9 @@ function bindFilm(bootEditor){
   }
  };
  video.ontimeupdate=video.onseeked=update;
- video.onerror=()=>message('Video açılamadı. Paket klasörünü tamamen çıkar veya Yerel video seç ile MP4 dosyanı aç.');
+ video.onerror=()=>message(sample&&!localUrl
+  ?'Bu bilgisayarda henüz bitmiş film yok. Bölümü Seslendir.command ile kendi sesinle üret veya “python -m tools.lesson examples/esp32/bolum.yaml --out output/dron-01” komutunu çalıştır. Film hazır olunca burada açılır.'
+  :'Video açılamadı. Paket klasörünü tamamen çıkar veya Yerel video seç ile MP4 dosyanı aç.');
  $('filmPrev').onclick=()=>seek(selected-1);
  $('filmNext').onclick=()=>seek(selected+1);
  $('filmLocal').onclick=()=>$('filmFile').click();
@@ -132,9 +139,19 @@ function bindFilm(bootEditor){
  $('filmRestore').onclick=()=>source(null);
  $('filmPublish').onclick=()=>{video.pause();$('officialTab').click()};
  $('editDraft').onclick=async()=>{
-  video.pause();switchMode(false);
+  video.pause();
+  const project=!localUrl&&data?.project;
+  if(project&&!confirm('Açık proje bu filmin sahneleriyle değişecek. Gerekirse önce Proje → Projeyi indir ile yedek al. Devam edilsin mi?'))return;
+  switchMode(false);
   if(!editor){editor=true;await bootEditor()}
+  if(!project)return;
+  try{
+   const response=await fetch(project);
+   if(!response.ok)throw Error('Film projesi okunamadı.');
+   await load(await response.json());toast('Film sahneleri açıldı • '+p.title)
+  }catch(e){fail(e)}
  };
+ $('filmPick').onchange=e=>{original=local[+e.target.value];source(null)};
  document.addEventListener('keydown',e=>{
   if(panel.hidden||e.target===video||document.querySelector('dialog[open]')||e.target.closest('button,a,input'))return;
   if(e.code==='Space'){e.preventDefault();if(video.paused)video.play().catch(()=>{});else video.pause()}
@@ -145,8 +162,17 @@ function bindFilm(bootEditor){
   if(editor)stop();
   if($('templates').open)$('templates').close();
   try{
+   if(!window.pack&&!preset){
+    // Pick up lessons rendered while the page was open.
+    const list=await fetch('filmler').then(r=>r.ok?r.json():[]).catch(()=>[]);
+    const key=rows=>rows.map(f=>f.id+'@'+f.time).join('|');
+    if(key(list)!==key(local)){local=list;original=null}
+   }
    if(!original){
-    original=preset?.publication||await resource('esp32-yayin.json');
+    $('filmPick').replaceChildren(...local.map((f,i)=>new Option(f.title+' · '+f.id,i)));
+    $('filmPick').hidden=local.length<2;
+    sample=!preset&&!local.length;
+    original=preset?.publication||local[0]||await resource('esp32-yayin.json');
     for(const field of ['video','cover','srt']){
      const embedded=$(field+'Bytes');
      if(!embedded)continue;

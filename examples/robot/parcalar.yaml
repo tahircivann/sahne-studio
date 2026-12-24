@@ -1,0 +1,52 @@
+# Temsili iki tekerlekli robot araba. Ölçüler milimetre. +Y yukarı, -Z ön.
+# Parçalar katalog/elektronik.yaml dosyasından gelir. Bu dosya yalnızca yerleşimi tanımlar.
+unit: mm
+palette:
+  uno: "#1d7f99"
+  driver: "#c8433a"
+  terminal: "#3b7bd6"
+  black: "#142434"
+  red: "#fc5139"
+library:
+  # Teker boşluklu şasi: öndeki tekerlerin hizasında plaka daralır.
+  sasi:
+    - {use: elektronik/plaka@1, with: {en: 130, boy: 89}, at: [0, 0, 45.5]}
+    - {use: elektronik/plaka@1, with: {en: 96, boy: 72}, at: [0, 0, -35]}
+    - {use: elektronik/plaka@1, with: {en: 130, boy: 19}, at: [0, 0, -80.5]}
+  surucu:
+    - {use: elektronik/ara-parca@1, with: {boy: 5}, count: [2, 1, 2], step: [37, 0, 37]}
+    - {use: elektronik/kart@1, with: {en: 43, boy: 43, kalinlik: 1.6, renk: driver}, at: [0, 5, 0]}
+    - {shape: box, size: [23, 3, 16], at: [0, 8.1, -4], color: black}
+    - {shape: box, size: [1.2, 22, 16], at: [0, 20.6, -4], count: 8, step: [3, 0, 0], color: black}
+    - {shape: box, size: [22, 18, 2], at: [0, 20.6, -4], color: black, anchor: sogutucu}
+    - {shape: box, size: [8, 9, 10], at: [0, 11.1, -6], count: 2, step: [34, 0, 0], color: terminal}
+    - {shape: box, size: [12, 9, 8], at: [8, 11.1, 16], color: terminal}
+  uno:
+    - {use: elektronik/ara-parca@1, with: {boy: 8}, count: [2, 1, 2], step: [60, 0, 44]}
+    - {use: elektronik/kart@1, with: {en: 68.6, boy: 53.4, kalinlik: 1.6, renk: uno}, at: [0, 8, 0]}
+    - {use: elektronik/cip@1, with: {en: 7.6, boy: 35, yukseklik: 3.4, bacak: 14, aralik: 2.54}, at: [10, 9.6, 6], rotation: [0, 90, 0]}
+    - {use: elektronik/usb@1, with: {en: 12, yukseklik: 10, derinlik: 16}, at: [-27.8, 9.6, -12], rotation: [0, 90, 0], anchor: usb}
+    - {shape: box, size: [13.5, 11, 9], at: [-28, 15.1, 14], color: black}
+    - {use: elektronik/pin-dizisi@1, with: {adet: 10}, at: [-4, 9.6, -24.5]}
+    - {use: elektronik/pin-dizisi@1, with: {adet: 8}, at: [8, 9.6, 24.5]}
+    - {use: elektronik/buton@1, at: [-26, 9.6, -22]}
+    - {use: elektronik/led@1, with: {renk: pin}, at: [0, 9.6, -16]}
+assembly:
+  - {use: sasi, group: sasi, at: [0, 43.75, 0]}
+  # Sol motor ters çevrilmiş: iki mil de aynı aks çizgisinde, z = -35.
+  - {use: elektronik/dc-motor@1, group: motor, at: [38, 21.25, -27.5], anchor: sag-motor}
+  - {use: elektronik/dc-motor@1, group: motor, at: [-38, 43.75, -27.5], rotation: [0, 0, 180], anchor: sol-motor}
+  - {use: elektronik/teker@1, group: sol-teker, at: [-62.5, 32.5, -35]}
+  - {use: elektronik/teker@1, group: sag-teker, at: [62.5, 32.5, -35]}
+  - {use: elektronik/sarhos-teker@1, group: sarhos, with: {yukseklik: 43.75}, at: [0, 43.75, 68]}
+  - {use: surucu, group: surucu, at: [0, 46.75, -66]}
+  - {use: uno, group: kart, at: [0, 46.75, -14]}
+  - {use: elektronik/pil-yuvasi@1, group: pil, at: [0, 46.75, 52], anchor: pil}
+  # Motor kabloları motorun arkasından plakaya geçer ve kartın yanından sürücüye uzanır.
+  - {shape: wire, group: kablo, color: red, diameter: 1.4, points: [[42, 32.5, 18.5], [42, 39, 21], [46, 50, 23], [48, 49.5, -10], [40, 52, -62], [26, 57, -70], [17, 57, -70]]}
+  - {shape: wire, group: kablo, color: black, diameter: 1.4, points: [[34, 32.5, 18.5], [34, 39, 21], [43, 50, 24], [45, 49.5, -10], [36, 51, -66], [26, 57, -74], [17, 57, -74]]}
+  - {shape: wire, group: kablo, color: red, diameter: 1.4, points: [[-42, 32.5, 18.5], [-42, 39, 21], [-46, 50, 23], [-48, 49.5, -10], [-40, 52, -62], [-26, 57, -70], [-17, 57, -70]]}
+  - {shape: wire, group: kablo, color: black, diameter: 1.4, points: [[-34, 32.5, 18.5], [-34, 39, 21], [-43, 50, 24], [-45, 49.5, -10], [-36, 51, -66], [-26, 57, -74], [-17, 57, -74]]}
+  # Pil kabloları sürücünün güç klemensine gider.
+  - {shape: wire, group: kablo, color: red, diameter: 1.4, points: [[21.9, 49.5, 14], [38, 49.5, 10], [39, 50, -36], [24, 56, -46], [14.5, 57, -48], [10, 57, -48]]}
+  - {shape: wire, group: kablo, color: black, diameter: 1.4, points: [[21.9, 49.5, 17], [35.5, 49.5, 12], [35.5, 50, -36], [22, 56, -51], [14.5, 57, -52], [6, 57, -52]]}

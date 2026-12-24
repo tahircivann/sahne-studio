@@ -44,7 +44,8 @@ progress{width:100%;accent-color:var(--green)}[hidden]{display:none!important}
 #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:22px}
 #templates{width:min(780px,96vw)}#cards button{display:grid;justify-content:stretch;gap:4px;padding:8px 8px 14px;text-align:left;overflow:hidden}
 #cards strong,#cards span{padding-left:6px;white-space:normal}#cards span{font-size:13px;color:var(--soft)}#cards strong{font-size:16px;margin-top:3px}
-#cards canvas,#posterFrame{width:100%;border-radius:6px}#posterFrame{margin-top:15px}
+#cards canvas,#cards img,#posterFrame{width:100%;border-radius:6px}
+#cards img{aspect-ratio:16/9;object-fit:cover}#posterFrame{margin-top:15px}
 #recording meter{display:block;width:100%;height:28px;accent-color:var(--green)}#recText{font-size:20px;line-height:1.55;color:white}#recTime{color:#ff9684;font-size:32px;font-variant-numeric:tabular-nums}
 #recording .row,#templates .row,#writer .row{flex-wrap:wrap}
 #quickRec{color:#ffaba4}#code{font:14px/1.45 monospace;white-space:pre}

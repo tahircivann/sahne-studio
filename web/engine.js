@@ -1,6 +1,6 @@
 /* Sahne — zaman, proje ve boyuta göre saf kare üretimi */
 const colors={deniz:['#071322','#62e6cd','#d8e6f4'],gunes:['#201512','#ffad68','#ffe4ca'],mor:['#16132e','#bd9cff','#eee4ff']};
-const names={physics:'Fizik · Sıçrama',polka:'Lehçe çizgi film',code:'Kodlama',model:'3D montaj',globe:'Dünya',ring:'Oran',type:'Başlık',quote:'Alıntı',date:'Tarih',compare:'Karşılaştırma',image:'Fotoğraf'};
+const names={physics:'Fizik · Sıçrama',polka:'Lehçe çizgi film',code:'Kodlama',model:'3D montaj',film:'Film sahnesi',globe:'Dünya',ring:'Oran',type:'Başlık',quote:'Alıntı',date:'Tarih',compare:'Karşılaştırma',image:'Fotoğraf'};
 const clip=(x,l=0,h=1)=>Math.max(l,Math.min(x,h)),ease=x=>1-Math.pow(1-clip(x),3),PI=Math.PI;
 function sheet(w,h=w){let e=document.createElement('canvas');e.width=w;e.height=h;return e}
 let seed=1723;function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
@@ -73,6 +73,15 @@ function paint(canvas,p,time,explicitIndex=-1){
   if(type==='polka')Polka.draw(g,s,u,W,H,p);else Lessons.draw(g,s,u,W,H,p);
   g.restore();
   if(p.progress){g.fillStyle=fg;g.fillRect(0,H-6,W*clip((offset(p,i)+t)/duration(p)),6)}
+  return
+ }
+ if(type==='film'){
+  // A rendered shot already carries its titles, labels and captions. Draw it full frame.
+  const v=s.pic&&images.get(s.pic),pic=v&&(explicitIndex>=0&&v.cover?v.cover:v);
+  if(pic?.width){const r=Math.max(W/pic.width,H/pic.height);g.drawImage(pic,(W-pic.width*r)/2,(H-pic.height*r)/2,pic.width*r,pic.height*r)}
+  else{g.fillStyle=sub;g.font='600 26px Manrope,Arial,sans-serif';g.textAlign='center';g.fillText('Film klibi bulunamadı',W/2,H/2)}
+  if(p.progress){g.fillStyle=fg;g.fillRect(0,H-6,W*clip((offset(p,i)+t)/duration(p)),6)}
+  if(p.fade&&i&&t<.22){g.fillStyle=fg;g.fillRect(0,0,W*(1-ease(t/.22)),H)}
   return
  }
  const rect=(x,y,w,h,col,r=0)=>{g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};

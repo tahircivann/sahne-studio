@@ -50,7 +50,28 @@ function wireExtras(){
    const {profile,project}=window.privatePreset;
    card(project.title,(profile?'Voicebox · '+profile:'Kendi kaydım')+' · Taslak',()=>project,0,3,true)
   }
+  if(!window.pack&&!window.privatePreset)filmCards(await fetch('filmler').then(r=>r.ok?r.json():[]).catch(()=>[]))
  };
+ // A finished lesson opens as a project whose scenes are the film's own shots.
+ function filmCards(list){
+  const make=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
+  for(const film of list.filter(f=>f.project).slice(0,4).reverse()){
+   const b=make('button');
+   if(film.cover||film.sheet){const img=make('img');img.alt='';img.src=film.cover||film.sheet;b.append(img)}
+   b.append(make('strong',film.title),make('span','Film sahneleri · '+film.scenes.length+' sahne · '+film.id));
+   b.onclick=()=>openPreset(async()=>{
+    const r=await fetch(film.project);
+    if(!r.ok)throw Error('Film projesi okunamadı.');
+    return r.json()
+   });
+   $('cards').prepend(b)
+  }
+  const newest=list[0];
+  if(!newest)return;
+  const info=$('original').querySelector('span');
+  info.replaceChildren(make('small','BİTMİŞ FİLM · '+newest.scenes.length+' SAHNE'),make('strong',newest.title),newest.label,make('b','Filmi izle →'));
+  if(newest.cover||newest.sheet)$('originalThumb').src=newest.cover||newest.sheet
+ }
  $('cover').onclick=()=>{stop();$('posterText').value=cur().baslik;drawPoster();$('poster').showModal()};
  $('posterText').oninput=drawPoster;
  $('posterSave').onclick=()=>$('posterFrame').toBlob(b=>dl('kapak.png',b),'image/png');
@@ -168,19 +189,29 @@ function bindPublication(){
   stop();
   try{
    const template=window.pack?window.pack.yayin:await (await fetch('yayin.html')).text();
-   const example=window.filmEdition||window.privatePreset?.publication||await resource('esp32-yayin.json');
+   // Before the Film screen has been opened, prefer the newest finished lesson in output/ to the public sample.
+   const list=window.pack||window.privatePreset?[]:await fetch('filmler').then(r=>r.ok?r.json():[]).catch(()=>[]);
+   const example=window.filmEdition||window.privatePreset?.publication||list[0]||await resource('esp32-yayin.json');
    let elapsed=0;
    const scenes=p.scenes.map(s=>{
     const row=[elapsed,String(s.baslik||s.etiket||'Sahne').replace(/\s+/g,' ')];
     elapsed+=s.sure;return row
    });
    const project={title:p.title,label:'Açık proje',scenes,duration:elapsed};
-   if(p.title.startsWith('ESP32')&&p.scenes.length===example.scenes.length){
-    Object.assign(project,{description:example.description,tags:example.tags,comment:example.comment,footer:example.footer})
-   }
+   // A project opened from a finished film keeps that film's YouTube texts. Older ones find it by the episode's name.
+   let texts=p.publication;
+   const made=!texts&&list.find(f=>f.name&&f.name===p.title);
+   if(made){texts=p.publication={title:made.title,description:made.description,tags:made.tags,comment:made.comment,footer:made.footer};saveSoon()}
+   if(texts?.title)project.title=texts.title;
+   if(!texts&&p.title.startsWith('ESP32')&&p.scenes.length===example.scenes.length)texts=example;
+   if(texts)Object.assign(project,{description:texts.description,tags:texts.tags,comment:texts.comment,footer:texts.footer});
+   // Offer the project's MP4 only while it still matches the edit it was made from.
+   const own=p.video&&p.video.sig===projectSig()?p.video:null;
+   if(own)Object.assign(project,{video:own.src,filename:own.filename,cover:own.cover,label:'Açık proje · '+own.label});
    const data=official?example:project;
    $('currentTab').hidden=!$('film').hidden;
-   $('officialTab').textContent=window.privatePreset?'Bitmiş video':'Orijinal 3D';
+   $('officialTab').textContent=window.privatePreset?'Bitmiş video':/^output\//.test(example.video)?'Bitmiş film':'Orijinal 3D';
+   $('releaseHint').hidden=official||!!own||!!window.pack;
    const dest=official?$('officialFrame'):$('currentFrame');
    const json=JSON.stringify(data).replace(/</g,'\\u003c');
    if(dest.sourceData!==json){
@@ -198,6 +229,7 @@ function bindPublication(){
   }catch(e){toast('Yayın hazırlığı açılamadı. '+e.message)}
  }
  dialog.addEventListener('close',()=>{pause($('officialFrame'));pause($('currentFrame'))});
+ $('releaseExport').onclick=()=>{dialog.close();$('export').click()};
  $('officialTab').onclick=()=>open(true);
  $('publish').onclick=$('currentTab').onclick=()=>open(false)
 }

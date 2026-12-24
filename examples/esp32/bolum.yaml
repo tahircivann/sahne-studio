@@ -44,7 +44,7 @@ shots:
     stage: [kart]
     camera: [[-21,48,76,0,0,0],[-7,63,59,0,0,0]]
     labels:
-      - {target: sensor, at: [1580,246], text: MPU6050}
+      - {target: sensor.merkez, at: [1580,246], text: MPU6050}
       - {target: islemci, at: [990,727], text: ESP32-S2}
     captions:
       - ["ESP32-S2-Drone kartının bir nokta iki sürümünü kullanıyoruz.", "E se pe otuz iki, se iki dron kartının bir nokta iki sürümünü kullanıyoruz."]
@@ -151,7 +151,7 @@ shots:
       pil: {from: [0,24,0], interval: [0.28,0.74]}
       fis: {from: [0,24,0], interval: [0.28,0.74]}
     labels:
-      - {target: pil, at: [978,263], text: 1S LiPo, after: .70}
+      - {target: pil.merkez, at: [978,263], text: 1S LiPo, after: .70}
       - {target: soket, at: [1630,640], text: Pil girişi}
     captions:
       - ["USB’yi ayır. Şişmiş veya hasarlı pili kullanma.", "U se be bağlantısını ayır. Şişmiş veya hasarlı pili kullanma."]

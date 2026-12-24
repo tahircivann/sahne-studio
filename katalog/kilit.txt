@@ -1,0 +1,24 @@
+# Yayımlanmış katalog sürümleri ve özetleri. Bir satır değişirse eski bölümler farklı çizilir.
+# Yeni sürüm eklediğinde: python -m tools.lesson.katalog --kilit
+elektronik/ara-parca@1 c3b7444fb4
+elektronik/buton@1 8c1e49f46e
+elektronik/cip@1 9eaaad120b
+elektronik/dc-motor@1 921cfe5e41
+elektronik/kart@1 f70be95262
+elektronik/led@1 0efe35a70d
+elektronik/lipo@1 1f8448bd8a
+elektronik/motor@1 24b71095a1
+elektronik/ped-dizisi@1 30a9ea08c8
+elektronik/pervane@1 bfdc6e3a32
+elektronik/pil-yuvasi@1 cb07ce376d
+elektronik/pin-dizisi@1 b4455e394d
+elektronik/plaka@1 488a55c259
+elektronik/sarhos-teker@1 e4839122a4
+elektronik/soket@1 0862bb4843
+elektronik/teker@1 a338b60b21
+elektronik/usb@1 6f96288de7
+mobilya/ayak@1 7c19ab2065
+mobilya/kosebent@1 5a8aac7b5a
+mobilya/pim@1 abb35cef85
+mobilya/tabla@1 99c689d201
+mobilya/vida@1 635b67d797

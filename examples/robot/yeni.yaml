@@ -1,0 +1,63 @@
+# Kısa bölüm formu. Koordinat veya kamera sayısı yok: her adım bir çekim olur.
+# python -m tools.lesson.start examples/robot/yeni.yaml
+id: robot-araba
+model: parcalar.yaml
+title: İki tekerlekli robot araba nasıl kurulur?
+headline: "İki tekerlekli\nrobot araba"
+product: Robot araba kiti
+revision: "V1"
+language: tr
+target_seconds: 90
+question: İki motor da dönüyorsa araba neden düz gitmez?
+answer: Bir motorun kabloları ters olabilir. O motorun iki kablosunun yerini değiştir.
+stop: Motor ısınır ya da yanık kokusu gelirse pili hemen çıkar.
+parts: ["1 şasi plakası", "2 TT motor ve 2 teker", "1 sarhoş teker", "Motor sürücü ve Uno uyumlu kart", "2 × 18650 pil yuvası"]
+sources:
+  kart: https://docs.arduino.cc/hardware/uno-rev3/
+steps:
+  - group: sasi
+    title: "Önce\nşasi plakası"
+    lines: ["Koruyucu kâğıdı çıkar", "Düz bir masada çalış"]
+    say: ["Şasi plakasının koruyucu kâğıdını çıkar ve düz bir masaya koy."]
+  - group: motor
+    title: "Motorlar\naltta"
+    lines: ["Miller dışarı bakmalı", "İki mil aynı hizada"]
+    say:
+      - "Motorları plakanın altına, milleri dışarı bakacak şekilde vidala."
+      - "İki milin aynı çizgide durduğunu kontrol et."
+    move: {preset: yerine-otur, axis: -y}
+    labels:
+      - {target: sag-motor.mil, text: Mil}
+  - group: [sol-teker, sag-teker]
+    title: "Tekerleri\nmillere tak"
+    lines: ["Düz bastır", "Sallanma olmasın"]
+    say: ["Tekerleri millere düz bastır. Sallanıyorsa çıkarıp yeniden tak."]
+    move: {preset: yerine-otur, axis: dis}
+  - group: sarhos
+    title: "Arkada\nsarhoş teker"
+    say: ["Sarhoş tekeri plakanın arkasına vidala. Serbestçe dönmeli."]
+    move: {preset: yerine-otur, axis: -y}
+  - group: surucu
+    title: "Sürücü\nönde"
+    lines: ["Motor uçları yanlarda", "Soğutucu yukarıda"]
+    say: ["Motor sürücüsünü plakanın önüne yerleştir. Soğutucu yukarı baksın."]
+    labels:
+      - {target: sogutucu, text: Soğutucu}
+  - group: kart
+    title: "Kart\nortada"
+    lines: ["Ara parçalarla vidala", "USB yana bakmalı"]
+    say: ["Kartı ara parçalarla ortaya vidala. USB girişi yana baksın."]
+    labels:
+      - {target: usb.agiz, text: USB}
+  - group: pil
+    title: "Pil yuvası\narkada"
+    lines: ["Piller takılı değil"]
+    say: ["Pil yuvasını arkaya yerleştir. Pilleri en son tak."]
+  - group: kablo
+    title: "Kablolar\nsürücüye"
+    lines: ["Kırmızı ve siyah çiftler", "Gevşek uç kalmasın"]
+    say:
+      - "Her motorun iki kablosunu sürücünün yan klemensine bağla."
+      - "Pil kablolarını güç klemensine bağla. Kutupları kontrol et."
+    camera: genel
+    move: yok

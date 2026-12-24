@@ -1,0 +1,66 @@
+# Sahne parça kataloğu • mobilya
+# Ölçüler santimetre. +Y yukarı, -Z ön. Başlangıç noktası parçanın alt yüzünün ortasıdır.
+# Yayımlanmış bir sürümü değiştirme. Yeni biçim için yeni sürüm ekle, örneğin ayak@2.
+version: 1
+unit: cm
+palette:
+  wood: "#df9a61"
+  oak: "#c98b55"
+  steel: "#517c9e"
+  rubber: "#172331"
+parts:
+  ayak@1:
+    title: Kauçuk tabanlı masa ayağı. Başlangıç tabanın ortası.
+    params:
+      en: {default: 6, min: 1, max: 30}
+      yukseklik: {default: 40, min: 5, max: 120}
+      renk: {default: steel}
+    points:
+      ust: [0, yukseklik+1, 0]
+    shapes:
+      - {shape: box, size: [en, yukseklik, en], at: [0, yukseklik/2+1, 0], color: $renk}
+      - {shape: box, size: [en+0.2, 1, en+0.2], at: [0, 0.5, 0], color: rubber}
+
+  tabla@1:
+    title: Tabla, raf veya yan panel. Başlangıç alt yüzün ortası.
+    params:
+      en: {default: 80, min: 5, max: 300}
+      boy: {default: 60, min: 5, max: 300}
+      kalinlik: {default: 4, min: 0.5, max: 20}
+      renk: {default: wood}
+    points:
+      ust: [0, kalinlik, 0]
+      merkez: [0, kalinlik/2, 0]
+    shapes:
+      - {shape: box, size: [en, kalinlik, boy], at: [0, kalinlik/2, 0], color: $renk}
+
+  pim@1:
+    title: Ahşap kavela. Başlangıç alt ucu. Y ekseninde uzanır.
+    params:
+      cap: {default: 0.8, min: 0.2, max: 3}
+      boy: {default: 3, min: 0.5, max: 15}
+    points:
+      ust: [0, boy, 0]
+    shapes:
+      - {shape: cylinder, size: [cap, boy, cap], at: [0, boy/2, 0], segments: 16, color: oak}
+
+  vida@1:
+    title: Vida. Başlangıç başın alt yüzü. Gövde -Y yönünde uzanır.
+    params:
+      cap: {default: 0.4, min: 0.1, max: 2}
+      boy: {default: 3, min: 0.3, max: 20}
+    points:
+      uc: [0, -boy, 0]
+    shapes:
+      - {shape: cylinder, size: [cap*2, cap*0.7, cap*2], at: [0, cap*0.35, 0], bevel: cap*0.15, color: steel, metal: 0.8}
+      - {shape: cylinder, size: [cap, boy, cap], at: [0, -boy/2, 0], segments: 12, color: steel, metal: 0.8}
+
+  kosebent@1:
+    title: L köşebent. Başlangıç alt yüzün iç köşesi. Dikey kanat -Z kenarında.
+    params:
+      en: {default: 3, min: 0.5, max: 20}
+      boy: {default: 4, min: 0.5, max: 20}
+      kalinlik: {default: 0.3, min: 0.1, max: 2}
+    shapes:
+      - {shape: box, size: [en, kalinlik, boy], at: [0, kalinlik/2, boy/2], color: steel, metal: 0.7}
+      - {shape: box, size: [en, boy, kalinlik], at: [0, boy/2, kalinlik/2], color: steel, metal: 0.7}

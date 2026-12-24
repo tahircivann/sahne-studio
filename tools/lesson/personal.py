@@ -153,7 +153,9 @@ def run():
         proofs(design,out)
         movie(design,out)
     from .publish import write_page
+    from .film import build as film_project
     publication = write_page(doc, LESSON.parent, out)
+    film_project(out)
     private_studio(out, speaker.name, publication)
     print("YouTube metinleri •",out/"YouTube.html")
     print("Hazır •",out/"bolum.mp4")

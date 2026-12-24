@@ -7,7 +7,7 @@
 <div class="spacer"></div><button id="yamlOpen" title="YAML ile senaryo ve 3D model">YAML</button><button id="library" data-ico="photo">Şablonlar</button><button id="filmOpen" title="Bitmiş videoyu aç">Film</button><button id="publish" title="YouTube için metin ve bölüm hazırla">YouTube</button><button id="openProducer" data-ico="wand">Konudan video</button><button id="draft" hidden>Metinden oluştur</button><button class="main" id="export" data-ico="download">Dışa aktar</button>
 </header>
 <section id="film" hidden aria-label="Bitmiş video">
-<div class="movieHead"><div id="filmLogo"></div><span class="modeTag">Film</span><span class="spacer"></span>
+<div class="movieHead"><div id="filmLogo"></div><span class="modeTag">Film</span><select id="filmPick" aria-label="Bitmiş film" hidden></select><span class="spacer"></span>
 <button id="editDraft">Taslağa geç</button><button id="filmPublish" class="main">YouTube'a hazırla</button></div>
 <div class="screen">
 <div class="screenLeft">
@@ -43,6 +43,7 @@
 <div class="tab" id="scene">
 <div class="row"><h3 id="focusName"></h3><span class="spacer"></span><button id="up" title="Yukarı taşı" data-ico="up"></button><button id="down" title="Aşağı taşı" data-ico="down"></button><button id="remove" title="Sahneyi sil" data-ico="trash"></button></div>
 <div class="row"><label class="grow">Şablon<select id="tip"></select></label><label style="width:82px">Süre (sn)<input id="sure" type="number" step=".1" min="1" max="60"></label></div>
+<p id="filmHint" hidden>Görüntü bitmiş filmden geliyor. Sahneyi kısaltabilir, taşıyabilir, silebilir ve sesini yenileyebilirsin. Ekrandaki yazılar ve 3D hareketler filmin içinde. Bunları değiştirmek için bölümü YAML'dan yeniden çiz.</p>
 <div id="modelUI" hidden>
 <div class="row"><button id="objLoad">Model yükle</button><button id="resetObj">Cıvata seti</button></div>
 <small id="objStatus"></small>
@@ -142,7 +143,7 @@
 <div id="cards"></div><div class="row"><button id="backup">Açık projeyi indir</button><button id="tableSample">Blender · Mini sehpa</button></div>
 </dialog>
 <dialog id="release" aria-label="YouTube için hazırla">
-<div class="row"><button id="officialTab">ESP32 · Orijinal 3D</button><button id="currentTab">Açık proje</button><span class="spacer"></span><button aria-label="Kapat" data-close>✕</button></div>
+<div class="row"><button id="officialTab">ESP32 · Orijinal 3D</button><button id="currentTab">Açık proje</button><span class="spacer"></span><span id="releaseHint" hidden>Bu projenin güncel MP4’ü yok. <button id="releaseExport" class="main">Dışa aktar</button></span><button aria-label="Kapat" data-close>✕</button></div>
 <iframe id="officialFrame" title="ESP32 orijinal video ve YouTube metinleri" hidden></iframe>
 <iframe id="currentFrame" title="Açık projenin YouTube metinleri" hidden></iframe></dialog>
 <dialog id="poster"><div class="row"><h2>Video kapağı</h2><span class="spacer"></span><button data-close>✕</button></div><canvas id="posterFrame" width="1280" height="720"></canvas>
@@ -224,7 +225,7 @@
 <label>Çözünürlük<select id="resolution"><option id="fourK" value="2160">4K • 2160p</option><option selected value="1080">Full HD • 1080p</option><option value="720">HD • 720p</option></select></label>
 <label id="fpsBlock">Kare hızı<select id="fps"><option value="30">30 fps</option><option value="60">60 fps</option></select></label>
 <p id="formatNote">H.264 + AAC • MP4<br>Çıktı projenin output klasörüne de kaydedilir. Dışa aktarım bitene kadar sekmeyi açık tut.</p>
-<div class="row"><button id="getSrt">SRT indir</button><button id="credits" hidden>Kaynakları indir</button></div><progress hidden id="meter" max="100"></progress><p id="report"></p><div class="row"><button id="cancel" hidden>İptal</button><button id="start" class="main" data-ico="download">MP4 oluştur</button><a id="download" hidden>MP4 indir</a></div>
+<div class="row"><button id="getSrt">SRT indir</button><button id="credits" hidden>Kaynakları indir</button></div><progress hidden id="meter" max="100"></progress><p id="report"></p><div class="row"><button id="cancel" hidden>İptal</button><button id="start" class="main" data-ico="download">MP4 oluştur</button><a id="download" hidden>MP4 indir</a><button id="toYoutube" hidden>YouTube'a hazırla</button></div>
 </dialog><div id="toast" hidden></div>
 <input type="file" id="objFile" accept=".obj,.glb,.gltf,.bin,.stl" multiple hidden><input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp,video/webm,video/mp4" hidden><input type="file" id="voiceFile" accept="audio/*" hidden><input type="file" id="musicFile" accept="audio/*" hidden><input type="file" id="dataFile" accept=".json,.sahne" hidden>
 <script src="audio.js"></script><script src="polka.js"></script><script src="lessons.js"></script><script src="motion.js"></script><script src="meshio.js"></script><script src="jsyaml.js"></script><script src="recipe.js"></script><script src="model.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="record.js"></script><script src="research.js"></script><script src="stock.js"></script><script src="producer.js"></script><script src="workspace.js"></script><script src="workshop.js"></script><script src="film.js"></script></body></html>

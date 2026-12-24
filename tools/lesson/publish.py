@@ -52,8 +52,9 @@ def page(data):
 
 def write_page(doc, folder, out):
     data = metadata(doc, folder)
+    # name is the episode's own title: Studio finds the film of a project opened before it kept these texts.
     data.update(video="bolum.mp4", cover="kapak.jpg" if (out/"kapak.jpg").is_file() else "",
-                srt="altyazi.srt", label="Yerel çıktı")
+                srt="altyazi.srt", label="Yerel çıktı", name=doc["title"])
     (out/"YouTube.html").write_text(page(data), encoding="utf-8")
     return data
 

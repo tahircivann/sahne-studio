@@ -145,7 +145,8 @@ def review(path, config, out=None, refresh=False, cache=CACHE):
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         folder = Path(tmp)
         (folder / "parcalar.yaml").write_bytes(parts)
-        write_draft(doc, folder, shot["id"], answer, usage)
+        # The draft starts from the file as written: presets stay presets, nothing derived leaks in.
+        write_draft(read(path), folder, shot["id"], answer, usage)
         load(folder / "bolum.yaml")
         require(not out.exists(), "Çıktı klasörü var. Yeni bir ad gir.")
         folder.rename(out)

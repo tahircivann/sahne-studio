@@ -1,0 +1,247 @@
+# Sahne parça kataloğu • elektronik
+# Ölçüler milimetre. +Y yukarı, -Z ön. Duran parçaların başlangıç noktası alt yüzlerinin
+# ortasıdır, dönen parçalarınki dönme merkezi. Yayımlanmış bir sürümü değiştirme. Yeni biçim
+# için aynı adla yeni sürüm ekle, örneğin motor@2. Eski bölümler kendi sürümüyle çizilmeye devam eder.
+version: 1
+unit: mm
+palette:
+  pcb: "#194553"
+  edge: "#57baaf"
+  navy: "#102a3c"
+  black: "#142434"
+  alu: "#b2cbdb"
+  chrome: "#ecf6f7"
+  pin: "#ffba4c"
+  brass: "#d9b45f"
+  white: "#f7f0da"
+  rubber: "#263746"
+  cell: "#dce1ea"
+  red: "#fc5139"
+  teal: "#31e4d3"
+  blue: "#439eff"
+  yellow: "#f2c335"
+  plastic: "#9fc6d6"
+parts:
+  kart@1:
+    title: Devre kartı. Başlangıç alt yüzün ortası.
+    params:
+      en: {default: 34, min: 5, max: 300}
+      boy: {default: 36, min: 5, max: 300}
+      kalinlik: {default: 1.4, min: 0.4, max: 5}
+      renk: {default: pcb}
+    points:
+      ust: [0, kalinlik, 0]
+      merkez: [0, kalinlik/2, 0]
+    shapes:
+      - {shape: box, size: [en, kalinlik, boy], at: [0, kalinlik/2, 0], color: $renk}
+      - {shape: box, size: [en, kalinlik/5, boy], at: [0, "max(0.18, kalinlik/10)", 0], color: edge}
+
+  cip@1:
+    title: Entegre devre. Başlangıç alt yüzün ortası. Bacak sıraları Z boyunca dizilir.
+    params:
+      en: {default: 3.8, min: 1, max: 40}
+      boy: {default: 3.8, min: 1, max: 60}
+      yukseklik: {default: 1.6, min: 0.3, max: 10}
+      bacak: {default: 3, min: 0, max: 30}
+      aralik: {default: 1.25, min: 0.3, max: 5}
+    points:
+      ust: [0, yukseklik, 0]
+      merkez: [0, yukseklik/2, 0]
+    shapes:
+      - {shape: box, size: [en, yukseklik, boy], at: [0, yukseklik/2, 0], color: black}
+      - {shape: box, size: [en+0.8, 0.5, 0.5], at: [0, 0.28, 0], count: bacak, step: [0, 0, aralik], color: alu}
+
+  ped-dizisi@1:
+    title: Lehim pedi dizisi. Başlangıç dizinin alt ortası. Pedler Z boyunca dizilir.
+    params:
+      adet: {default: 7, min: 1, max: 40}
+      aralik: {default: 2, min: 0.5, max: 10}
+    shapes:
+      - {shape: box, size: [2, 0.26, 0.7], at: [0, 0.13, 0], count: adet, step: [0, 0, aralik], color: pin}
+
+  pin-dizisi@1:
+    title: Erkek pin dizisi, 2,54 mm. Başlangıç plastik tabanın alt ortası. Pinler X boyunca dizilir.
+    params:
+      adet: {default: 8, min: 1, max: 40}
+      sira: {default: 1, min: 1, max: 2}
+    points:
+      ust: [0, 7.25, 0]
+    shapes:
+      - {shape: box, size: [2.54*adet, 2.5, 2.54*sira], at: [0, 1.25, 0], color: black}
+      - {shape: box, size: [0.64, 8.5, 0.64], at: [0, 3, 0], count: [adet, 1, sira], step: [2.54, 0, 2.54], color: pin, metal: 0.8}
+
+  usb@1:
+    title: USB yuvası. Başlangıç alt yüzün ortası. Ağız -Z yönüne bakar.
+    params:
+      en: {default: 9, min: 3, max: 20}
+      yukseklik: {default: 3.4, min: 1, max: 10}
+      derinlik: {default: 6, min: 2, max: 20}
+    points:
+      agiz: [0, yukseklik/2, -derinlik/2]
+      merkez: [0, yukseklik/2, 0]
+    shapes:
+      - {shape: box, size: [en, yukseklik, derinlik], at: [0, yukseklik/2, 0], color: alu, metal: 0.9}
+      - {shape: box, size: [en-2, yukseklik-1.5, 0.4], at: [0, yukseklik/2, -derinlik/2-0.05], color: black}
+
+  soket@1:
+    title: İki uçlu güç soketi. Başlangıç alt yüzün ortası. Ağız -Z yönüne bakar.
+    params:
+      en: {default: 6, min: 2, max: 20}
+      yukseklik: {default: 4.5, min: 2, max: 15}
+      boy: {default: 6, min: 2, max: 20}
+    points:
+      agiz: [0, yukseklik/2, -boy/2]
+    shapes:
+      - {shape: box, size: [en, yukseklik, boy], at: [0, yukseklik/2, 0], color: white}
+      - {shape: box, size: [en-1.2, yukseklik-1.2, 0.4], at: [0, yukseklik/2, -boy/2-0.1], color: black}
+
+  led@1:
+    title: SMD LED. Başlangıç alt yüzün ortası.
+    params:
+      renk: {default: teal}
+    shapes:
+      - {shape: box, size: [2, 1.1, 1.4], at: [0, 0.55, 0], color: $renk}
+
+  buton@1:
+    title: Dokunmatik buton, 6 × 6 mm. Başlangıç alt yüzün ortası.
+    params:
+      renk: {default: black}
+    points:
+      ust: [0, 5, 0]
+    shapes:
+      - {shape: box, size: [6, 3.5, 6], at: [0, 1.75, 0], color: alu, metal: 0.7}
+      - {shape: cylinder, size: [3.5, 1.5, 3.5], at: [0, 4.25, 0], color: $renk}
+
+  ara-parca@1:
+    title: Altıgen ara parça. Başlangıç alt yüzün ortası.
+    params:
+      cap: {default: 5, min: 2, max: 15}
+      boy: {default: 6, min: 1, max: 60}
+    points:
+      ust: [0, boy, 0]
+    shapes:
+      - {shape: cylinder, size: [cap, boy, cap], at: [0, boy/2, 0], segments: 6, color: brass, metal: 0.85}
+
+  motor@1:
+    title: Fırçalı mikro motor, 716 / 720 / 8520. Başlangıç gövdenin alt yüzü. Mil +Y yönünde.
+    params:
+      cap: {default: 7, min: 3, max: 20}
+      boy: {default: 20, min: 5, max: 60}
+    points:
+      ust: [0, boy, 0]
+      mil: [0, boy+4.9, 0]
+      merkez: [0, boy/2, 0]
+    shapes:
+      - {shape: cylinder, size: [cap, boy, cap], at: [0, boy/2, 0], bevel: 0.4, color: alu, metal: 0.9}
+      - {shape: cylinder, size: [cap-0.2, 1.4, cap-0.2], color: rubber}
+      - {shape: cylinder, size: [cap-0.2, 0.85, cap-0.2], at: [0, boy-1, 0], color: chrome, metal: 0.95}
+      - {shape: cylinder, size: [3, 1.4, 3], at: [0, boy, 0], color: pin, metal: 0.8}
+      - {shape: cylinder, size: [1, 5, 1], at: [0, boy+2.4, 0], color: chrome, metal: 0.9}
+
+  pervane@1:
+    title: İki kanatlı pervane. Başlangıç göbeğin merkezi, Y ekseninde döner. yon -1 A, 1 B tipidir.
+    params:
+      uzunluk: {default: 23, min: 5, max: 150}
+      en: {default: 6.25, min: 1, max: 40}
+      yon: {default: 1, choices: [-1, 1]}
+      renk: {default: teal}
+    points:
+      ust: [0, 2.05, 0]
+    shapes:
+      - {shape: blade, size: [uzunluk, 1.25, en], color: $renk, twist: yon}
+      - {shape: blade, size: [uzunluk, 1.25, en], color: $renk, twist: yon, rotation: [0, 180, 0]}
+      - {shape: cylinder, size: [4.5, 3.7, 4.5], color: $renk, bevel: 0.55}
+      - {shape: cylinder, size: [1.35, 0.3, 1.35], color: chrome, at: [0, 1.9, 0]}
+
+  lipo@1:
+    title: Tek hücreli LiPo pil. Başlangıç hücrenin alt yüzü. Kablo ucu -Z yönünde.
+    params:
+      en: {default: 19, min: 5, max: 80}
+      yukseklik: {default: 6, min: 2, max: 30}
+      boy: {default: 28, min: 12, max: 120}
+      etiket: {default: blue}
+    points:
+      merkez: [0, yukseklik/2, 0]
+      ust: [0, yukseklik, 0]
+      kutup: [0, yukseklik/2, -boy/2]
+    shapes:
+      - {shape: box, size: [en, yukseklik, boy], at: [0, yukseklik/2, 0], color: cell, metal: 0.55}
+      - {shape: box, size: [en+0.25, yukseklik+0.3, 3.2], at: [0, yukseklik/2, 1-boy/2], color: pin}
+      - {shape: box, size: [en+0.3, yukseklik+0.4, 1.5], at: [0, yukseklik/2, boy/2-0.6], color: pin}
+      - {shape: box, size: [en+1.4, yukseklik+1.3, 5], at: [0, yukseklik/2, 0], color: rubber}
+      - {shape: box, size: [11, 0.3, 1.4], at: [0, yukseklik+0.12, 8], color: $etiket}
+      - {shape: box, size: [8, 0.3, 0.6], at: [-1.5, yukseklik+0.12, 10], color: navy}
+
+  pil-yuvasi@1:
+    title: Silindir pil yuvası, örneğin 2 × 18650. Başlangıç tabanın alt ortası. Hücreler Z boyunca uzanır.
+    params:
+      adet: {default: 2, min: 1, max: 6}
+      cap: {default: 18.5, min: 8, max: 40}
+      boy: {default: 65, min: 20, max: 120}
+      renk: {default: black}
+      hucre: {default: blue}
+    points:
+      ust: [0, 2+cap, 0]
+      merkez: [0, 2+cap/2, 0]
+      kablo: [adet*(cap+1.2)/2+1.5, 2, -boy/2-5]
+    shapes:
+      - {shape: box, size: [adet*(cap+1.2)+3, 2, boy+10], at: [0, 1, 0], color: $renk}
+      - {shape: box, size: [1.5, cap*0.75, boy+10], at: [0, 2+cap*0.375, 0], count: 2, step: [adet*(cap+1.2)+1.5, 0, 0], color: $renk}
+      - {shape: box, size: [adet*(cap+1.2)+3, cap*0.85, 2], at: [0, 2+cap*0.425, 0], count: [1, 1, 2], step: [0, 0, boy+8], color: $renk}
+      - {shape: cylinder, size: [cap, boy, cap], at: [0, 2+cap/2, 0], rotation: [90, 0, 0], segments: 28, count: adet, step: [cap+1.2, 0, 0], color: $hucre}
+      - {shape: cylinder, size: [cap*0.4, 1.5, cap*0.4], at: [0, 2+cap/2, -boy/2-0.75], rotation: [90, 0, 0], count: adet, step: [cap+1.2, 0, 0], color: chrome, metal: 0.9}
+
+  dc-motor@1:
+    title: Redüktörlü TT motor. Başlangıç dişli kutusunun alt ortası. Çift mil X ekseninde.
+    params:
+      renk: {default: yellow}
+    points:
+      mil: [18.5, 11.25, -7.5]
+      mil-ic: [-18.5, 11.25, -7.5]
+      merkez: [0, 11.25, 0]
+      ust: [0, 22.5, 0]
+    shapes:
+      - {shape: box, size: [19, 22.5, 37], at: [0, 11.25, 0], color: $renk}
+      - {shape: cylinder, size: [20, 25, 20], at: [0, 11.25, 30], rotation: [90, 0, 0], segments: 32, color: alu, metal: 0.85}
+      - {shape: cylinder, size: [14, 3, 14], at: [0, 11.25, 44], rotation: [90, 0, 0], color: black}
+      - {shape: box, size: [1.6, 3, 1.2], at: [0, 11.25, 46], count: 2, step: [8, 0, 0], color: pin, metal: 0.8}
+      - {shape: cylinder, size: [5.4, 9, 5.4], at: [0, 11.25, -7.5], rotation: [0, 0, 90], count: 2, step: [28, 0, 0], color: white}
+
+  teker@1:
+    title: Lastik teker. Başlangıç aks merkezi. Aks X ekseninde.
+    params:
+      cap: {default: 65, min: 10, max: 300}
+      en: {default: 26, min: 3, max: 120}
+      lastik: {default: rubber}
+      jant: {default: yellow}
+    points:
+      dis: [en/2, 0, 0]
+      ic: [-en/2, 0, 0]
+    shapes:
+      - {shape: arc, size: [cap, en, cap*0.14], rotation: [0, 0, 90], segments: 48, color: $lastik}
+      - {shape: cylinder, size: [cap*0.73, en*0.84, cap*0.73], rotation: [0, 0, 90], segments: 40, color: $jant}
+      - {shape: cylinder, size: [cap*0.24, en*0.94, cap*0.24], rotation: [0, 0, 90], color: white}
+
+  sarhos-teker@1:
+    title: Bilyeli sarhoş teker. Başlangıç bağlantı yüzü. Gövde aşağı, -Y yönünde uzanır.
+    params:
+      yukseklik: {default: 20, min: 12, max: 80}
+    points:
+      alt: [0, -yukseklik, 0]
+    shapes:
+      - {shape: cylinder, size: [16, 2, 16], at: [0, -1, 0], color: black}
+      - {shape: cylinder, size: [12, yukseklik-10, 12], at: [0, -2-(yukseklik-10)/2, 0], color: alu, metal: 0.8}
+      - {shape: cylinder, size: [10, 8, 10], at: [0, 4-yukseklik, 0], bevel: 2.6, color: chrome, metal: 0.9}
+
+  plaka@1:
+    title: Şasi plakası. Başlangıç alt yüzün ortası.
+    params:
+      en: {default: 130, min: 10, max: 600}
+      boy: {default: 180, min: 10, max: 600}
+      kalinlik: {default: 3, min: 0.5, max: 20}
+      renk: {default: plastic}
+    points:
+      ust: [0, kalinlik, 0]
+      merkez: [0, kalinlik/2, 0]
+    shapes:
+      - {shape: box, size: [en, kalinlik, boy], at: [0, kalinlik/2, 0], color: $renk, metal: 0.3}

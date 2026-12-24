@@ -6,7 +6,7 @@ Sahne Studio, Türkçe anlatımlı eğitim videoları ve 3D montaj dersleri haz�
 
 ## Yapay zekâ gerektirmeyen 3D dersler
 
-[YAML ile yeni bölüm](docs/3d-ders.md#yaml-formuyla-bölüm-başlatma) · [Üretim kılavuzu](docs/3d-ders.md) · [ESP32 mini dron yapım notları](examples/esp32/NOTLAR.md) · [İki sahnelik şablon](examples/ders-sablonu/bolum.yaml)
+[YAML ile yeni bölüm](docs/3d-ders.md#yaml-formuyla-bölüm-başlatma) · [Parça kataloğu ve hazır çekimler](docs/katalog.md) · [Üretim kılavuzu](docs/3d-ders.md) · [ESP32 mini dron yapım notları](examples/esp32/NOTLAR.md) · [İki sahnelik şablon](examples/ders-sablonu/bolum.yaml)
 
 Yerel araç model parçalarını, kamera hareketini, ölçülü zaman çizelgesini ve altyazıları YAML dosyalarından üretir. Python paketlerine ek olarak FFmpeg ve OpenGL 3.3 gerekir. Şablon müzikle çalışır. Kendi kayıtların için `--mode takes`, eSpeak NG ile Türkçe prova için `--mode espeak` kullan.
 
@@ -16,7 +16,22 @@ python -m tools.lesson examples/ders-sablonu/bolum.yaml --out output/deneme
 python -m tools.lesson examples/esp32/bolum.yaml --mode silent --preview --out output/dron-plan
 ```
 
+Yeni bir ürün için montaj adımlarını kısa bir forma yaz. Araç her adımı katalog parçaları, hazır kameralar ve hareketlerle bir çekime çevirir. [Robot araba örneği](examples/robot) koordinat veya kamera sayısı içermez.
+
+```sh
+python -m tools.lesson.start examples/robot/yeni.yaml
+python -m tools.lesson.katalog
+```
+
 Stüdyoda açmak için üretilen `proje.sahne` veya `studio.yaml` dosyasını seç. Kaynak `bolum.yaml` ve `parcalar.yaml` dosyalarını tam animasyonu tekrar üretmek için sakla.
+
+### Kodlama mülakatı videoları
+
+`kind: kod` yazan bir bölüm aynı araçlarla kodlama sorusu videosu üretir. Grid gezinmesi anlatımla eş zamanlı oynar ve çalışan kod satırı vurgulanır. [Kılavuz](docs/kodlama.md) · [Number of Islands örneği](examples/kodlama/ada-sayisi/bolum.yaml)
+
+```sh
+python -m tools.lesson examples/kodlama/ada-sayisi/bolum.yaml --preview --out output/ada-plan
+```
 
 ### Tek sahnenin anlatımını iyileştir
 
@@ -31,13 +46,13 @@ python -m tools.lesson.review examples/esp32/bolum.yaml --out output/dron-oneri
 
 ## Orijinal animasyon ve YouTube hazırlığı
 
-**Film** düğmesi gerçek MP4'ü gösterir. Kişisel Studio paketinde bu ekran ilk açılışta gelir. Kendi kayıtlarınla tam üretim yaparken [`--studio` seçeneğini](docs/3d-ders.md#yerel-studioda-bitmiş-videoyu-izleme) ekle. **Taslağa geç** ile 3D modeli düzenle. **Ses** sekmesinden ayrı müzik kanalını eklemeden tüm anlatımı WAV olarak indirebilirsin.
+**Film** düğmesi gerçek MP4'ü gösterir. Yerel sunucuda bu ekran `output/` klasöründe ürettiğin en yeni bölümü açar. **Projede düzenle** filmin sahnelerini editöre aynı görüntüyle getirir. Sahneleri kısaltıp sıralayabilir, sesini değiştirip yeni MP4 alabilirsin. Kişisel Studio paketinde bu ekran ilk açılışta gelir. Kendi kayıtlarınla tam üretim yaparken [`--studio` seçeneğini](docs/3d-ders.md#yerel-studioda-bitmiş-videoyu-izleme) ekle. **Ses** sekmesinden ayrı müzik kanalını eklemeden tüm anlatımı WAV olarak indirebilirsin.
 
 [Orijinal ESP32 videosu ve YouTube metinleri](https://tahircivann.github.io/sahne-studio/yayin.html) · [Yerel kayıt ve YAML kılavuzu](docs/3d-ders.md#tek-dosyadan-seslendirme)
 
 **Şablonlar → Orijinal 3D** ile hareketli montajı, işaretleri ve pervane oklarını izle. **Düzenlenebilir taslak** kamera ve metin düzenlemek için sade bir model açar. Orijinal animasyonu kendi sesinle üretmek için yerel 3D ders aracını kullan.
 
-Üst çubukta **YouTube → Açık proje** üzerinden videonu seçip başlığı, açıklamayı, bölümleri, etiketleri ve sabit yorumu hazırla. Kopyalama ve TXT indirme tarayıcıda çalışır. Dosya yükleme ve yayınlama kararını YouTube Studio'da sen verirsin.
+Üst çubuktaki **YouTube** düğmesi MP4'ü, başlığı, açıklamayı, bölümleri, etiketleri ve sabit yorumu bir arada gösterir. **Açık proje** sekmesi yalnızca projenin şu anki halinden üretilmiş MP4'ü sunar: düzenlenmemiş film projesinde bitmiş filmi, dışa aktarmadan sonra o MP4'ü. Projeyi değiştirdiysen **Dışa aktar** ile yeni MP4 al. Dışa aktarma bitince **YouTube'a hazırla** aynı sayfayı açar. **Bitmiş film** sekmesi `output/` içindeki en yeni filmi gösterir. **MP4 indir** ve **Kapağı indir** dosyaları bilgisayarına kaydeder. Kopyalama ve TXT indirme tarayıcıda çalışır. Dosya yükleme ve yayınlama kararını YouTube Studio'da sen verirsin.
 
 ## Voicebox ile kendi sesini kullan
 

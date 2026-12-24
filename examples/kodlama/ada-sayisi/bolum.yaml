@@ -1,0 +1,255 @@
+# Kodlama mülakatı bölümü. Grid, kod ve anlatım bu dosyadan çizilir. Yapay zekâ veya ağ gerekmez.
+# python -m tools.lesson examples/kodlama/ada-sayisi/bolum.yaml --check
+# python -m tools.lesson examples/kodlama/ada-sayisi/bolum.yaml --voicebox <profil> --out output/ada-sayisi
+version: 1
+kind: kod
+title: "Number of Islands: BFS ile ada sayısı"
+brand: SAHNE
+series: KODLAMA MÜLAKATI
+edition: "03"
+subject: GRID  /  BFS · DFS
+render: {height: 1080, fps: 30, accent: "#48e4d2", highlight: "#ff7853"}
+audio: {mode: silent, language: tr, music: 0.07, gap: 0.25}
+sources:
+  soru: https://leetcode.com/problems/number-of-islands/
+  deque: https://docs.python.org/3/library/collections.html#collections.deque
+  sinir: https://docs.python.org/3/library/sys.html#sys.setrecursionlimit
+grids:
+  ornek: ["11000", "11000", "00100", "00011"]
+  bos: []
+  tek-kara: ["1"]
+  tek-su: ["0"]
+code:
+  bfs:
+    file: num_islands.py
+    # Olayların kod satırları: tarama, yeni ada, kuyruktan çıkarma, ekleme, ada sonu, bitiş.
+    marks: {scan: 12, found: 14-16, pop: 18, push: 24-25, done: 17, end: 26}
+    text: |
+      from collections import deque
+
+      DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+      def num_islands(grid):
+          if not grid or not grid[0]:
+              return 0
+          rows, cols = len(grid), len(grid[0])
+          seen, islands = set(), 0
+          for r in range(rows):
+              for c in range(cols):
+                  if grid[r][c] != "1" or (r, c) in seen:
+                      continue
+                  islands += 1
+                  seen.add((r, c))
+                  queue = deque([(r, c)])
+                  while queue:
+                      x, y = queue.popleft()
+                      for dx, dy in DIRS:
+                          nx, ny = x + dx, y + dy
+                          if (0 <= nx < rows and 0 <= ny < cols
+                                  and grid[nx][ny] == "1"
+                                  and (nx, ny) not in seen):
+                              seen.add((nx, ny))
+                              queue.append((nx, ny))
+          return islands
+  dfs:
+    file: dfs.py
+    text: |
+      import sys
+      print(sys.getrecursionlimit())   # 1000
+
+      def dfs(r, c):
+          if not (0 <= r < rows and 0 <= c < cols):
+              return
+          if grid[r][c] != "1" or (r, c) in seen:
+              return
+          seen.add((r, c))
+          for dr, dc in DIRS:
+              dfs(r + dr, c + dc)   # her komşu yeni bir çağrı
+
+      # Iterative DFS: kuyruk yerine yığın
+      stack = [(r, c)]
+      while stack:
+          x, y = stack.pop()
+  yerinde:
+    file: num_islands_inplace.py
+    text: |
+      for r in range(rows):
+          for c in range(cols):
+              if grid[r][c] != "1":
+                  continue
+              islands += 1
+              grid[r][c] = "0"        # girdiyi değiştirir
+              queue = deque([(r, c)])
+              while queue:
+                  x, y = queue.popleft()
+                  for dx, dy in DIRS:
+                      nx, ny = x + dx, y + dy
+                      if (0 <= nx < rows and 0 <= ny < cols
+                              and grid[nx][ny] == "1"):
+                          grid[nx][ny] = "0"
+                          queue.append((nx, ny))
+shots:
+  - id: giris
+    section: SORU
+    title: "Number of\nIslands"
+    lines: ["'1' kara, '0' su", "Yatay ve dikey komşular bağlı", "Kaç ada var?"]
+    view: {grid: ornek}
+    captions:
+      - ["Bugünkü mülakat sorusu: Number of Islands, yani ada sayısı.", "Bugünkü mülakat sorusu: Nambır of aylınds, yani ada sayısı."]
+      - ["Elimizde birler ve sıfırlardan oluşan iki boyutlu bir matris var."]
+      - ["Bir kara, sıfır su demek."]
+      - ["Yatay ya da dikey olarak birbirine değen karalar aynı adayı oluşturur."]
+      - ["Soru şu: Bu haritada kaç ada var?"]
+    refs: [soru]
+
+  - id: komsu
+    section: KURAL
+    title: "Sadece\ndört yön"
+    lines: ["Yukarı, aşağı, sağ, sol", "Çapraz komşu sayılmaz", "Matrisin dışına çıkma"]
+    view: {grid: ornek, neighbors: [1, 1]}
+    captions:
+      - ["Komşuluk kuralı çok önemli: Yalnızca yukarı, aşağı, sağ ve sol."]
+      - ["(1,1) hücresi, (2,2) hücresine çaprazdan değiyor.", "Bir bir hücresi, iki iki hücresine çaprazdan değiyor."]
+      - ["Ama çapraz komşu sayılmadığı için ikisi farklı adalardır."]
+      - ["Bir de sınırlara dikkat: Matrisin dışına taşan komşuları atla."]
+    refs: [soru]
+
+  - id: neden
+    section: NEDEN KRİTİK?
+    title: "Mülakatçı\nneyi ölçer?"
+    lines: ["Grid üzerinde temiz gezinme", "Ziyaret işaretleme", "Özyineleme sınırı farkındalığı"]
+    view:
+      cards:
+        - {label: Gezinme, value: "4 yön", note: "Komşu listesi ve sınır kontrolü"}
+        - {label: İşaretleme, value: seen, note: "Her hücre yalnızca bir kez işlenir"}
+        - {label: Derinlik, value: "1000", note: "Python'un varsayılan özyineleme sınırı"}
+    captions:
+      - ["Bu soru neden bu kadar sık soruluyor?"]
+      - ["Çünkü grid üzerinde temiz gezinmeyi ve sınır kontrollerini ölçüyor."]
+      - ["Ziyaret ettiğin hücreleri doğru işaretleyip işaretlemediğine bakıyor."]
+      - ["Bir de derin özyinelemede Python'un sınırını bilip bilmediğini görüyor.", "Bir de derin özyinelemede Paytın'ın sınırını bilip bilmediğini görüyor."]
+    refs: [soru, sinir]
+
+  - id: fikir
+    section: FİKİR
+    title: "Tara, bul,\nişaretle"
+    lines: ["Hücreleri satır satır tara", "Görülmemiş kara = yeni ada", "BFS ile bağlı karaları işaretle"]
+    view: {grid: ornek, solved: true}
+    captions:
+      - ["Fikir basit: Matrisi satır satır tara."]
+      - ["Daha önce görülmemiş bir kara bulduğunda ada sayısını bir artır."]
+      - ["Sonra oradan BFS başlat ve o adaya bağlı bütün karaları işaretle.", "Sonra oradan be fe se başlat ve o adaya bağlı bütün karaları işaretle."]
+      - ["Böylece aynı adayı bir daha saymazsın. Bu örnekte cevap üç."]
+    refs: [soru]
+
+  - id: ilk-ada
+    section: ADIM ADIM
+    title: İlk ada
+    view: {grid: ornek, code: bfs, excerpt: 10-26, play: {algo: bfs, islands: [1, 1]}}
+    beats: [1, 1, 3, 2, 0, 3]
+    captions:
+      - ["Taramaya sol üst köşeden başlıyoruz. Bu hücre kara ve daha önce görülmedi."]
+      - ["Ada sayısını bir yapıyoruz. Hücreyi işaretleyip kuyruğa ekliyoruz."]
+      - ["Kuyruktan (0,0) hücresini çıkarıyoruz. Alt ve sağ komşusu kara, ikisi de kuyruğa giriyor.", "Kuyruktan sıfır sıfır hücresini çıkarıyoruz. Alt ve sağ komşusu kara, ikisi de kuyruğa giriyor."]
+      - ["Sırada (1,0) var. Sağındaki (1,1) hücresi kuyruğa girerken hemen işaretleniyor.", "Sırada bir sıfır hücresi var. Sağındaki bir bir hücresi kuyruğa girerken hemen işaretleniyor."]
+      - ["Eklerken işaretlemek önemli. Böylece aynı hücre kuyruğa iki kez girmez."]
+      - ["Kalan iki hücrenin yeni komşusu yok. Kuyruk boşalınca birinci ada tamam."]
+    refs: [soru, deque]
+
+  - id: diger-adalar
+    section: ADIM ADIM
+    title: Diğer adalar
+    view: {grid: ornek, code: bfs, excerpt: 10-26, play: {algo: bfs, islands: [2, son]}}
+    beats: [11, 2, 7, 4, 4]
+    captions:
+      - ["Taramaya devam ediyoruz. Su hücrelerini ve işaretli karaları atlıyoruz."]
+      - ["(2,2) hücresinde görülmemiş bir kara var. Ada sayısı iki oldu.", "İki iki hücresinde görülmemiş bir kara var. Ada sayısı iki oldu."]
+      - ["Bu hücrenin hiç kara komşusu yok, kuyruk hemen boşalıyor."]
+      - ["(3,3) hücresinde üçüncü ada başlıyor. Sağındaki komşu da aynı adaya katılıyor.", "Üç üç hücresinde üçüncü ada başlıyor. Sağındaki komşu da aynı adaya katılıyor."]
+      - ["Tarama bitince cevabı döndürüyoruz: Bu haritada üç ada var."]
+    refs: [soru]
+
+  - id: kod
+    section: KOD
+    title: "Python\nçözümü"
+    lines: ["Boş matris kontrolü", "Dış döngü: her hücre", "İç döngü: BFS", "Eklerken işaretle"]
+    view: {code: bfs}
+    focus: ["", 6-7, 9-11, 12-16, 17-23, 24-25, 26]
+    captions:
+      - ["Şimdi kodun tamamına bakalım."]
+      - ["Boş matriste hemen sıfır döndürüyoruz."]
+      - ["Görülen hücreleri bir kümede tutuyoruz. İki döngü her hücreyi bir kez tarıyor."]
+      - ["Su ya da görülmüş bir hücreyse geçiyoruz. Değilse yeni bir ada başlıyor."]
+      - ["Kuyruk boşalana kadar dört yöne bakıyoruz: Sınırın içinde mi, kara mı, görülmedi mi?"]
+      - ["Üç koşul da doğruysa hücreyi önce işaretliyor, sonra kuyruğa ekliyoruz."]
+      - ["Sonunda ada sayısını döndürüyoruz."]
+    refs: [soru, deque]
+
+  - id: karmasiklik
+    section: KARMAŞIKLIK
+    title: "Zaman ve\nbellek"
+    lines: ["M satır, N sütun", "Her hücre en fazla bir kez kuyrukta", "Ek bellek: seen ve kuyruk"]
+    view:
+      cards:
+        - {label: Zaman, value: "O(M·N)", note: "Her hücre bir kez taranır, en fazla bir kez kuyruğa girer"}
+        - {label: Ek bellek, value: "O(M·N)", note: "En kötü durumda seen kümesi bütün hücreleri tutar"}
+    captions:
+      - ["M satır ve N sütun olsun. Her hücre bir kez taranıyor ve en fazla bir kez kuyruğa giriyor.", "Em satır ve en sütun olsun. Her hücre bir kez taranıyor ve en fazla bir kez kuyruğa giriyor."]
+      - ["Her hücrede dört komşuya bakıyoruz. Toplam zaman O(M·N).", "Her hücrede dört komşuya bakıyoruz. Toplam zaman, o em çarpı en."]
+      - ["Seen kümesi en kötü durumda bütün hücreleri tutar. Ek bellek de O(M·N).", "Siin kümesi en kötü durumda bütün hücreleri tutar. Ek bellek de, o em çarpı en."]
+    refs: [soru]
+
+  - id: ozyineleme
+    section: DİKKAT
+    title: "Özyineleme\nsınırı"
+    lines: ["Özyinelemeli DFS: derinlik M·N olabilir", "Python varsayılanı: 1000", "Iterative DFS: yığın kullan"]
+    view: {code: dfs}
+    focus: [4-11, "11", "11", 1-2, 13-16, "16"]
+    captions:
+      - ["Aynı işi özyinelemeli DFS ile de yapabilirsin. Kod kısa ama bir tuzağı var.", "Aynı işi özyinelemeli de fe se ile de yapabilirsin. Kod kısa ama bir tuzağı var."]
+      - ["Her komşu yeni bir fonksiyon çağrısı demek."]
+      - ["Tamamen karadan oluşan büyük bir gridde çağrı derinliği hücre sayısına kadar çıkabilir."]
+      - ["Python'da varsayılan özyineleme sınırı 1000. Aşarsan RecursionError alırsın.", "Paytın'da varsayılan özyineleme sınırı bin. Aşarsan rikörjın erır alırsın."]
+      - ["Sınırı yükseltmek de riskli. Daha güvenlisi BFS ya da yığınla çalışan iterative DFS.", "Sınırı yükseltmek de riskli. Daha güvenlisi be fe se ya da yığınla çalışan iteratif de fe se."]
+      - ["Iterative DFS'te tek fark: Kuyruğun başından değil, yığının sonundan çıkarırsın.", "İteratif de fe se'de tek fark: Kuyruğun başından değil, yığının sonundan çıkarırsın."]
+    refs: [sinir, soru]
+
+  - id: uc-durumlar
+    section: EDGE CASE
+    title: "Uç\ndurumlar"
+    lines: ["Boş matris → 0", "1×1 kara → 1", "1×1 su → 0"]
+    view:
+      cases:
+        - {grid: bos, label: Boş matris, result: "0"}
+        - {grid: tek-kara, label: 1×1 kara, result: "1"}
+        - {grid: tek-su, label: 1×1 su, result: "0"}
+    captions:
+      - ["Uç durumları unutma. Boş matriste kontrol etmeden grid[0]'a erişirsen hata alırsın.", "Uç durumları unutma. Boş matriste kontrol etmeden grid sıfıra erişirsen hata alırsın."]
+      - ["Boş matriste cevap sıfır."]
+      - ["Tek hücreli matriste hücre karaysa bir, suysa sıfır ada var."]
+    refs: [soru]
+
+  - id: yerinde
+    section: MÜLAKATÇIYA SOR
+    title: "Girdiyi\ndeğiştirmek"
+    lines: ["Serbestse '1' → '0' yap", "seen kümesine gerek kalmaz", "Yan etki: önce sor"]
+    view: {code: yerinde}
+    focus: ["", "6, 14", "3", ""]
+    captions:
+      - ["Bir soru daha sor: Girdi matrisini değiştirmem kabul edilir mi?"]
+      - ["Kabul edilirse ziyaret ettiğin karayı sıfıra çevirerek işaretleyebilirsin."]
+      - ["Böylece seen kümesine gerek kalmaz. Ama çağıran kod matrisin değiştiğini görür.", "Böylece siin kümesine gerek kalmaz. Ama çağıran kod matrisin değiştiğini görür."]
+      - ["Bu bir yan etki. Bu yüzden önce sor, sonra kararını yüksek sesle açıkla."]
+    refs: [soru]
+
+  - id: ozet
+    section: ÖZET
+    title: "Akılda\nkalsın"
+    lines: ["Her hücreyi bir kez tara", "Yeni kara → ada += 1", "BFS ile adayı işaretle", "Eklerken işaretle", "O(M·N) zaman ve bellek"]
+    view: {grid: ornek, solved: true}
+    captions:
+      - ["Özetleyelim: Her hücreyi tara. Görülmemiş her kara yeni bir ada."]
+      - ["BFS ya da iterative DFS ile adanın tamamını işaretle.", "Be fe se ya da iteratif de fe se ile adanın tamamını işaretle."]
+      - ["Hücreyi kuyruğa eklerken işaretle. Uç durumları ve girdiyi değiştirmeyi mülakatçıya sor."]
+      - ["Bir sonraki mülakat sorusunda görüşmek üzere."]
+    refs: [soru]

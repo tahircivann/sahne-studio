@@ -55,7 +55,7 @@ const Voice=(()=>{
   const out=x.slice(from,to);
   let rms=0,count=0;
   for(const v of levels)if(v>gate){rms+=v*v;count++}
-  let gain=enhance?Math.min(8,.125/Math.max(.0001,Math.sqrt(rms/(count||1)))):1;
+  let gain=enhance?Math.min(16,.125/Math.max(.0001,Math.sqrt(rms/(count||1)))):1;
   if(enhance){
    let env=1;
    for(let i=0;i<out.length;i++){

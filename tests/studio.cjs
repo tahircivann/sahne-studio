@@ -7,6 +7,10 @@ const raw=samples.slice(), result=Voice.analyse(samples,rate);
 assert.deepEqual(raw,samples);
 assert(result.trim>.6 && result.trim<.8 && result.gain>0);
 assert(Voice.analyse(new Float32Array(rate),rate).empty);
+// A quiet microphone is raised by up to 24 dB.
+const quiet=new Float32Array(2*rate);
+for(let i=rate/2;i<1.5*rate;i++)quiet[i]=.003*Math.sin(i*.22);
+assert(Math.abs(Voice.analyse(quiet,rate).gain-20*Math.log10(16))<.01);
 const music=new Float32Array(samples.length).fill(1);
 Voice.duck(samples,music,160,rate);
 assert(music[0]===1 && music[rate]<.3 && music.at(-1)>music[rate]);

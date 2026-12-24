@@ -53,6 +53,9 @@ function validate(obj){
  b.duck=obj.duck!==false;b.ratio=obj.ratio==='tall'?'tall':'land';b.volume=clip(Number(obj.volume??32)||0,0,100);
  b.custom=typeof obj.custom==='string'&&obj.custom.startsWith('data:audio/')?obj.custom:'';
  b.music=['none','tema','custom'].includes(obj.music)?obj.music:'tema';
+ // A recording used to keep the scene's sound setting, off in generated projects, so it stayed as quiet as
+ // the microphone. Recordings of a project saved before then get "Otomatik ses düzenleme" once.
+ const levelled=obj.levelled===true;b.levelled=true;
  b.scenes=a.map((s,i)=>{
   if(!s||typeof s.baslik!=='string'||!Number.isFinite(s.sure)||s.sure<1||s.sure>60)throw Error('Sahne '+(i+1)+' için başlık ve 1–60 sn arası süre gerekli.');
   let o={...empty(),...Model3D.readProps(s),...Voice.settings(s),lang:s.lang==='pl'||(!s.lang&&s.tip==='polka')?'pl':'tr',code:str(s.code,850),result:str(s.result,82)};o.tip=Object.hasOwn(names,s.tip)?s.tip:s.tip==='arsiv'?'date':'type';
@@ -65,9 +68,28 @@ function validate(obj){
    if(o.stock)o.stock.video=s.pic.startsWith('data:video/')
   }
   if(/^data:audio\//.test(s.voice))o.voice=s.voice;
+  if(!levelled&&s.enhance===false&&/^data:audio\/(webm|ogg|mp4)/.test(o.voice))o.enhance=true;
   o.reference=Producer.citation(s.reference);o.comparison=Producer.citation(s.comparison);o.sure=s.sure;o.crop=!!s.crop;return o
- });return b
+ });
+ // The YouTube texts of the finished film this project was made from.
+ const pub=obj.publication;
+ if(pub&&typeof pub==='object')b.publication={title:str(pub.title,100),description:str(pub.description,5000),tags:str(pub.tags,500),comment:str(pub.comment,10000),footer:str(pub.footer,5000)};
+ // The MP4 made from exactly this edit: a finished film or the last export.
+ const v=obj.video;
+ if(!window.pack&&v&&typeof v.src==='string'&&/^(output\/[\w.%-]+\/bolum\.mp4|Sahne-\d{8}-\d{6}-[a-f0-9]{5}\.mp4)$/.test(v.src)){
+  b.video={src:v.src,filename:str(v.filename,120),label:str(v.label,40),cover:/^output\/[\w.%-]+\/kapak\.jpg$/.test(v.cover)?v.cover:'',sig:str(v.sig,16)||fingerprint(b)}
+ }
+ return b
 }
+// Changes with any edit to the scenes, sound or look. Long media strings count by length and tail.
+function fingerprint(obj){
+ const text=JSON.stringify(obj,(k,v)=>['video','publication','levelled'].includes(k)?undefined:typeof v==='string'&&v.length>256?v.length+':'+v.slice(-64):v);
+ let h=2166136261;
+ for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}
+ return (h>>>0).toString(36)
+}
+// The open project's fingerprint as it will load next time: a reload must not break the link to its MP4.
+function projectSig(){try{return fingerprint(validate(p))}catch{return ''}}
 async function readImages(obj,signal){
  const ready=new Map();
  for(let s of obj.scenes)if(s.pic&&!ready.has(s.pic)){ready.set(s.pic,await Stock.decode(s.pic))}
@@ -168,7 +190,10 @@ function sync(){
  sync3();syncMotion();
  $('polkaPanel').hidden=s.tip!=='polka';$('polkaType').value=s.vurgu;
  $('codePanel').hidden=s.tip!=='code';
- if(['polka','code','physics'].includes(s.tip)){$('picture').parentElement.hidden=true;$('cropLine').hidden=true}
+ if(['polka','code','physics','film'].includes(s.tip)){$('picture').parentElement.hidden=true;$('cropLine').hidden=true}
+ // Titles and captions of a film shot are part of the rendered picture.
+ for(const id of ['etiket','metin','kaynak'])$(id).parentElement.hidden=s.tip==='film';
+ $('filmHint').hidden=s.tip!=='film';
  $('delSound').hidden=!s.voice;$('voiceInfo').textContent=s.voice?'Ses bağlı. Metni değiştirirsen sesi yeniden kaydet.':'Kayıt veya dosya ekleyince sahne süresi sese göre ayarlanır.';
  const credit=$('mediaCredit');credit.replaceChildren();credit.hidden=!s.pic||$('picture').parentElement.hidden;
  if(!credit.hidden){
@@ -280,7 +305,8 @@ $('noPic').onclick=()=>{stop();cur().pic='';cur().stock=null;thumb(idx);sync();f
 async function setVoice(s,f){
  let url=await asData(f),buf=await decode(url);
  if(buf.duration>59.7)throw Error('Bir sahne için en fazla 59,7 saniyelik kayıt seç.');
- Object.assign(s,{voice:url,inV:0,outV:0,delay:0,cues:[]});await fitVoice(s)
+ // Generated narration arrives levelled and has the cleanup off. A new recording or file needs it.
+ Object.assign(s,{voice:url,inV:0,outV:0,delay:0,cues:[],enhance:true});await fitVoice(s)
 }
 attach('chooseAudio','voiceFile',f=>setVoice(cur(),f));
 attach('chooseMusic','musicFile',async f=>{let src=await asData(f);await decode(src);p.custom=src;p.music='custom';setup()});
@@ -392,23 +418,52 @@ async function recordBrowser(c){
  }finally{cancelAnimationFrame(raf);try{src.stop()}catch{}stream.getTracks().forEach(x=>x.stop())}
 }
 $('export').onclick=()=>{
- stop();$('meter').hidden=$('download').hidden=true;$('report').textContent='';
+ stop();$('meter').hidden=$('download').hidden=$('toYoutube').hidden=true;$('report').textContent='';
  $('renderInfo').textContent=p.title+'  •  '+fmt(total())+' saniye  •  '+(p.ratio==='land'?'16∶9':'9∶16');
  $('credits').hidden=!Producer.credits(p);$('render').showModal()
 };
 $('render').oncancel=e=>{if(busy)e.preventDefault()};
+$('toYoutube').onclick=()=>{$('render').close();$('publish').click()};
 $('cancel').onclick=()=>cancelled=true;
+// Every scene is a shot of a finished film, shown as it is: nothing is drawn over it.
+function filmOnly(){
+ return p.ratio==='land'&&!p.progress&&!p.fade&&p.scenes.every(s=>s.tip==='film'&&/^data:video\/mp4;base64,/.test(s.pic))
+}
+function dataBytes(url){
+ const text=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(text.length);
+ for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
+ return bytes
+}
+function done(file){
+ $('meter').value=100;$('report').textContent='Tamamlandı • '+file;$('download').href='/'+file;$('download').download=file;$('download').hidden=false;
+ const sig=projectSig();if(sig){p.video={src:file,filename:file,label:'Dışa aktarılan MP4',cover:'',sig};saveSoon()}$('toYoutube').hidden=false
+}
 $('start').onclick=async()=>{
  if(busy)return;
  let job;busy=true;cancelled=false;
- $('start').hidden=$('closeRender').hidden=$('download').hidden=true;$('meter').hidden=$('cancel').hidden=false;
+ $('start').hidden=$('closeRender').hidden=$('download').hidden=$('toYoutube').hidden=true;$('meter').hidden=$('cancel').hidden=false;
  $('meter').value=0;$('report').textContent='Sesler birleştiriliyor…';
  try{
   if(p.scenes.some(s=>s.tip==='model'&&(!s.obj||s.section))&&!Model3D.available())throw Error('3D için WebGL 2 etkin olmalı.');
   if(p.scenes.some(s=>s.tip==='image'&&!s.pic))throw Error('Fotoğraf şablonuna görsel ekle.');
   let size=+$('resolution').value,w=size*16/9,c=p.ratio==='land'?sheet(w,size):sheet(size,w),fps=+$('fps').value,n=Math.round(total()*fps);
   if(window.pack){await recordBrowser(c);return}
-  const sound=wav(await mixed());job=(await post('basla/'+n+'/'+fps,sound)).id;
+  const sound=wav(await mixed());
+  if(filmOnly()){
+   // The shots are already rendered. The server joins them with the new sound instead of repainting each frame.
+   job=(await post('film/'+n+'/'+fps+'/'+size,sound)).id;
+   let at=0;
+   for(const [i,s] of p.scenes.entries()){
+    if(cancelled)throw Error('Çıktı iptal edildi.');
+    const count=Math.round((at+s.sure)*fps)-Math.round(at*fps);at+=s.sure;
+    await post('klip/'+job+'/'+i+'/'+count,new Blob([dataBytes(s.pic)],{type:'video/mp4'}));
+    const pc=Math.floor(40*(i+1)/p.scenes.length);$('meter').value=pc;$('report').textContent='Film sahneleri hazırlanıyor • '+(i+1)+' / '+p.scenes.length
+   }
+   $('cancel').hidden=true;$('meter').value=45;$('report').textContent='MP4 birleştiriliyor… Film sahneleri yeniden çizilmiyor.';
+   let {file}=await post('birlestir/'+job);job=null;
+   done(file);return
+  }
+  job=(await post('basla/'+n+'/'+fps,sound)).id;
   for(let j=0;j<n;){
    const start=j,parts=[];
    for(let k=0;k<8&&j<n;k++,j++){
@@ -422,7 +477,7 @@ $('start').onclick=async()=>{
   }
   $('cancel').hidden=true;$('report').textContent='MP4 hazırlanıyor…';
   let {file}=await post('bitir/'+job);job=null;
-  $('meter').value=100;$('report').textContent='Tamamlandı • '+file;$('download').href='/'+file;$('download').download=file;$('download').hidden=false
+  done(file)
  }catch(e){$('report').textContent=e.message;if(job)await post('iptal/'+job).catch(()=>{})}
  finally{Stock.pause();busy=false;frame();$('closeRender').hidden=$('start').hidden=false;$('cancel').hidden=true}
 };

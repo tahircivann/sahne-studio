@@ -1,11 +1,6 @@
-palette: {wood: "#df9a61", steel: "#517c9e", rubber: "#172331"}
-library:
-  ayak:
-    - {shape: box, size: [6, 40, 6], at: [0, 21, 0], color: steel}
-    - {shape: box, size: [6.2, 1, 6.2], at: [0, 0.5, 0], color: rubber}
+# Ölçüler santimetre. Ayak ve tabla katalog/mobilya.yaml dosyasından gelir.
+# Dört ayak tek satırdan çoğalır: X ve Z boyunca ikişer kopya, aralarında 60 ve 40 cm.
+unit: cm
 assembly:
-  - {use: ayak, group: ayaklar, at: [30, 0, 20]}
-  - {use: ayak, group: ayaklar, at: [-30, 0, 20]}
-  - {use: ayak, group: ayaklar, at: [30, 0, -20]}
-  - {use: ayak, group: ayaklar, at: [-30, 0, -20]}
-  - {shape: box, group: tabla, size: [80, 4, 60], at: [0, 43, 0], color: wood, anchor: merkez}
+  - {use: mobilya/ayak@1, group: ayaklar, count: [2, 1, 2], step: [60, 0, 40]}
+  - {use: mobilya/tabla@1, group: tabla, at: [0, 41, 0], anchor: tabla}

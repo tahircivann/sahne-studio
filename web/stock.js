@@ -120,17 +120,22 @@ const Stock=(()=>{
   const [i,sec]=locate(p,t),s=p.scenes[i];
   const v=s.pic&&images.get(s.pic);
   if(!v?.cover||['polka','code','physics','model'].includes(s.tip))return [];
-  return [v,sec%v.duration]
+  if(s.tip!=='film')return [v,sec%v.duration];
+  // A film shot plays once and holds its last frame when the scene runs longer.
+  const end=Math.max(0,v.duration-.02);
+  return [v,Math.min(sec,end),sec>=end,true]
  }
  let active;
  function pause(){
   active?.pause();active=null
  }
  function follow(p,t,realtime){
-  const [v,sec]=at(p,t);
+  const [v,sec,held,film]=at(p,t);
   if(active!==v)pause();
   if(!v)return;
+  if(film)v.loop=false;
   if(!v.seeking&&Math.abs(v.currentTime-sec)>(realtime?.15:.003))v.currentTime=sec;
+  if(held){if(active===v)pause();return}
   if(realtime&&active!==v){active=v;v.play().catch(()=>{if(active===v)active=null})}
  }
  async function seek(p,t){
