@@ -25,7 +25,7 @@ python -m tools.lesson examples/kodlama/ada-sayisi/bolum.yaml --voicebox <profil
 
 ## Dosya yapısı
 
-Üst alanlar 3D derslerle aynıdır: `title`, `brand`, `series`, `edition`, `subject`, `render`, `audio`, `sources`. Kodlama videosuna özel alanlar `grids`, `code` ve `shots` alanlarıdır.
+Üst alanlar 3D derslerle aynıdır: `title`, `brand`, `series`, `edition`, `subject`, `render`, `audio`, `sources`. Kodlama videosuna özel alanlar `grids`, `code`, `screens` ve `shots` alanlarıdır.
 
 ```yaml
 grids:
@@ -65,12 +65,32 @@ Her sahnede `id`, `section`, `title`, `lines`, `captions`, `refs` ve `view` bulu
 | `code: bfs` | Kod paneli. `excerpt: 10-26` yalnızca o satırları gösterir |
 | `cases` | 1–4 örnek: `grid`, `label`, `result` |
 | `cards` | 1–3 kart: `label`, `value`, `note` |
+| `screen: kesif` | Ekran kaydı veya ekran görüntüsü, adres çubuklu bir tarayıcı penceresinde. Liste yazılırsa her cümle kendi kaydını gösterir |
 
 `grid` ve `code` birlikte yazılırsa ekran ikiye bölünür: kod solda, grid sağda. Bu düzende `lines` gerekmez.
 
 - `beats` her altyazı cümlesinde kaç olay oynayacağını söyler. Toplamı sahnedeki olay sayısına eşit olmalıdır. Olayları ve sayılarını `--check` yazdırır. `beats` yazılmazsa olaylar bütün sahneye yayılır. Yeni ada ve kuyruk adımları, boş hücre taramasından daha uzun sürer.
 - `focus` her cümle için vurgulanacak kod satırlarını seçer. Yalnızca animasyonsuz kod sahnelerinde kullanılır. Boş bırakılan `""` cümlede vurgu olmaz.
 - `captions` içindeki ikinci metin okunuştur. Altyazıda `(1,0)` görünürken anlatımda "bir sıfır" okunur. İngilizce terimler Türkçe okunuşla yazılabilir, örneğin "be fe se".
+
+## Ekran kayıtları
+
+Bir oyunu, siteyi veya uygulamayı göstermek için kaydını `screens` altına ekle. Dosya yolu `bolum.yaml` dosyasına göredir. MP4, MOV, WebM, PNG ve JPG kullanılabilir.
+
+```yaml
+screens:
+  kesif: {file: ekran/kesif.mp4, url: tahircivann.github.io/ada-avi}
+  kod: {file: ekran/kod.mp4, url: tahircivann.github.io/ada-avi}
+shots:
+  - id: oyun
+    view: {screen: [kesif, kesif, kod]}
+```
+
+- Liste her cümle için bir ad alır. Art arda aynı ad yazılırsa kayıt kesilmeden devam eder. Kayıt cümleden kısa kalırsa son karesinde bekler.
+- `url` pencerenin adres çubuğunda görünür.
+- Kayıt sağdaki sahne alanına sığdırılır. En net sonuç için yaklaşık 3:2 oranında, örneğin 1480 × 1008 kaydet.
+- MP4 dosyaları git'e girmez. `--check` kayıtlar olmadan çalışır. Video üretilirken eksik kayıt hata verir.
+- Ada Avı kayıtları `examples/kodlama/ada-sayisi/ekran-kaydi.mjs` ile alındı. Betik Chrome'u görünmez açar, oyunu oynatır ve her klibi `ekran/` klasörüne yazar: `node examples/kodlama/ada-sayisi/ekran-kaydi.mjs /tmp/profil examples/kodlama/ada-sayisi/ekran`. Tek bir klibi yenilemek için adını sona ekle, örneğin `pilot`.
 
 ## Yeni bir soru
 

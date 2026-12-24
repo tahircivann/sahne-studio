@@ -75,6 +75,8 @@ def build(out):
     if folder.parent == OUTPUT.resolve() and FOLDER.fullmatch(folder.name):
         # Until the project is edited, the finished film is its video for YouTube.
         url = "output/" + quote(folder.name) + "/"
+        # Studio keeps the user's own recordings of this project in output/<folder>/takes/.
+        data["folder"] = folder.name
         data["video"] = dict(src=url+"bolum.mp4", filename=folder.name+".mp4", label="Bitmiş film",
                              cover=url+"kapak.jpg" if (out/"kapak.jpg").is_file() else "")
     target = out/NAME

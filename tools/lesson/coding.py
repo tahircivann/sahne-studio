@@ -1,6 +1,6 @@
 """Coding interview videos from a bolum.yaml with `kind: kod`.
 
-A shot shows a grid traversal, code with highlighted lines, worked examples or cards. Narration,
+A shot shows a grid traversal, code with highlighted lines, worked examples, cards or a screen recording. Narration,
 subtitles, the MP4, the YouTube page and the Studio film come from the same tools as the 3D lessons.
 """
 import builtins
@@ -11,13 +11,18 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import tempfile
 import tokenize
+import weakref
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import yaml
 
 from . import check_audio, check_captions, check_render, fields, read, require, text
+from .audio import ffmpeg
 from .export import project
 from .geometry import ease
 
@@ -30,6 +35,8 @@ PANEL = (762, 125, 1076, 766)
 CODE_SPLIT = (74, 196, 876, 706)
 GRID_SPLIT = (1004, 150, 852, 752)
 WHITE, MUTE, SOFT = "#f3f6ff", "#a3b8c9", "#ccdeeb"
+# Screen recordings and pictures a shot can show in a browser window on the stage.
+SCREEN_TYPES = {".mp4", ".mov", ".webm", ".png", ".jpg", ".jpeg"}
 FOOTER = {"tr": "KODLAMA MÜLAKATI     /     ADIM ADIM ÇÖZÜM",
           "pl": "ROZMOWA TECHNICZNA     /     KROK PO KROKU"}
 DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -179,7 +186,7 @@ def label(event, algo):
 def load(path):
     path = Path(path).resolve()
     doc = read(path)
-    fields(doc, "version kind title brand series edition subject render audio sources grids code shots", "Bölüm")
+    fields(doc, "version kind title brand series edition subject render audio sources grids code screens shots", "Bölüm")
     require(doc.get("version") == 1 and doc.get("kind") == KIND, "version: 1 ve kind: kod gerekli")
     for key, limit in [("title", 64), ("brand", 10), ("series", 44), ("edition", 5), ("subject", 48)]:
         require(text(doc.get(key), limit), key)
@@ -209,6 +216,19 @@ def load(path):
         codes[name] = dict(lines=lines, file=spec.get("file", "kod.py"),
                            marks={k: spans(v, len(lines), f"kod {name} marks {k}") for k, v in marks.items()})
     doc["grids"], doc["code"] = grids, codes
+    # Files beside bolum.yaml. They are checked when the episode is drawn, so --check runs without them.
+    screens = {}
+    require(isinstance(doc.get("screens") or {}, dict), "screens bir sözlük olmalı")
+    for name, spec in (doc.get("screens") or {}).items():
+        spec = {"file": spec} if isinstance(spec, str) else spec
+        require(isinstance(spec, dict), f"ekran {name}: dosya yolu ya da file ve url yaz")
+        fields(spec, "file url", "ekran "+str(name))
+        file, url = spec.get("file"), spec.get("url", "")
+        require(isinstance(name, str) and re.fullmatch(r"[a-z0-9_-]{1,36}", name) and isinstance(file, str)
+                and Path(file).suffix.lower() in SCREEN_TYPES, f"ekran {name}: file için {', '.join(sorted(SCREEN_TYPES))} kullan")
+        require(url == "" or text(url, 60), f"ekran {name}: url en fazla 60 karakter")
+        screens[name] = {"file": (path.parent/file).resolve(), "url": url}
+    doc["screens"] = screens
     shots = doc.get("shots")
     require(isinstance(shots, list) and 1 <= len(shots) <= 80, "1–80 sahne gir")
     ids = set()
@@ -220,7 +240,7 @@ def load(path):
         ids.add(name)
         require(text(s.get("title"), 55) and len(s["title"].splitlines()) <= 2 and text(s.get("section"), 32), name+" başlık")
         view = s.get("view") or {}
-        fields(view, "grid code excerpt play solved neighbors cases cards", name+" view")
+        fields(view, "grid code excerpt play solved neighbors cases cards screen", name+" view")
         s["view"] = view
         split = "code" in view and "grid" in view
         s["layout"] = "split" if split else "stage"
@@ -228,8 +248,8 @@ def load(path):
         require(isinstance(lines, list) and len(lines) <= 5 and all(text(x, 45) for x in lines)
                 and (split or lines), name+" için 1–5 madde yaz")
         s["lines"] = lines
-        kinds = [k for k in ("grid", "code", "cases", "cards") if k in view]
-        require(len(kinds) <= (2 if split else 1), name+" view içinde grid, code, cases veya cards alanlarından birini seç")
+        kinds = [k for k in ("grid", "code", "cases", "cards", "screen") if k in view]
+        require(len(kinds) <= (2 if split else 1), name+" view içinde grid, code, cases, cards veya screen alanlarından birini seç")
         if "grid" in view:
             require(view["grid"] in grids, name+f" grid bulunamadı: {view['grid']}")
         if "code" in view:
@@ -273,6 +293,13 @@ def load(path):
                 require(text(card.get("label"), 20) and text(card.get("value"), 14) and
                         ("note" not in card or text(card["note"], 60)), name+" kartında label, value ve kısa note olmalı")
         check_captions(doc, s, name)
+        if "screen" in view:
+            # One recording for the shot, or one per sentence; the same name on adjacent sentences plays on.
+            names = view["screen"]
+            names = [names]*len(s["captions"]) if isinstance(names, str) else names
+            require(isinstance(names, list) and len(names) == len(s["captions"]) and all(n in screens for n in names),
+                    name+" screen için screens içindeki bir ad ya da her cümle için bir ad yaz")
+            s["screen"] = names
         if "beats" in s:
             beats = s["beats"]
             require("play" in view, name+" beats için play gerekli")
@@ -358,6 +385,7 @@ class Design:
         self.footer = opts.get("footer") or FOOTER.get(doc["audio"].get("language", "tr"), FOOTER["tr"])
         self.backs, self.layers, self.times = {}, {}, {}
         self.current = None
+        self.clips, self.shown, self.tmp = {}, None, None
 
     def pt(self, x, y):
         return round(x*self.s), round(y*self.s)
@@ -410,7 +438,7 @@ class Design:
 
     def static(self, shot):
         view = shot["view"]
-        return not ("play" in view or shot.get("focus") or shot["layout"] == "split")
+        return not ("play" in view or "screen" in view or shot.get("focus") or shot["layout"] == "split")
 
     def layout(self, index, shot, caption, visible):
         base = self.backdrop(shot["layout"]).copy()
@@ -473,6 +501,59 @@ class Design:
             self.cases(g, view["cases"], STAGE)
         elif "cards" in view:
             self.cards(g, view["cards"], STAGE)
+        elif "screen" in view:
+            self.screen(image, g, shot, sec)
+
+    # A screen recording in a browser window
+
+    def screen(self, image, g, shot, sec):
+        cues, names = shot["cues"], shot["screen"]
+        k = max((i for i, c in enumerate(cues) if c["start"] <= sec), default=0)
+        first = k
+        while first and names[first-1] == names[k]:
+            first -= 1
+        since = max(0., sec-(cues[first]["start"] if first else 0.))
+        x, y, w, h = PANEL
+        bar = 44
+        g.rounded_rectangle(self.box(x, y, x+w, y+h), round(16*self.s), "#0c1826", "#2b4458", max(1, round(1.5*self.s)))
+        for i, color in enumerate(["#ff6b5f", "#ffc94d", "#3fd17a"]):
+            cx, cy = x+26+i*20, y+bar/2
+            g.ellipse(self.box(cx-6, cy-6, cx+6, cy+6), color)
+        url = self.doc["screens"][names[k]]["url"]
+        if url:
+            g.rounded_rectangle(self.box(x+110, y+9, x+w-110, y+bar-9), round(13*self.s), "#172a3c")
+            self.text(g, x+w/2, y+bar/2+1, url, 19, SOFT, 600, "mm", limit=w-260)
+        box = self.pt(x+6, y+bar), self.pt(w-12, h-bar-6)
+        picture, mask = self.picture(names[k], box[1], since)
+        (bx, by), (bw, bh) = box
+        image.paste(picture, (bx+(bw-picture.width)//2, by+(bh-picture.height)//2), mask)
+
+    def picture(self, name, size, sec):
+        """The frame of a recording at a time since it started, fitted to a size; a picture never changes."""
+        if name not in self.clips:
+            file = self.doc["screens"][name]["file"]
+            require(file.is_file(), f"Ekran kaydı bulunamadı: {file}")
+            if self.tmp is None:
+                self.tmp = tempfile.mkdtemp(prefix="sahne-ekran-")
+                weakref.finalize(self, shutil.rmtree, self.tmp, True)
+            folder = Path(self.tmp)/name
+            folder.mkdir()
+            fit = f"scale={size[0]}:{size[1]}:force_original_aspect_ratio=decrease:flags=lanczos"
+            still = file.suffix.lower() in {".png", ".jpg", ".jpeg"}
+            subprocess.run([ffmpeg(), "-v", "error", "-nostdin", "-i", str(file), "-vf", fit if still else f"fps={self.fps},{fit}",
+                            "-q:v", "2"]+(["-frames:v", "1"] if still else [])+[str(folder/"%05d.jpg")], check=True)
+            frames = sorted(folder.glob("*.jpg"))
+            require(frames, f"Ekran kaydı okunamadı: {file}")
+            with Image.open(frames[0]) as first:
+                mask = Image.new("L", first.size, 0)
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, mask.width-1, mask.height-1], round(10*self.s), 255)
+            self.clips[name] = frames, mask
+        frames, mask = self.clips[name]
+        path = frames[min(len(frames)-1, int(sec*self.fps))]
+        if not self.shown or self.shown[0] != path:
+            with Image.open(path) as im:
+                self.shown = path, im.convert("RGB")
+        return self.shown[1], mask
 
     # Timing of a traversal against the narration
 

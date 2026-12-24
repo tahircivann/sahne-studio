@@ -14,11 +14,20 @@ sources:
   soru: https://leetcode.com/problems/number-of-islands/
   deque: https://docs.python.org/3/library/collections.html#collections.deque
   sinir: https://docs.python.org/3/library/sys.html#sys.setrecursionlimit
+  oyun: https://tahircivann.github.io/ada-avi/
 grids:
   ornek: ["11000", "11000", "00100", "00011"]
   bos: []
   tek-kara: ["1"]
   tek-su: ["0"]
+# Ada Avı oyunundan ekran kayıtları, bu klasörde ekran/ altında. MP4'ler git'e girmez.
+screens:
+  kesif: {file: ekran/kesif.mp4, url: tahircivann.github.io/ada-avi}
+  pilot: {file: ekran/pilot.mp4, url: tahircivann.github.io/ada-avi}
+  dfs: {file: ekran/dfs.mp4, url: tahircivann.github.io/ada-avi}
+  kod: {file: ekran/kod.mp4, url: tahircivann.github.io/ada-avi}
+  zorluk: {file: ekran/zorluk.mp4, url: tahircivann.github.io/ada-avi}
+  ciz: {file: ekran/ciz.mp4, url: tahircivann.github.io/ada-avi}
 code:
   bfs:
     file: num_islands.py
@@ -241,6 +250,21 @@ shots:
       - ["Böylece seen kümesine gerek kalmaz. Ama çağıran kod matrisin değiştiğini görür.", "Böylece siin kümesine gerek kalmaz. Ama çağıran kod matrisin değiştiğini görür."]
       - ["Bu bir yan etki. Bu yüzden önce sor, sonra kararını yüksek sesle açıkla."]
     refs: [soru]
+
+  - id: oyun
+    section: KENDİN DENE
+    title: "Ada Avı\noyunu"
+    lines: ["Pilot modu: BFS ve DFS rotasını uç", "Kod atölyesi: Python, 12–20 test", "Zor seviye: ipucu yok, girdi korunur", "Harita çiz: kendi adalarını kur", "tahircivann.github.io/ada-avi"]
+    view: {screen: [kesif, kesif, pilot, dfs, kod, zorluk, ciz]}
+    captions:
+      - ["Bu soruyu kendin denemek istersen, Ada Avı adında küçük bir oyun hazırladım."]
+      - ["Ekrandaki harita oyunun ilk bölümü, Mercan Koyu. Burada üç ada var."]
+      - ["Pilot modunda rotayı sen uçuyorsun. BFS'te kuyruğa ilk eklenen hücreyi takip edersin.", "Pilot modunda rotayı sen uçuyorsun. Be fe se'de kuyruğa ilk eklenen hücreyi takip edersin."]
+      - ["DFS'e geçersen yığına son eklenen hücre öne çıkar.", "De fe se'ye geçersen yığına son eklenen hücre öne çıkar."]
+      - ["Kod atölyesinde Python çözümünü tarayıcıda yazıp on iki ile yirmi test arasında sınıyorsun.", "Kod atölyesinde Paytın çözümünü tarayıcıda yazıp on iki ile yirmi test arasında sınıyorsun."]
+      - ["Zor seviyede ipucu yok. Fonksiyon bittiğinde girdi matrisi de değişmemiş olmalı."]
+      - ["Harita çiz ile kendi adalarını kurabilirsin. Oyunun linki açıklamada."]
+    refs: [oyun]
 
   - id: ozet
     section: ÖZET

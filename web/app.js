@@ -73,6 +73,8 @@ function validate(obj){
  });
  // The YouTube texts of the finished film this project was made from.
  const pub=obj.publication;
+ // The folder in output/ that keeps the user's own recordings of this project, in takes/.
+ if(typeof obj.folder==='string'&&/^[\w-][\w.-]{0,95}$/.test(obj.folder))b.folder=obj.folder;
  if(pub&&typeof pub==='object')b.publication={title:str(pub.title,100),description:str(pub.description,5000),tags:str(pub.tags,500),comment:str(pub.comment,10000),footer:str(pub.footer,5000)};
  // The MP4 made from exactly this edit: a finished film or the last export.
  const v=obj.video;
@@ -83,7 +85,7 @@ function validate(obj){
 }
 // Changes with any edit to the scenes, sound or look. Long media strings count by length and tail.
 function fingerprint(obj){
- const text=JSON.stringify(obj,(k,v)=>['video','publication','levelled'].includes(k)?undefined:typeof v==='string'&&v.length>256?v.length+':'+v.slice(-64):v);
+ const text=JSON.stringify(obj,(k,v)=>['video','publication','levelled','folder'].includes(k)?undefined:typeof v==='string'&&v.length>256?v.length+':'+v.slice(-64):v);
  let h=2166136261;
  for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}
  return (h>>>0).toString(36)
@@ -302,11 +304,50 @@ attach('picture','imageFile',async f=>{
  scene.pic=data;scene.stock=null;images.set(data,im);thumb(p.scenes.indexOf(scene));sync();frame()
 });
 $('noPic').onclick=()=>{stop();cur().pic='';cur().stock=null;thumb(idx);sync();frame();saveSoon()};
-async function setVoice(s,f){
+async function setVoice(s,f,own=true){
  let url=await asData(f),buf=await decode(url);
  if(buf.duration>59.7)throw Error('Bir sahne için en fazla 59,7 saniyelik kayıt seç.');
  // Generated narration arrives levelled and has the cleanup off. A new recording or file needs it.
- Object.assign(s,{voice:url,inV:0,outV:0,delay:0,cues:[],enhance:true});await fitVoice(s)
+ Object.assign(s,{voice:url,inV:0,outV:0,delay:0,cues:[],enhance:true});await fitVoice(s);
+ if(own)await keepTake(s,f,url)
+}
+// In the browser the whole project is one saved record, so opening another project used to take the
+// recordings with it. The local server also keeps each take as a file in output/<folder>/takes/.
+async function projectFolder(){
+ if(p.folder)return p.folder;
+ const films=await fetch('filmler').then(r=>r.ok?r.json():[]).catch(()=>[]);
+ const film=films.find(f=>(f.name&&f.name===p.title)||(f.heading&&f.heading===p.title)||(p.publication?.title&&f.title===p.publication.title)||
+  (p.video?.src||'').startsWith('output/'+encodeURIComponent(f.id)+'/'));
+ const slug=p.title.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+ return p.folder=film?film.id:'proje-'+(slug||'kayit')+'-'+Math.random().toString(36).slice(2,6)
+}
+async function keepTake(s,f,url){
+ if(!cap.takes||window.pack)return;
+ try{
+  const folder=await projectFolder(),i=p.scenes.indexOf(s);if(i<0)return;
+  const r=await fetch('/kayit/'+encodeURIComponent(folder)+'/'+i,{method:'POST',body:f,
+   headers:{'X-Sahne':'1','Content-Type':f.type||url.slice(5,url.indexOf(';')),'X-Baslik':encodeURIComponent(s.baslik)}});
+  const d=await r.json();if(d.error)throw Error(d.error);
+  saveSoon();toast('Kayıt projeye eklendi • '+d.path)
+ }catch(e){toast('Kayıt klasöre yazılamadı, yalnızca tarayıcıda • '+e.message)}
+}
+// Gives each scene the newest recording kept for it in the project's folder.
+async function restoreTakes(){
+ if(!cap.takes||window.pack||!p.folder)return 0;
+ const rows=await fetch('kayitlar/'+encodeURIComponent(p.folder)).then(r=>r.ok?r.json():[]).catch(()=>[]);
+ let n=0;
+ for(const [i,s] of p.scenes.entries()){
+  const name=s.baslik.slice(0,78),same=rows.filter(r=>r.baslik===name);
+  // The same scene, or a scene of that name if the film was rebuilt with another order.
+  const row=same.filter(r=>r.scene===i).at(-1)||(p.scenes.filter(x=>x.baslik.slice(0,78)===name).length===1?same.at(-1):null);
+  if(!row)continue;
+  try{
+   const r=await fetch('output/'+encodeURIComponent(p.folder)+'/takes/'+row.file);if(!r.ok)throw Error(row.file);
+   const url=await asData(await r.blob()),buf=await decode(url);if(buf.duration>59.7)continue;
+   Object.assign(s,{voice:url,inV:0,outV:0,delay:0,cues:[],enhance:true});await fitVoice(s);n++
+  }catch(e){console.warn('Kayıt açılamadı',e)}
+ }
+ return n
 }
 attach('chooseAudio','voiceFile',f=>setVoice(cur(),f));
 attach('chooseMusic','musicFile',async f=>{let src=await asData(f);await decode(src);p.custom=src;p.music='custom';setup()});
@@ -319,7 +360,7 @@ async function post(path,body,wav=false){
 }
 $('tts').onclick=async()=>{
  stop();const s=cur();$('tts').disabled=true;$('tts').textContent='Ses üretiliyor…';
- try{await setVoice(s,await post('ses',JSON.stringify({text:s.speech||[s.baslik,s.metin].join(' '),lang:s.lang}),true))}catch(e){fail(e)}
+ try{await setVoice(s,await post('ses',JSON.stringify({text:s.speech||[s.baslik,s.metin].join(' '),lang:s.lang}),true),false)}catch(e){fail(e)}
  $('tts').disabled=false;$('tts').textContent='Ses üret'
 };
 const musicPath=()=>p.music==='tema'?'tema.mp3':p.music==='custom'?p.custom:'';

@@ -81,6 +81,8 @@ python -m tools.lesson.film output/dron-01
 
 Film projesi bölümün YouTube başlığını, açıklamasını ve etiketlerini de taşır. Sahne adları YouTube bölüm adlarıdır. Bir sahneye kendi sesini kaydettiğinde **Otomatik ses düzenleme** açılır: kayıt temizlenir ve diğer sahnelerin seviyesine yükseltilir (en fazla +24 dB). Bütün sahneler film çekimiyse ve ilerleme çizgisi veya geçiş eklenmediyse **Dışa aktar** kareleri yeniden çizmez. FFmpeg çekimleri yeni sesle birleştirir. 5 dakikalık 1080p bir bölüm yaklaşık 25 saniyede hazır olur.
 
+Yerel sunucuda kaydettiğin ya da yüklediğin her ses, tarayıcıya ek olarak bölüm klasörüne de yazılır: `output/<bölüm>/takes/sahne-03-20261224-161933.webm`. Hiçbir kayıt silinmez veya üzerine yazılmaz. Liste `takes/kayitlar.json` dosyasındadır. Tarayıcıdaki proje değişse bile **Projede düzenle** filmi açtığında her sahnenin en yeni kaydı geri gelir. Filmi olmayan projelerin kayıtları `output/proje-<ad>-<kod>/takes/` içinde durur. `output/` git'e girmez, kayıtların bilgisayarında kalır.
+
 **Ses → Tüm anlatımı indir · WAV** tüm sahneleri aynı zaman çizelgesiyle tek bir ses dosyasına kaydeder. Studio'nun ayrı müzik kanalını eklemez. Bir kaydın içine önceden karışmış müzik bu işlemde ayrılmaz. Yeni çekimlerde temiz mikrofon kaydını sakla. Otomatik düzenleme kısa sayısal kesintileri yakındaki ses örüntüsünden onarmayı dener. Ham kayıt korunur.
 
 ## YouTube için hazırlık

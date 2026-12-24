@@ -141,14 +141,18 @@ function bindFilm(bootEditor){
  $('editDraft').onclick=async()=>{
   video.pause();
   const project=!localUrl&&data?.project;
-  if(project&&!confirm('Açık proje bu filmin sahneleriyle değişecek. Gerekirse önce Proje → Projeyi indir ile yedek al. Devam edilsin mi?'))return;
+  if(project&&!confirm('Açık proje bu filmin sahneleriyle değişecek. Bu filme kaydettiğin sesler geri gelir; her kayıt output/ altındaki proje klasöründe, takes/ içinde durur. Diğer düzenlemeler için gerekirse önce Proje → Projeyi indir. Devam edilsin mi?'))return;
   switchMode(false);
   if(!editor){editor=true;await bootEditor()}
   if(!project)return;
   try{
    const response=await fetch(project);
    if(!response.ok)throw Error('Film projesi okunamadı.');
-   await load(await response.json());toast('Film sahneleri açıldı • '+p.title)
+   await load(await response.json());
+   // The film's folder keeps the recordings made for its scenes; the newest of each comes back.
+   if(data.id)p.folder=data.id;
+   const mine=await restoreTakes();saveNow();
+   toast(mine?'Film sahneleri açıldı • '+mine+' sahnede kendi kaydın geri geldi':'Film sahneleri açıldı • '+p.title)
   }catch(e){fail(e)}
  };
  $('filmPick').onchange=e=>{original=local[+e.target.value];source(null)};

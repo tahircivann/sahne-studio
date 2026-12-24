@@ -90,7 +90,10 @@ class FilmProjectTest(unittest.TestCase):
                 (folder/"YouTube.html").write_text(episode, encoding="utf-8")
                 if name == "Dron-ı":
                     (folder/"kapak.jpg").write_bytes(b"jpg")
-                videos[name] = json.loads(build(folder).read_text(encoding="utf-8")).get("video")
+                made = json.loads(build(folder).read_text(encoding="utf-8"))
+                videos[name] = made.get("video")
+                # Studio keeps the recordings of a served film in its own folder.
+                self.assertEqual(made.get("folder"), name if made.get("video") else None)
         self.assertEqual(videos["Dron-ı"], {"src": "output/Dron-%C4%B1/bolum.mp4", "filename": "Dron-ı.mp4",
                                            "label": "Bitmiş film", "cover": "output/Dron-%C4%B1/kapak.jpg"})
         self.assertEqual(videos["Dron-2"]["cover"], "")
@@ -164,6 +167,50 @@ class FilmServerTest(unittest.TestCase):
             self.assertEqual(get(path)[0], 404, path)
         status, _, body = get("/filmler")
         self.assertEqual((status, [r["id"] for r in json.loads(body)]), (200, ["Dron-1"]))
+
+    def test_keeps_every_take_in_the_project_folder(self):
+        (self.folder/"film.sahne").write_text(json.dumps({"version": 2, "title": "Dron \"1\" nasıl?", "scenes": []}), encoding="utf-8")
+        self.assertEqual(studio.films()[0]["heading"], "Dron \"1\" nasıl?")
+        server = studio.ThreadingHTTPServer(("127.0.0.1", 0), studio.Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        host = f"127.0.0.1:{server.server_port}"
+
+        def call(method, path, body=None, **headers):
+            con = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+            con.request(method, path, body=body, headers=headers)
+            response = con.getresponse()
+            data = response.read()
+            con.close()
+            return response.status, response.getheader("Content-Type"), data
+
+        def keep(folder, scene, data, kind="audio/webm;codecs=opus", title="Giri%C5%9F"):
+            status, _, body = call("POST", f"/kayit/{folder}/{scene}", data, Origin="http://"+host, Host=host,
+                                   **{"X-Sahne": "1", "Content-Type": kind, "X-Baslik": title})
+            self.assertEqual(status, 200)
+            return json.loads(body)
+
+        first, second = keep("Dron-1", 0, b"\x1aE\xdf\xa3bir"), keep("Dron-1", 0, b"\x1aE\xdf\xa3iki")
+        keep("Dron-1", 1, b"RIFFuc", "audio/wav", "Son")
+        # Every take is kept; none overwrites another.
+        self.assertNotEqual(first["file"], second["file"])
+        self.assertRegex(first["path"], r"^output/Dron-1/takes/sahne-01-\d{8}-\d{6}\.webm$")
+        rows = json.loads(call("GET", "/kayitlar/Dron-1")[2])
+        self.assertEqual([(r["scene"], r["baslik"]) for r in rows], [(0, "Giriş"), (0, "Giriş"), (1, "Son")])
+        self.assertEqual(call("GET", "/output/Dron-1/takes/"+second["file"])[1:], ("audio/webm", b"\x1aE\xdf\xa3iki"))
+        self.assertTrue(rows[2]["file"].endswith(".wav"))
+        # A project without a film gets its own folder. Other names and types are refused.
+        self.assertTrue(keep("proje-yeni-ab12", 2, b"OggS", "audio/ogg")["file"].endswith(".ogg"))
+        self.assertTrue((self.out/"proje-yeni-ab12"/"takes").is_dir())
+        for folder, kind in [("yok", "audio/webm"), ("..", "audio/webm"), ("Dron-1", "text/html"), ("Proje-X", "audio/webm")]:
+            self.assertIn("error", keep(folder, 0, b"x", kind))
+        self.assertIn("error", keep("Dron-1", 80, b"x"))
+        self.assertFalse((self.out/"yok").exists())
+        self.assertEqual(call("POST", "/kayit/Dron-1/0", b"x", Host=host, **{"X-Sahne": "1"})[0], 403)
+        for path in ["/output/Dron-1/takes/kayitlar.json", "/output/Dron-1/takes/../bolum.mp4", "/output/Dron-1/takes/x.webm"]:
+            self.assertEqual(call("GET", path)[0], 404, path)
+        self.assertEqual(json.loads(call("GET", "/kayitlar/yok")[2]), [])
 
 
 if __name__ == "__main__":

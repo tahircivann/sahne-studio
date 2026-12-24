@@ -162,12 +162,51 @@ def films():
         except (OSError,IndexError,KeyError,TypeError,ValueError):continue
         url='output/'+quote(entry.name)+'/'
         link=lambda name:url+name if (folder/name).is_file() else ''
-        rows.append(dict({k:str(info.get(k) or '') for k in ('description','tags','comment','footer','name')},
+        rows.append(dict({k:str(info.get(k) or '') for k in ('description','tags','comment','footer','name')},heading=heading(folder),
             id=entry.name,title=str(info.get('title') or entry.name),label=str(info.get('label') or 'Yerel çıktı')+' · '+entry.name,
             scenes=scenes,duration=duration,video=url+'bolum.mp4',filename=entry.name+'.mp4',cover=link('kapak.jpg'),
             srt=link('altyazi.srt'),sound=link('anlatim.wav'),sheet=link('plan.jpg'),project=link('film.sahne'),
             time=(folder/'bolum.mp4').stat().st_mtime))
     return sorted(rows,key=lambda row:-row['time'])
+def heading(folder):
+    """The title of the film's editable project, from the first bytes of its large film.sahne."""
+    try:
+        with (folder/'film.sahne').open('rb') as f:head=f.read(2048).decode('utf-8','ignore')
+        found=re.search(r'"title":\s*("(?:[^"\\]|\\.)*")',head)
+        return str(json.loads(found.group(1)))[:100] if found else ''
+    except (OSError,ValueError):return ''
+
+# The user's own recordings. Each take is also kept as a file in the project's folder, so replacing
+# the project in the browser does not lose it, and opening the film again brings the newest back.
+TAKE_TYPES={'audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/mpeg':'mp3','audio/mp3':'mp3',
+    'audio/wav':'wav','audio/x-wav':'wav','audio/wave':'wav','audio/vnd.wave':'wav','audio/flac':'flac','audio/x-flac':'flac','audio/aac':'aac'}
+TAKE_FILE=re.compile(r'sahne-\d{2}-\d{8}-\d{6}(-\d{1,3})?\.(webm|ogg|m4a|mp3|wav|flac|aac)')
+take_lock=threading.Lock()
+def takes(name):
+    folder=film_folder(name)
+    if not folder:return []
+    try:rows=json.loads((folder/'takes'/'kayitlar.json').read_text(encoding='utf-8'))
+    except (OSError,ValueError):return []
+    return [r for r in rows if isinstance(r,dict) and isinstance(r.get('scene'),int) and isinstance(r.get('baslik'),str)
+            and TAKE_FILE.fullmatch(str(r.get('file',''))) and (folder/'takes'/r['file']).is_file()] if isinstance(rows,list) else []
+def keep_take(name,scene,title,kind,data):
+    ext=TAKE_TYPES.get(kind.split(';')[0].strip().lower())
+    if not ext:raise ValueError('Bu ses türü projeye kaydedilemiyor.')
+    if not 0<=scene<80:raise ValueError('Sahne numarası hatalı.')
+    if not 0<len(data)<=40000000:raise ValueError('Kayıt boş ya da çok büyük.')
+    # A film's own folder, or a folder for a project that has no film yet.
+    if not film_folder(name) and re.fullmatch(r'proje-[a-z0-9-]{1,60}',name):(OUT/name).mkdir(exist_ok=True)
+    folder=film_folder(name)
+    if not folder:raise ValueError('Proje klasörü bulunamadı.')
+    with take_lock:
+        d=folder/'takes';d.mkdir(exist_ok=True)
+        stamp=time.strftime('%Y%m%d-%H%M%S');file=f'sahne-{scene+1:02d}-{stamp}.{ext}';n=1
+        while (d/file).exists():n+=1;file=f'sahne-{scene+1:02d}-{stamp}-{n}.{ext}'
+        part=d/(file+'.part');part.write_bytes(data);part.replace(d/file)
+        rows=takes(name)+[{'scene':scene,'baslik':title[:78],'file':file,'time':round(time.time())}]
+        part=d/'kayitlar.json.part';part.write_text(json.dumps(rows,ensure_ascii=False,indent=1),encoding='utf-8')
+        part.replace(d/'kayitlar.json')
+    return {'file':file,'path':f'output/{folder.name}/takes/{file}'}
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*a):pass
@@ -190,18 +229,22 @@ class Handler(BaseHTTPRequestHandler):
             config=LOCAL_YAML if LOCAL_YAML.is_file() else WEB/'studio.yaml'
             if config.stat().st_size>4500000:return self.send_error(413)
             return self.send(config.read_bytes(),'text/plain;charset=utf-8')
-        if k=='status':return self.send({'tts':CAN_TTS or voice_assets.available(),'piper':CAN_TTS,'espeak':voice_assets.available(),'whisper':assistant_local.installed(),'mp4':bool(FF)})
+        if k=='status':return self.send({'tts':CAN_TTS or voice_assets.available(),'piper':CAN_TTS,'espeak':voice_assets.available(),'whisper':assistant_local.installed(),'mp4':bool(FF),'takes':True})
         if k=='filmler':return self.send(films())
+        if k.startswith('kayitlar/'):return self.send(takes(unquote(k[9:])))
         if k.startswith('output/'):
             parts=k.split('/')
             folder=len(parts)==3 and parts[2] in FILM_FILES and film_folder(unquote(parts[1]))
+            if len(parts)==4 and parts[2]=='takes' and TAKE_FILE.fullmatch(parts[3]):
+                folder=film_folder(unquote(parts[1]));parts=[parts[0],parts[1],'takes/'+parts[3]]
             if not folder:return self.send_error(404)
             p=folder/parts[2]
         elif re.fullmatch('Sahne-[0-9]{8}-[0-9]{6}-[a-f0-9]{5}[.]mp4',k):p=OUT/k
         elif k in {'film.js','esp32-yayin.json','yayin.html','esp32-preview.jpg','ESP32-Dron.mp4','ESP32-Kapak.jpg','ESP32-TR.srt','esp32.json','jsyaml.js','recipe.js','workshop.js','jsyaml.LICENSE.txt','studio.yaml','meshio.js','research.js','stock.js','producer.js','motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
         else:return self.send_error(404)
         if not p.is_file():return self.send_error(404)
-        self.send_file(p,{'js':'text/javascript','ttf':'font/ttf','mp3':'audio/mpeg','sahne':'application/json'}.get(p.suffix[1:]) or mimetypes.guess_type(p.name)[0] or 'application/octet-stream')
+        self.send_file(p,{'js':'text/javascript','ttf':'font/ttf','mp3':'audio/mpeg','sahne':'application/json','webm':'audio/webm',
+            'ogg':'audio/ogg','m4a':'audio/mp4','flac':'audio/flac','aac':'audio/aac','wav':'audio/wav'}.get(p.suffix[1:]) or mimetypes.guess_type(p.name)[0] or 'application/octet-stream')
     def send_file(self,p,typ):
         # Browsers seek in video with byte ranges. Serve one range or the whole file.
         size=p.stat().st_size;start,end=0,size-1
@@ -249,6 +292,7 @@ class Handler(BaseHTTPRequestHandler):
             if cmd=='film':return self.send(film_job(int(parts[0]),b,int(parts[1]),int(parts[2])))
             if cmd=='klip':return self.send(clip(parts[0],int(parts[1]),int(parts[2]),b))
             if cmd=='birlestir':return self.send(join(parts[0]))
+            if cmd=='kayit':return self.send(keep_take(unquote(parts[0]),int(parts[1]),unquote(self.headers.get('X-Baslik','')),self.headers.get('Content-Type',''),b))
             if cmd=='iptal':
                 with lock:clear(parts[0])
                 return self.send({})

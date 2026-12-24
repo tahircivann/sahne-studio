@@ -1,5 +1,6 @@
 import copy
 import random
+import subprocess
 import tempfile
 import unittest
 from collections import deque
@@ -7,6 +8,7 @@ from pathlib import Path
 
 try:
     import numpy as np  # noqa: F401
+    from PIL import Image
     import yaml
 except ImportError as exc:
     raise unittest.SkipTest("tools/lesson/requirements.txt gerekli") from exc
@@ -36,6 +38,18 @@ class CodingTests(unittest.TestCase):
         random.seed(7)
         self.grids = GRIDS + [["".join(random.choice("01") for _ in range(c)) for _ in range(r)]
                               for r, c in [(5, 7), (8, 8), (12, 16), (3, 1), (1, 9)]]
+
+    def screens(self, doc):
+        """Point the episode's recordings at small test files: red video for most, a blue picture for kod."""
+        from tools.lesson.audio import ffmpeg
+        clip, still = self.tmp/"kirmizi.mp4", self.tmp/"mavi.png"
+        if not clip.exists():
+            subprocess.run([ffmpeg(), "-v", "error", "-nostdin", "-f", "lavfi", "-i", "color=c=red:size=320x200:rate=30",
+                            "-t", "1", "-pix_fmt", "yuv420p", str(clip)], check=True)
+            Image.new("RGB", (300, 300), (0, 0, 255)).save(still)
+        for name, spec in doc["screens"].items():
+            spec["file"] = still if name == "kod" else clip
+        return doc
 
     def write(self, doc, name="bolum.yaml"):
         path = self.tmp/name
@@ -105,6 +119,10 @@ class CodingTests(unittest.TestCase):
         rows = coding.describe(doc)
         self.assertTrue(rows[0].startswith("Olaylar • ilk-ada • 10 olay"))
         self.assertEqual(len(rows), 2+10+28)
+        # The game shot shows one recording per sentence, files resolved beside bolum.yaml.
+        self.assertEqual(shots["oyun"]["screen"], ["kesif", "kesif", "pilot", "dfs", "kod", "zorluk", "ciz"])
+        self.assertEqual(doc["screens"]["kod"]["file"], EPISODE.parent/"ekran"/"kod.mp4")
+        self.assertEqual(doc["screens"]["kod"]["url"], "tahircivann.github.io/ada-avi")
         marks = doc["code"]["bfs"]["marks"]
         lines = doc["code"]["bfs"]["lines"]
         self.assertIn("popleft", lines[marks["pop"][0][0]-1])
@@ -131,6 +149,35 @@ class CodingTests(unittest.TestCase):
         broken(lambda d: d["shots"][shots["giris"]]["view"].update(cards=[{"label": "x", "value": "1"}]), "birini seç")
         broken(lambda d: d["shots"][shots["fikir"]].update(lines=[]), "madde")
         broken(lambda d: d.update(kind="ders"), "kind: kod")
+        broken(lambda d: d["shots"][shots["oyun"]]["view"].update(screen=["kesif", "pilot"]), "screen için")
+        broken(lambda d: d["shots"][shots["oyun"]]["view"].update(screen="yok"), "screen için")
+        broken(lambda d: d["shots"][shots["oyun"]]["view"].update(grid="ornek"), "birini seç")
+        broken(lambda d: d["screens"].update(kesif={"file": "ekran/kesif.gif"}), "ekran kesif")
+        broken(lambda d: d["screens"].update(kesif={"file": "ekran/kesif.mp4", "url": "x"*61}), "60 karakter")
+
+    def test_screen_recordings_play_per_sentence(self):
+        doc = self.screens(coding.load(EPISODE))
+        doc["audio"]["mode"] = "silent"
+        doc["render"]["height"] = 720
+        out = self.tmp/"cikti"
+        out.mkdir()
+        plan(doc, EPISODE.parent, out)
+        i = next(i for i, s in enumerate(doc["shots"]) if s["id"] == "oyun")
+        shot, design, fps = doc["shots"][i], coding.Design(doc), doc["render"]["fps"]
+        middle = design.pt(762+1076/2, 125+(44+766)/2)
+
+        def color(sec):
+            return design.frame(i, int(sec*fps)).getpixel(middle)
+        cues = shot["cues"]
+        red, blue = color(.5), color((cues[4]["start"]+cues[4]["end"])/2)
+        self.assertTrue(red[0] > 200 and red[2] < 60, red)
+        self.assertTrue(blue[2] > 200 and blue[0] < 60, blue)
+        # A recording shorter than its sentences holds its last frame.
+        self.assertTrue(color(cues[1]["end"]-.1)[0] > 200)
+        self.assertNotIn("Ekran", "".join(coding.describe(doc)))
+        doc["screens"]["ciz"]["file"] = self.tmp/"yok.mp4"
+        with self.assertRaisesRegex(ValueError, "Ekran kaydı bulunamadı"):
+            coding.Design(doc).frame(i, int(cues[-1]["start"]*fps)+1)
 
     def test_detects_coding_episodes(self):
         self.assertTrue(coding.is_coding(EPISODE))
@@ -147,7 +194,7 @@ class CodingTests(unittest.TestCase):
         self.assertEqual(coding.tokens(["print((1"])[0][3], "name")
 
     def test_preview_files_and_frames(self):
-        doc = coding.load(EPISODE)
+        doc = self.screens(coding.load(EPISODE))
         doc["audio"]["mode"] = "silent"
         doc["render"]["height"] = 720
         out = self.tmp/"cikti"
