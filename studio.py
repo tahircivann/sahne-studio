@@ -144,6 +144,8 @@ def join(job):
 # Finished lessons from tools/lesson. Only these files of a direct output/ subfolder are served.
 FILM_FILES={'bolum.mp4','kapak.jpg','plan.jpg','altyazi.srt','anlatim.wav','film.sahne'}
 EPISODE='<script id="episode" type="application/json">'
+# Vertical Shorts cut from a lesson, in its shorts/ folder (tools/lesson/shorts.py).
+SHORT=re.compile(r'\d{2}-[a-z0-9_-]{1,40}\.mp4')
 def film_folder(name):
     if not re.fullmatch(r'[\w-][\w.-]{0,95}',name):return None
     try:folder=(OUT/name).resolve(strict=True)
@@ -162,10 +164,15 @@ def films():
         except (OSError,IndexError,KeyError,TypeError,ValueError):continue
         url='output/'+quote(entry.name)+'/'
         link=lambda name:url+name if (folder/name).is_file() else ''
+        shorts=[dict(title=str(s.get('title') or '')[:100],description=str(s.get('description') or '')[:5000],
+                     duration=float(s.get('duration') or 0),video=url+'shorts/'+s['file'][7:],filename=entry.name+'-'+s['file'][7:],
+                     voice=s.get('voice') if s.get('voice') in ('own','mixed') else '')
+                for s in (info.get('shorts') or []) if isinstance(s,dict) and str(s.get('file','')).startswith('shorts/')
+                and SHORT.fullmatch(str(s['file'])[7:]) and (folder/'shorts'/s['file'][7:]).is_file()]
         rows.append(dict({k:str(info.get(k) or '') for k in ('description','tags','comment','footer','name')},heading=heading(folder),
             id=entry.name,title=str(info.get('title') or entry.name),label=str(info.get('label') or 'Yerel çıktı')+' · '+entry.name,
             scenes=scenes,duration=duration,video=url+'bolum.mp4',filename=entry.name+'.mp4',cover=link('kapak.jpg'),
-            srt=link('altyazi.srt'),sound=link('anlatim.wav'),sheet=link('plan.jpg'),project=link('film.sahne'),
+            srt=link('altyazi.srt'),sound=link('anlatim.wav'),sheet=link('plan.jpg'),project=link('film.sahne'),shorts=shorts,
             time=(folder/'bolum.mp4').stat().st_mtime))
     return sorted(rows,key=lambda row:-row['time'])
 def heading(folder):
@@ -237,8 +244,12 @@ class Handler(BaseHTTPRequestHandler):
             folder=len(parts)==3 and parts[2] in FILM_FILES and film_folder(unquote(parts[1]))
             if len(parts)==4 and parts[2]=='takes' and TAKE_FILE.fullmatch(parts[3]):
                 folder=film_folder(unquote(parts[1]));parts=[parts[0],parts[1],'takes/'+parts[3]]
+            if len(parts)==4 and parts[2]=='shorts' and SHORT.fullmatch(parts[3]):
+                folder=film_folder(unquote(parts[1]));parts=[parts[0],parts[1],'shorts/'+parts[3]]
             if not folder:return self.send_error(404)
             p=folder/parts[2]
+            # A link inside the film folder must not lead out of it.
+            if not p.resolve().is_relative_to(folder):return self.send_error(404)
         elif re.fullmatch('Sahne-[0-9]{8}-[0-9]{6}-[a-f0-9]{5}[.]mp4',k):p=OUT/k
         elif k in {'film.js','esp32-yayin.json','yayin.html','esp32-preview.jpg','ESP32-Dron.mp4','ESP32-Kapak.jpg','ESP32-TR.srt','esp32.json','jsyaml.js','recipe.js','workshop.js','jsyaml.LICENSE.txt','studio.yaml','meshio.js','research.js','stock.js','producer.js','motion.js','audio.js','record.js','polka.js','lessons.js','workspace.js','polski.json','blender.sahne','style.css','index.html','app.js','model.js','engine.js','land.json','tema.mp3','manrope.ttf','OFL.txt'}:p=WEB/k
         else:return self.send_error(404)

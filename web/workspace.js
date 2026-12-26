@@ -205,6 +205,9 @@ function bindPublication(){
    if(texts?.title)project.title=texts.title;
    if(!texts&&p.title.startsWith('ESP32')&&p.scenes.length===example.scenes.length)texts=example;
    if(texts)Object.assign(project,{description:texts.description,tags:texts.tags,comment:texts.comment,footer:texts.footer});
+   // The Shorts are cut from the finished film this project came from.
+   const film=list.find(f=>f.id&&f.id===p.folder)||made;
+   if(film?.shorts?.length)project.shorts=film.shorts;
    // Offer the project's MP4 only while it still matches the edit it was made from.
    const own=p.video&&p.video.sig===projectSig()?p.video:null;
    if(own)Object.assign(project,{video:own.src,filename:own.filename,cover:own.cover,label:'Açık proje · '+own.label});

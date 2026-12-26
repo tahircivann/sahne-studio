@@ -89,6 +89,29 @@ Yerel sunucuda kaydettiğin ya da yüklediğin her ses, tarayıcıya ek olarak b
 
 Tam video üretildiğinde `YouTube.html` dosyasını çıktı klasöründen aç. Yerel Studio'da aynı sayfa **YouTube → Bitmiş film** sekmesinde açılır. Oradaki **MP4 indir** filmi klasör adıyla indirir, örneğin `dron-01.mp4`. İstersen bölümün yanına [yayin.yaml](../examples/esp32/yayin.yaml) ekleyerek başlık, açıklama, etiketler, sabit yorum, kaynak adları ve bölüm adlarını tanımla. Sahne isimleri ve süreleri yeni çizimden alınır. `reference` yalnızca yayımlanmış örnek videonun karelerini belirtir. Yeni videoların zamanlarını etkilemez.
 
+### Shorts
+
+`yayin.yaml` içine `shorts` listesi eklersen bölümle birlikte dikey Shorts videoları da üretilir. Her Short, bölümdeki art arda gelen tam sahnelerden oluşur ve en fazla 180 saniye olabilir.
+
+```yaml
+shorts:
+  - shots: [giris, komsu]          # bölümdeki sırayla, art arda
+    title: "Number of Islands: Bu matriste kaç ada var?"   # en fazla 100 karakter
+    hook: "Bu matriste\nkaç ada var?"   # üstteki büyük yazı, en fazla 2 satır
+    description: Hangi hücreler aynı adadır?   # sonuna #Shorts ve hashtags eklenir
+    cta: "Tam çözüm: Number of Islands"   # alttaki çağrı; boş bırakılabilir
+```
+
+Videolar 1080 × 1920 boyutunda üretilir. Üstte hook ve sahne adı, ortada sahnenin görüntüsü, altta büyük altyazılar yer alır. Ses bölümden alınır. Dosyalar `output/<klasör>/shorts/01-giris.mp4` gibi adlarla kaydedilir. **YouTube → Bitmiş film** sekmesinde ve bu filmden açılan projede her Short için önizleme, **MP4 indir**, başlık ve açıklama kopyalama bulunur. YouTube Studio'da her birini ayrı video olarak yükle. Video 3 dakikadan kısa ve dikey olduğu için Shorts olarak görünür.
+
+Studio'da sahneleri kendi sesinle kaydettiysen Shorts da senin sesini kullanır. Her sahne için `output/<klasör>/takes/` içindeki en yeni kayıt alınır. Studio filmi projede açarken de aynı kaydı seçer. Kayıt Studio'daki gibi temizlenir ve ses seviyesi bölümün anlatımına eşitlenir. Sahne kaydın kadar sürer; kayıt görüntüden uzunsa son kare bekler. Altyazılar senin okumana göre yeniden zamanlanır: kaydın aynı cümlelerin Voicebox okumasıyla (`anlatim.wav`) ses özelliklerinden hizalanır ve her cümle geçişi en yakın duraklamaya oturtulur. Bu işlem yereldir ve internet gerekmez. Kayıt olmayan sahnelerde bölümün sesi kalır. YouTube penceresinde kendi sesinle üretilen Shorts **Kendi sesin** etiketiyle görünür.
+
+Bitmiş bir klasörün Shorts videolarını bölümü yeniden çizmeden üretmek için (yeni kayıt aldıktan sonra da bunu çalıştır):
+
+```bash
+python -m tools.lesson.shorts examples/kodlama/ada-sayisi/bolum.yaml output/ada-sayisi
+```
+
 Sayfada video değiştiğinde yeni süreye uygun `bolumler.txt` dosyasını açabilirsin. Her satırda dakika ve saniyeden sonra bir boşluk ve bölüm adı olmalı. Açıklamayı kopyalarken en az 10 saniyelik bölümler kullanılır. Değişiklikleri saklamak için metinleri indir. YouTube hesabına bağlantı veya otomatik yükleme yapılmaz.
 
 Kaynak koddan Pages sürümünü hazırlamak için `python -m tools.lesson.publish`, ardından `python tools/portable.py` çalıştır. `dist/yayin.html` ve `Sahne-3D.html` (adı `index.html` olacak) ile aynı dizine genel sesli `ESP32-Dron.mp4`, `ESP32-Kapak.jpg` ve `ESP32-TR.srt` koy. Tek başına editör HTML'si 3D videoyu içermez. Yerel sunucuda aynı üç dosya `web/` altından okunabilir.

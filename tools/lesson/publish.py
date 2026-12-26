@@ -12,7 +12,7 @@ MARKER = '<script id="episode" type="application/json">{}</script>'
 def metadata(doc, folder, *, reference=False):
     path = folder / "yayin.yaml"
     opts = read(path) if path.is_file() else {}
-    fields(opts, "title description tags hashtags comment sources chapters reference", "Yayın")
+    fields(opts, "title description tags hashtags comment sources chapters reference shorts", "Yayın")
     for key in ["tags", "hashtags"]:
         items = opts.get(key, [])
         require(isinstance(items, list) and all(text(t, 100) for t in items), key + " liste olmalı.")
@@ -39,8 +39,12 @@ def metadata(doc, folder, *, reference=False):
     if refs:
         footer = "Kaynaklar\n" + "\n".join(f"{label} • {doc['sources'][k]}" for k, label in refs.items())
     tags = " ".join("#" + t.lstrip("#") for t in opts.get("hashtags", []))
-    return dict(title=title, description=desc, tags=", ".join(opts.get("tags", [])), comment=comment,
+    data = dict(title=title, description=desc, tags=", ".join(opts.get("tags", [])), comment=comment,
                 footer="\n\n".join(filter(None, [footer, tags])), scenes=scenes, duration=frames[-1] / fps)
+    if opts.get("shorts") and not reference:
+        from .shorts import check
+        data["shorts"] = check(opts["shorts"], doc, fps, frames[:-1], frames[-1], opts.get("hashtags", []))
+    return data
 
 
 def page(data):

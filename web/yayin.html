@@ -30,6 +30,11 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#080b10;object-fit:c
 textarea{width:100%;display:block;resize:vertical;margin-top:8px;padding:11px 13px;line-height:1.53;font-size:14px;font-family:inherit;border:1px solid var(--line);border-radius:8px;background:#0f141c;color:var(--ink)}
 textarea:focus{border-color:var(--mint)}.warn,#warning{color:#ffd098}#warning{margin-top:10px}#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--mint);color:#08241b;border-radius:10px;font-weight:650;font-size:14px;padding:11px 18px;box-shadow:0 4px 20px #0007;width:max-content;max-width:92vw}
 #notice:empty{display:none}.check{display:flex;gap:8px;align-items:flex-start;color:var(--dim);font-size:13px;margin-top:12px}input{accent-color:var(--mint)}.instructions{margin-top:14px;line-height:1.7}#chaptersHint{margin-top:9px}
+#shorts{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(15px,1.7vw,24px)}
+#shortList{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:14px}
+.short{display:grid;grid-template-columns:132px 1fr;gap:14px;background:#11161e;border:1px solid var(--line);border-radius:12px;padding:12px}
+.short video{aspect-ratio:9/16;border-radius:8px}.short .actions{margin:8px 0 0}.short textarea{margin-top:6px;font-size:13px}.short .field+.field{margin-top:8px}
+.short b{font-size:12px;color:var(--mint);font-weight:750}
 @media(max-width:850px){main{grid-template-columns:1fr}#list{max-height:156px}header{padding-block:13px;gap:14px}.logo span{font-size:13px}.actions{gap:6px}main{padding-top:18px}}
 @media(max-width:440px){header .row{width:100%}header .row>*{flex:1;text-align:center}a,button{font-size:12px;padding:8px}#source{min-width:115px}#desc{height:245px}#tags{height:110px}}
 </style>
@@ -69,6 +74,10 @@ textarea:focus{border-color:var(--mint)}.warn,#warning{color:#ffd098}#warning{ma
 <div class="field"><div class="row"><label for="tags">Etiketler</label><small></small><button class="copy" data-copy="tags">Kopyala</button></div><textarea id="tags" rows="3" placeholder="Virgülle ayır"></textarea></div>
 <div class="field"><div class="row"><label for="comment">Sabit yorum</label><small></small><button class="copy" data-copy="comment">Kopyala</button></div><textarea id="comment" rows="3"></textarea></div>
 </div>
+</section>
+<section id="shorts" hidden>
+<div class="row"><h2 id="shortCount">Shorts</h2><span class="small">Dikey 1080 × 1920. YouTube Studio’da her birini ayrı video olarak yükle.</span></div>
+<div id="shortList"></div>
 </section>
 </main>
 <div id="notice" role="status" aria-live="polite"></div>
@@ -237,6 +246,29 @@ $('save').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
   a.download='YouTube.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 };
+// Vertical Shorts cut from the film: a preview, the file and their own texts.
+function shorts(rows){
+  $('shorts').hidden=!rows.length;$('shortCount').textContent=rows.length+' Short';
+  $('shortList').replaceChildren(...rows.map((s,i)=>{
+    const card=document.createElement('div'),player=document.createElement('video'),side=document.createElement('div');
+    card.className='short';player.controls=true;player.preload='metadata';player.playsInline=true;player.src=s.video||s.file;
+    const head=document.createElement('b');head.textContent=[String(i+1).padStart(2,'0'),clock(s.duration||0),{own:'Kendi sesin',mixed:'Kısmen kendi sesin'}[s.voice]].filter(Boolean).join(' · ');
+    side.append(head);
+    for(const [label,key,rows] of [['Başlık','title',2],['Açıklama','description',4]]){
+      const field=document.createElement('div'),row=document.createElement('div'),name=document.createElement('label'),count=document.createElement('small'),button=document.createElement('button'),box=document.createElement('textarea');
+      field.className='field';row.className='row';button.className='copy';button.textContent='Kopyala';box.rows=rows;box.value=s[key]||'';
+      const id='short'+i+key;box.id=id;name.htmlFor=id;name.textContent=label;
+      const max=key==='title'?100:5000,tally=()=>{count.textContent=box.value.length+' / '+max;count.classList.toggle('warn',box.value.length>max)};
+      box.oninput=tally;tally();button.onclick=()=>copy(box.value);
+      row.append(name,count,button);field.append(row,box);side.append(field)
+    }
+    const actions=document.createElement('div'),get=document.createElement('a');
+    actions.className='actions';get.textContent='MP4 indir';get.href=s.video||s.file;get.download=s.filename||(s.file||'').split('/').pop();
+    actions.append(get);side.append(actions);
+    card.append(player,side);return card
+  }))
+}
+shorts(Array.isArray(data.shorts)?data.shorts:[]);
 load(null);
 </script>
 </body>

@@ -113,6 +113,10 @@ def main():
         movie(design,out)
         from .publish import write_page
         publication = write_page(doc, args.recipe.parent, out)
+        if publication.get("shorts"):
+            from .shorts import build as shorts, finish, prepare
+            shorts(doc, out, prepare(doc, publication))
+            finish(out, publication)
         from .film import build as film_project
         film_project(out)
         if args.studio:

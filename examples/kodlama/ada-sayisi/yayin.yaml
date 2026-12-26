@@ -30,3 +30,30 @@ chapters:
   yerinde: "Girdiyi değiştirmek: önce sor"
   oyun: "Kendin dene: Ada Avı oyunu"
   ozet: Özet
+# Dikey 1080 × 1920 kısa videolar. Her biri bölümün art arda sahnelerinden kesilir; #Shorts ve hashtags eklenir.
+shorts:
+  - shots: [giris, komsu]
+    title: "Number of Islands: Bu matriste kaç ada var? | LeetCode 200"
+    hook: "Bu matriste\nkaç ada var?"
+    description: "Number of Islands (LeetCode 200): '1' kara, '0' su. Yalnızca yukarı, aşağı, sağ ve sol komşular bağlı; çapraz sayılmaz. Tam çözüm kanalda."
+    cta: "Tam çözüm: Number of Islands"
+  - shots: [fikir, ilk-ada]
+    title: "BFS ile ada sayma: tara, bul, işaretle | Number of Islands"
+    hook: "BFS ile\nada sayma"
+    description: "Her hücreyi tara, görülmemiş her kara yeni bir ada. BFS ile adanın tamamını işaretle ve hücreyi kuyruğa eklerken işaretle."
+    cta: "Tam çözüm: Number of Islands"
+  - shots: [ozyineleme]
+    title: "Python'da özyineleme sınırı: 1000 | DFS neden çöker?"
+    hook: "Özyineleme\nsınırı: 1000"
+    description: "Özyinelemeli DFS uzun bir adada Python'un varsayılan 1000 çağrılık sınırını aşabilir. Çözüm: açık bir yığınla iterative DFS."
+    cta: "Tam çözüm: Number of Islands"
+  - shots: [yerinde]
+    title: "Girdi matrisini değiştirmek serbest mi? Önce sor | Kodlama Mülakatı"
+    hook: "Girdiyi değiştirmeden\nönce sor"
+    description: "'1'leri '0' yaparak seen kümesinden kurtulabilirsin. Ama bu bir yan etki: mülakatçıya sor, kararını yüksek sesle açıkla."
+    cta: "Tam çözüm: Number of Islands"
+  - shots: [oyun]
+    title: "BFS ve DFS'i oynayarak öğren: Ada Avı"
+    hook: "BFS'i oynayarak\nöğren"
+    description: "Ada Avı: pilot modunda BFS ve DFS rotasını uç, Python çözümünü tarayıcıda 12–20 testle sına. Oyun: https://tahircivann.github.io/ada-avi/"
+    cta: "tahircivann.github.io/ada-avi"

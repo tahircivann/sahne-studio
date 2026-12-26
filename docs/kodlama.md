@@ -100,7 +100,7 @@ shots:
 4. Sahneleri ve cümleleri yaz.
 5. `--check` çıktısındaki olay listesine bakıp `beats` sayılarını cümlelere dağıt.
 6. `--preview` ile `plan.jpg` dosyasını kontrol et.
-7. `yayin.yaml` içinde YouTube başlığını, açıklamasını ve bölüm adlarını güncelle.
+7. `yayin.yaml` içinde YouTube başlığını, açıklamasını, bölüm adlarını ve `shorts` listesini güncelle. Shorts alanları [3d-ders.md](3d-ders.md#shorts) içinde anlatılıyor.
 
 Şimdilik animasyon 0/1 grid üzerinde BFS ve iterative DFS gezinmesini oynatır. Kod, kart ve örnek sahneleri her soru türünde kullanılabilir. Dizi, iki işaretçi, ağaç ve dinamik programlama soruları için animasyonlu görünümler sonraki adımda eklenecek.
 
