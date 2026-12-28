@@ -1,0 +1,155 @@
+id: ai-002
+title: Kodlama Bitiyor mu? Yapay Zekâ Çağında Yazılımcının Geleceği
+series: SAHNE  /  TEKNOLOJİ
+episode: '02'
+sources:
+  - https://www.instagram.com/reel/Dhew7xKP8bJ/
+  - https://code.visualstudio.com/docs/agents/run/agents-window
+  - https://code.visualstudio.com/docs/agents/guides/parallel-agent-tasks
+# Anahtarlar ses kaydının kalıcı kimliğidir. Sıralamayı değiştirirken koruyun.
+# Kayıtlı cümlelerin süresi otomatik hesaplanır. Süreler saniye cinsinden.
+lead: 0.12
+tail: 0.28
+scenes:
+  - art: orbit
+    duration: 12
+    label: Büyük soru
+    title: Kodlama|bitiyor mu?
+    lines:
+      a1: Bugün yazılım öğrenmeye başlasaydın hâlâ Python veya JavaScript öğrenir miydin?
+      a2: Peki ya birkaç yıl sonra kod yazmak için sadece konuşmak yeterli olsaydı?
+  - art: morph
+    duration: 16
+    label: Dönüşüm
+    title: Yazılımcının|işi değişiyor.
+    lines:
+      b1: Yazılım dünyasında giderek daha fazla tartışılan bir konu var.
+      b2: Yapay zekâ hayatımıza girdikçe kod yazma becerisinin önemi azalıyor mu?
+      b3: Gelecekte yazılımcılar hangi becerilere ihtiyaç duyacak?
+  - art: chip
+    duration: 18
+    label: Bir adım geriye
+    title: Makinenin|dilinde
+    lines:
+      c1: Bu değişimi anlayabilmek için biraz geçmişe gidelim.
+      c2: İlk bilgisayarlarda programcılar donanımın nasıl çalıştığını çok yakından bilmek zorundaydı.
+      c3: İşlemcinin iki sayıyı toplaması için bile hangi verinin nereye gideceğini tek tek tarif ediyorlardı.
+      c4: Ekrandaki üç komut, beşle üçü topluyor.
+  - art: layers
+    duration: 18
+    label: Soyutlama
+    title: Bir katman|yukarı
+    lines:
+      d1: Zamanla daha yüksek seviyeli programlama dilleri ortaya çıktı.
+      d2: C, Java, Python ve JavaScript gibi dillerle birlikte yazılım geliştirmek daha erişilebilir hâle geldi.
+      d3: Bugün işlemcinin bütün ayrıntılarını bilmeden de karmaşık uygulamalar geliştirebiliyoruz.
+  - art: speech
+    duration: 19
+    label: Yeni bir arayüz
+    title: Konuşarak|kod yazmak
+    lines:
+      e1: Şimdi yeni bir soyutlama katmanı daha ekleniyor.
+      e2: Doğal dil.
+      e3: Örneğin bir ajana Türkçe olarak aynı koltuğun iki kez satılmasını önlemesini söyleyebiliyoruz.
+      e4: Ajan mevcut kodu inceleyip bir değişiklik önerebiliyor.
+      e5: Peki bu değişikliğin doğru olduğuna kim karar verecek?
+  - art: editor
+    duration: 30
+    label: VS Code
+    title: Agents|penceresi
+    lines:
+      f1: Peki bu dönüşüm için birkaç yıl beklememiz mi gerekiyor?
+      f2: Aslında çoktan başladı.
+      f3: Bugün bir yazılımcının çalışma ekranına bakalım.
+      f4: Visual Studio Code’da Agents penceresini açıyoruz.
+      f5: Solda projelere göre gruplanmış çalışma oturumları var.
+      f6: Ortada seçtiğimiz ajana görev veriyor, ilerlemesini aynı konuşmadan takip ediyoruz.
+      f7: Sağdaki değişiklik görünümünde de ajanın hangi dosyada neyi değiştirdiğini satır satır inceleyebiliyoruz.
+  - art: parallel
+    duration: 30
+    label: Paralel çalışma
+    title: Bir yazılımcı,|üç ajan
+    lines:
+      g1: Bir yazılımcı aynı projede üç ajanla nasıl çalışabilir?
+      g2: İlk ajandan rezervasyon sistemindeki hatayı araştırmasını istiyorum.
+      g3: İkinci ajana, aynı koltuğu iki kişi seçtiğinde ne olacağını sınayan bir test hazırlatıyorum.
+      g4: Üçüncü ajan da teknik belgeleri güncelliyor.
+      g5: Ayrı çalışma alanlarında bu üç görev aynı anda ilerleyebiliyor.
+      g6: Benim işim her birinin ne yapacağını belirlemek, gerektiğinde müdahale etmek ve sonuçları birlikte değerlendirmek.
+  - art: tests
+    duration: 25
+    label: Araçlar ve izinler
+    title: Bir ajan nasıl|çalışıyor?
+    lines:
+      h1: Bir yapay zekâ ajanı verdiğimiz görevi nasıl yerine getiriyor?
+      h2: Önce projedeki ilgili dosyaları inceleyip bir çözüm planı çıkarabiliyor.
+      h3: Ardından kodu değiştirip terminalde testleri çalıştırabiliyor.
+      h4: Örneğin test iki biletin de satıldığını gösterirse hata mesajına dönüp çözümünü yeniden düzenleyebiliyor.
+      h5: Ajanın neler yapabileceği, erişebildiği araçlara ve verdiğimiz izinlere bağlı.
+  - art: seats
+    duration: 27
+    label: Gerçek bir problem
+    title: İki alıcı,|tek koltuk
+    lines:
+      i1: Ajan kodu yazıyor, testleri çalıştırıyor ve hataları düzeltiyorsa yazılımcıya neden ihtiyaç duyuyoruz?
+      i2: Bir konserde satılmamış tek bir koltuk kaldığını hayal edin.
+      i3: İki kişi aynı anda satın alma düğmesine basıyor.
+      i4: Bilet kimin olacak?
+      i5: İkisinden de para çekilirse ne olacak?
+      i6: Sistemin bu durumda nasıl davranması gerektiğine kim karar verecek?
+  - art: transaction
+    duration: 23
+    label: Sistem mimarisi
+    title: Tek koltuk,|tek işlem
+    lines:
+      j1: İşte burada sistem mimarisi devreye giriyor.
+      j2: Bir çözüm, koltuk hâlâ boşsa onu tek bir veritabanı işlemiyle ayırmak.
+      j3: Böylece aynı koltuğu isteyen iki kişiden yalnızca biri ödeme adımına geçebiliyor.
+      j4: Diğer kişi ise koltuğun artık müsait olmadığını görüyor.
+      j5: Peki ilk alıcının ödemesi yarım kalırsa koltuğu ne kadar bekleteceğiz?
+  - art: servers
+    duration: 17
+    label: Dayanıklılık
+    title: Sunucu|durursa?
+    lines:
+      k1: Peki sunuculardan biri aniden çalışmayı durdurursa?
+      k2: Bir yük dengeleyici arızayı fark edip yeni istekleri sağlıklı sunucuya yönlendirebilir.
+      k3: Ama yarım kalan bir ödemeyi tekrar denediğimizde müşteriden iki kez para çekilmemesini de tasarlamamız gerekir.
+  - art: need
+    duration: 17
+    label: Ürün düşüncesi
+    title: İnsanlar ne|istiyor?
+    lines:
+      l1: Bütün bu teknik ayrıntıların ötesinde bir soru daha var.
+      l2: İnsanlar gerçekten neye ihtiyaç duyuyor?
+      l3: Belki de alıcının tek istediği, ödeme sırasında koltuğunun kaç dakika daha güvende olduğunu bilmek.
+      l4: Bunu öğrenmenin yolu kullanıcıyı dinlemekten geçiyor.
+  - art: skills
+    duration: 23
+    label: Kariyer
+    title: Yedi temel|beceri
+    lines:
+      m1: Yazılım öğrenmeye bugün başlasaydım yedi beceriye odaklanırdım.
+      m2: Önce kod okumayı ve hata ayıklamayı öğrenirdim.
+      m3: Sonra problem çözme, sistem mimarisi, veri tabanları ve güvenlik üzerine çalışırdım.
+      m4: Yapay zekâ araçlarının verdiği sonuçları doğrulamayı da mutlaka öğrenirdim.
+      m5: Son olarak geliştirdiğim ürünün kimin hangi sorununu çözdüğünü sorgulardım.
+  - art: closing
+    duration: 10
+    label: Söz sizde
+    title: Beş yıl|sonra?
+    lines:
+      n1: Sizce beş yıl sonra hâlâ bugünkü gibi kod yazıyor olacak mıyız?
+      n2: Yazılım geliştirmenin geleceğini nasıl görüyorsunuz?
+      n3: Yorumlarda buluşalım.
+shorts:
+  - title: Kodlama bitiyor mu?
+    cues: [a1, a2, e1, e2, e3, e4, e5, n3]
+  - title: Bir yazılımcı, üç ajan
+    cues: [g1, f4, g2, g3, g4, g5, g6, n3]
+  - title: Bir yapay zekâ ajanı nasıl çalışıyor?
+    cues: [h1, h2, h3, h4, h5, e5, n3]
+  - title: Son koltuğu kim alacak?
+    cues: [i2, i3, i4, i5, j1, j2, j3, j4, n3]
+  - title: Geleceğin yazılımcısı için yedi beceri
+    cues: [b3, m1, m2, m3, m4, m5, n1, n3]

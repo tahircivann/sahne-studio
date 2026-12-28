@@ -4,6 +4,12 @@ Sahne Studio, Türkçe anlatımlı eğitim videoları ve 3D montaj dersleri haz�
 
 ![3D montaj düzenleyicisi ve zaman çizelgesi](docs/studio.png)
 
+## Kodlama bitiyor mu? · Cümle cümle seslendirme
+
+[Şablonu aç](https://tahircivann.github.io/sahne-studio/ai-002.html) · [Senaryo ve kurgu](examples/ai-002/bolum.yaml) · [Kayıt ve render kılavuzu](examples/ai-002/README.md)
+
+Yerel Studio’da **Şablonlar → Kodlama bitiyor mu?** bölümünü aç. 14 sahne ve 5 dikey kurgu hazır. Her cümleyi bir kez kaydetmen yeterli. Projeyi seslerinle birlikte saklamak için **Kayıtları yedekle** düğmesini kullan.
+
 ## Yapay zekâ gerektirmeyen 3D dersler
 
 [YAML ile yeni bölüm](docs/3d-ders.md#yaml-formuyla-bölüm-başlatma) · [Üretim kılavuzu](docs/3d-ders.md) · [ESP32 mini dron yapım notları](examples/esp32/NOTLAR.md) · [İki sahnelik şablon](examples/ders-sablonu/bolum.yaml)

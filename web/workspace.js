@@ -15,6 +15,16 @@ function droneProject(data){
 }
 function wireExtras(){
  bindMotion();
+ $('techThumb').src=window.pack?window.pack.techPoster:'ai-002.jpg';
+ const portableTech=window.pack&&location.protocol==='file:';
+ if(portableTech)$('techAction').textContent='Çevrimdışı kayıt stüdyosunu indir ↓';
+ $('techTemplate').onclick=()=>{
+  stop();
+  if(!portableTech){window.open('ai-002.html','_blank','noopener');return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([window.pack.tech],{type:'text/html;charset=utf-8'}));
+  a.download='AI-002-Studio.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ };
 
  if(cap.espeak){$('tts').disabled=false;$('tts').textContent='Ses üret';$('ttsHelp').textContent='eSpeak NG • Türkçe ve Lehçe yerel sentez. Standart sesler ticari amaçla kullanılabilir. Kendi metninin haklarını kontrol et. Sesler mekanik tınılıdır.'}
  if(!window.pack)$('ollama').hidden=false;

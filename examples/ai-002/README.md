@@ -1,0 +1,40 @@
+# Kodlama bitiyor mu? · Sahne Studio
+
+[Tarayıcıda aç](https://tahircivann.github.io/sahne-studio/ai-002.html) veya yerel Studio’da **Şablonlar → Kodlama bitiyor mu?** kartını seç. Tek dosyalık pakette **AI-002-Studio.html** dosyasını güncel masaüstü Chrome veya Edge ile aç. Ücretli servis, hesap, ses modeli veya internet gerekmez.
+
+## İlk kayıt
+
+1. **Ana video** seçiliyken sağdaki cümleyi oku. **Kaydet** düğmesine ya da **R** tuşuna bas. Mikrofon izni ver, sayaç başladıktan sonra konuş. **R** tuşuyla durdur. **Esc** tuşuyla vazgeçersen önceki kayıt korunur.
+2. **Dinle** ile kontrol et. Gerekirse **Yeniden kaydet** veya **Ses dosyası seç** ile yalnızca bu cümleyi değiştir. Her cümle için ayrı dosya kullan.
+3. **Sonraki** veya yön tuşlarıyla ilerle. **İlk eksik** kaydı olmayan ilk cümleyi açar. Her cümlenin altında hangi Shorts videolarında kullanıldığı yazılıdır.
+4. **Kayıtları yedekle** ile sesleri ve senaryoyu birlikte bilgisayarına kaydet. Taşımak için **Yedek aç** kullan. Aynı satırda mevcut bir kayıt varsa içe aktarma öncesinde onay istenir.
+5. Üstteki listeden ana videoyu veya beş dikey kurgudan birini seç. **İzle** ile kontrol et. **MP4 indir** seçili kurguyu oluşturur. İşlem sırasında sekmeyi açık tut. Her çıktı için kurguyu ayrı seç. **Altyazı** seçeneği görüntüye yazı ekler. YouTube’a ayrıca altyazı yükleyeceksen yazıyı kapatıp **SRT** indir. **WAV** seçili kurgunun 48 kHz mono sesini verir.
+
+İlk açılışta 61 cümle sessizdir. Kayıtsız ana kurgu 4 dakika 45 saniye, dikeyler yaklaşık 31–36 saniye sürer. Boş cümleler videoda sessiz kalır. Her sesli cümlenin süresi kayda göre değişir. Bir cümlenin kaydını değiştirirsen bağlı kurguların süreleri ve altyazıları da değişir. Önceden indirdiğin videoları yenilemek için tekrar dışa aktar.
+
+## Ses ve gizlilik
+
+- Mikrofonu ağızdan yaklaşık bir karış uzakta, hafif yana çevirerek tut. Seviyeyi kontrol et. Yüksek ses uyarısı alırsan uzaklaş. Filtre, kayıtta oluşmuş sert bozulmaları tamamen gideremez.
+- Tarayıcı düşük frekansları süzer, boş kenarları kısaltır, tıklamaları önlemek için kısa geçişler uygular ve tepe seviyesini sınırlar. Cümle arası paylar YAML dosyasındaki lead ve tail ayarlarından gelir.
+- Mikrofon engellenirse site iznini kontrol et. Yerel sunucuyu kullanmak için depo dizininde `python studio.py --open` çalıştırabilir veya kayıt için başka bir uygulamadan ses dosyası seçebilirsin.
+- Kayıtlar tarayıcıdaki IndexedDB alanında saklanır. Adres, cihaz, tarayıcı veya profil değiştiğinde görünmeyebilir. Kapatmadan önce özel **.sahne** dosyanı indir. Site verilerini silmek yerel kopyayı da siler. Kişisel ses dosyalarını ve yedeği GitHub’a yükleme.
+- Video çıktısı tarayıcının WebCodecs desteğini kullanır. H.264 ve destekleniyorsa AAC, aksi durumda Opus kullanılır. Sesli çıktıda kodlayıcı eksikse başka bir masaüstü tarayıcısı dene. WAV ve SRT ayrı alınabilir.
+
+## Şablon ve yeniden üretim
+
+**YAML indir** sadece metin ve kurgu tanımını verir. Ana dosya `examples/ai-002/bolum.yaml`. Yeni bir proje için farklı bir `id` kullan. Her cümlenin anahtarını benzersiz tut. Bir satırı yeniden sıralarken anahtarı koru. Metni değiştirirsen eski ses yanlışlıkla eşlenmez. `shorts[].cues` ana kurgudaki cümlelerin anahtarlarını sırayla kullanır. Ekrandaki başlık, bölüm etiketi, temel süre, görsel türü ve metinler YAML ile belirlenir. Mevcut animasyon türleri ve çizim içi örnekler `web/tech.js` içinde tanımlıdır. VS Code ekranı temsili bir çizimdir.
+
+Tek HTML üretmek için depo kökünde `python tools/portable.py` çalıştır. Çıktı `dist/ai-002.html`. Kişisel kayıtlar dahil edilmez. Kurguları doğrulamak için `node tests/tech.cjs` kullan.
+
+Sunucusuz ve sessiz toplu render isteğe bağlıdır. Node.js, Python 3, fontTools, FFmpeg ve @napi-rs/canvas gerektirir.
+
+```sh
+python3 -m pip install fonttools
+npm install --no-save --package-lock=false @napi-rs/canvas@0.1.100
+node tools/render-tech.cjs output proof
+node tools/render-tech.cjs output all 24 1080
+```
+
+Son komutta `all` yerine ana video için `0`, Shorts için `1`–`5` kullanabilirsin. Son parametre olarak farklı YAML yolu verilebilir. Sesli çıktı için kayıt stüdyosunu kullan.
+
+Açık kaynak bileşenler Manrope (OFL), js-yaml (MIT) ve mp4-muxer 5.2.2 (MIT). Lisanslar web dizininde ve taşınabilir HTML dosyasında bulunur. Senaryo kaynakları YAML içindedir.
