@@ -53,8 +53,9 @@ function parse(text){
   for(let k=0;k<=d.shorts.length;k++) Tech.plan(d,k)
   return d
 }
-function activate(d,text,library){
+function activate(d,text,library,restore=false){
   doc=d;yaml=text;takes=library;cut=0
+  selectMusic(restore)
   $('title').textContent=d.title
   $('episode').textContent=d.series+'     /     BÖLÜM '+d.episode
   $('cut').replaceChildren(new Option('Ana video  ·  16:9','0'))
@@ -83,7 +84,7 @@ function rebuild(at){
   })
   select(at)
   const missing=seq.list.length-recorded()
-  status(missing?missing+' cümle sessiz. Kayıt ekledikçe video süresi sesine uyar.':'Tüm kayıtlar hazır. Seçili kurguyu kendi sesinle indirebilirsin.')
+  status(missing?missing+' cümle için kayıt bekleniyor. Kayıt ekledikçe video süresi sesine uyar.':'Tüm kayıtlar hazır. Seçili kurguyu kendi sesinle indirebilirsin.')
 }
 function controls(){
   const q=current()
@@ -137,6 +138,61 @@ async function audio(){
   await ctx.resume()
   return ctx
 }
+let song,config
+function showMusic(){
+  $('music').checked=config.enabled
+  $('volume').value=config.volume
+  $('volumeText').textContent='%'+config.volume
+  $('musicHint').textContent=config.enabled&&config.volume>0 ?
+    'İzlerken ve MP4’te çalar. Anlatım sırasında '+config.duck+' dB kısılır.' : 'Müzik kapalı. Anlatım kayıtların korunur.'
+}
+function selectMusic(restore){
+  const cfg=Score.settings(doc.music)
+  if(restore)try{
+    const saved=JSON.parse(localStorage.getItem('sahne-music/'+doc.id))
+    if(saved)Object.assign(cfg,{volume:Score.settings(saved).volume,enabled:saved.enabled===true})
+  }catch{}
+  config=cfg
+  showMusic()
+}
+function musicConfig(){
+  return {...Score.settings(doc.music,cut),volume:config.volume,enabled:config.enabled}
+}
+function templateText(){
+  const initial=Score.settings(doc.music)
+  if(initial.enabled===config.enabled&&initial.volume===config.volume)return yaml
+  const music={...doc.music,enabled:config.enabled,volume:config.volume}
+  return jsyaml.dump({...doc,music},{lineWidth:-1,noRefs:true})
+}
+function adjustMusic(e){
+  config.enabled=$('music').checked
+  config.volume=Number($('volume').value)
+  if(e.target===$('volume')&&config.volume>0)config.enabled=true
+  showMusic()
+  try{localStorage.setItem('sahne-music/'+doc.id,JSON.stringify({volume:config.volume,enabled:config.enabled}))}catch{}
+  if(player?.volume)player.volume.gain.setTargetAtTime(config.enabled?config.volume/100:0,ctx.currentTime,.022)
+  else if(player&&!player.single&&config.enabled){stop();play(false)}
+}
+$('music').onchange=adjustMusic
+$('volume').oninput=adjustMusic
+async function getMusic(){
+  if(!song){
+    const data=$('soundtrack').textContent.trim()
+    const bytes=data ? (Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0))).buffer :
+      await (await fetch('ai-002.mp3')).arrayBuffer()
+    song=await ctx.decodeAudioData(bytes)
+  }
+  return song
+}
+function startMusic(track,start,when){
+  const m=musicConfig(),source=ctx.createBufferSource(),automation=ctx.createGain(),level=ctx.createGain()
+  source.buffer=track;source.loop=true
+  level.gain.value=m.enabled?m.volume/100:0
+  automation.gain.setValueCurveAtTime(Score.envelope(seq,m,start),when,seq.duration-start)
+  source.connect(automation).connect(level).connect(ctx.destination)
+  player.music=source;player.volume=level
+  source.start(when,(m.offset+start)%track.duration,seq.duration-start)
+}
 function mix(list=seq.list){
   const start=list[0].start, out=new Float32Array(Math.ceil((list.at(-1).end-start)*rate))
   for(const q of list)if(q.take){
@@ -147,7 +203,7 @@ function mix(list=seq.list){
 }
 function stop(){
   if(!player)return
-  player.source?.stop();cancelAnimationFrame(player.frame);player=null
+  player.source?.stop();player.music?.stop();cancelAnimationFrame(player.frame);player=null
   $('play').textContent='▶ İzle';$('listen').textContent='Dinle'
 }
 async function play(single){
@@ -157,56 +213,60 @@ async function play(single){
   const currentPlay=player={single}
   const cue=current(),start=single?cue.start:pos>=seq.duration-.02?0:pos,end=single?cue.end:seq.duration
   try{
-    let now=()=>performance.now()/1000
-    if(recorded()){
+    const useMusic=!single&&config.enabled
+    let now=()=>performance.now()/1000,zero=now()
+    if(recorded()||useMusic){
+      if(useMusic&&!song)$('play').textContent='Hazırlanıyor…'
       await audio()
+      const track=useMusic?await getMusic():null
       if(player!==currentPlay)return
-      const samples=mix(single?[cue]:seq.list)
-      const buffer=ctx.createBuffer(1,samples.length,rate)
-      buffer.copyToChannel(samples,0)
-      player.source=ctx.createBufferSource()
-      player.source.buffer=buffer;player.source.connect(ctx.destination)
-      player.source.start(0,single?0:start)
+      if(recorded()){
+        const samples=mix(single?[cue]:seq.list)
+        const buffer=ctx.createBuffer(1,samples.length,rate)
+        buffer.copyToChannel(samples,0)
+        player.source=ctx.createBufferSource()
+        player.source.buffer=buffer;player.source.connect(ctx.destination)
+      }
       now=()=>ctx.currentTime
+      zero=now()+.025
+      if(track)startMusic(track,start,zero)
+      player.source?.start(zero,single?0:start)
     }
-    const zero=now()
     $(single?'listen':'play').textContent='Ⅱ Duraklat'
     function tick(){
       if(player!==currentPlay)return
-      const t=start+now()-zero
+      const t=start+Math.max(0,now()-zero)
       if(t>=end){stop();draw(single?cue.start:seq.duration);return}
       draw(t);player.frame=requestAnimationFrame(tick)
     }
     tick()
-  }catch(e){stop();notice('Oynatılamadı. '+e.message)}
+  }catch(e){if(player!==currentPlay)return;stop();notice('Oynatılamadı. '+e.message)}
 }
 $('listen').onclick=()=>play(true)
 $('play').onclick=()=>play(false)
 
-// One pass on each sentence. Remove subsonic noise and excess empty edges,
-// keep quiet pauses inside the take, and never raise the peak past -2 dBFS.
+// Use Studio's shared speech analysis once per recording, never on a restored
+// take or again in the Shorts mix. Warn about source problems before leveling.
 async function clean(bytes){
   const input=await (await audio()).decodeAudioData(bytes)
   if(input.duration>120)throw Error('Tek cümle için en fazla 120 saniye seç.')
-  const offline=new OfflineAudioContext(1,Math.ceil(input.duration*rate),rate)
-  const src=offline.createBufferSource(),hp=offline.createBiquadFilter()
-  src.buffer=input;hp.type='highpass';hp.frequency.value=65;hp.Q.value=.7
-  src.connect(hp);hp.connect(offline.destination);src.start()
-  const a=(await offline.startRendering()).getChannelData(0)
-  let peak=0
-  for(const s of a)peak=Math.max(peak,Math.abs(s))
-  if(peak<.002)throw Error('Ses algılanamadı. Mikrofon seviyesini kontrol et.')
-  const threshold=Math.max(.001,peak*.012)
-  let start=0,end=a.length
-  while(start<end&&Math.abs(a[start])<threshold)start++
-  while(end>start&&Math.abs(a[end-1])<threshold)end--
-  const pcm=a.slice(Math.max(start-4800,0),end+7200)
-  if(pcm.length<rate*.25)throw Error('Kayıt çok kısa. Yeniden dene.')
-  const gain=Math.min(3,.79/peak)
-  for(let k=0;k<pcm.length;k++)pcm[k]*=gain*Math.min(1,k/384,(pcm.length-1-k)/576)
-  return pcm
+  const mono=new Float32Array(input.length)
+  for(let ch=0;ch<input.numberOfChannels;ch++){
+    const data=input.getChannelData(ch)
+    for(let i=0;i<mono.length;i++)mono[i]+=data[i]/input.numberOfChannels
+  }
+  let clipped=0
+  for(const sample of mono)if(Math.abs(sample)>=.99)clipped++
+  const report=Voice.analyse(mono,rate,true)
+  if(report.empty)throw Error('Ses algılanamadı. Mikrofon seviyesini kontrol et.')
+  if(report.audio.length<rate*.25)throw Error('Kayıt çok kısa. Yeniden dene.')
+  let message='Dinle veya sonraki cümleye geç.'
+  if(clipped>=5)message='Ses çok yüksek olabilir. Dinle, bozulma varsa mikrofondan biraz uzaklaş.'
+  else if(report.gain>17.9)message='Ses düşük olabilir. Dinle, gerekirse mikrofona biraz yaklaş.'
+  return {pcm:report.audio,message}
 }
-async function change(pcm){
+async function change(result){
+  const pcm=result?.pcm
   const {id,text}=current()
   const take=pcm?{id,text,pcm,duration:pcm.length/rate}:null
   if(take)takes[id]=take
@@ -214,7 +274,7 @@ async function change(pcm){
   rebuild(index)
   try{
     await persist({[id]:take})
-    notice(take?'Kaydedildi. Dinle veya sonraki cümleye geç.':'Kayıt silindi.')
+    notice(take?'Kaydedildi. '+result.message:'Kayıt silindi.')
   }catch{notice('Tarayıcıya kaydedilemedi. Kapatmadan önce kayıtları yedekle.')}
 }
 function release(){
@@ -294,7 +354,7 @@ choose('openYaml','yamlFile',async f=>{
   activate(d,text,await loadTakes(d.id))
   notice('Şablon açıldı. Aynı kimlik ve metne sahip kayıtlar eşlendi.')
 })
-$('yaml').onclick=()=>download(doc.id+'.yaml',yaml,'text/yaml')
+$('yaml').onclick=()=>download(doc.id+'.yaml',templateText(),'text/yaml')
 function encode(samples){
   const u8=new Uint8Array(samples.buffer,samples.byteOffset,samples.byteLength)
   let result=''
@@ -303,7 +363,7 @@ function encode(samples){
 }
 $('save').onclick=()=>{
   const rows=Tech.plan(doc,0,takes).list.filter(q=>q.take).map(q=>({id:q.id,data:encode(q.take.pcm)}))
-  download(doc.id+'-kayitlar.sahne',JSON.stringify({format:'sahne-cumle-1',yaml,rows}),'application/json')
+  download(doc.id+'-kayitlar.sahne',JSON.stringify({format:'sahne-cumle-1',yaml:templateText(),rows}),'application/json')
 }
 choose('load','backupFile',async f=>{
   const data=JSON.parse(await f.text())
@@ -343,8 +403,9 @@ $('srt').onclick=()=>{
 }
 $('stopJob').onclick=()=>{cancel=true}
 async function render(){
-  const hasVoice=recorded()>0
-  if(hasVoice&&recorded()<seq.list.length&&!confirm('Eksik '+(seq.list.length-recorded())+' cümle sessiz kalacak. Devam edilsin mi?'))return
+  const hasVoice=recorded()>0,hasMusic=config.enabled&&config.volume>0
+  const channels=hasMusic?2:1,hasAudio=hasVoice||hasMusic
+  if(hasVoice&&recorded()<seq.list.length&&!confirm('Eksik '+(seq.list.length-recorded())+' cümlede anlatım olmayacak. Devam edilsin mi?'))return
   stop();lock(true);cancel=false
   $('stopJob').hidden=$('stopJob').disabled=false
   let video,speech,error
@@ -355,9 +416,9 @@ async function render(){
     const cfg={codec:'avc1.420028',width:canvas.width,height:canvas.height,bitrate:5200000,framerate:fps,avc:{format:'avc'}}
     if(!window.VideoEncoder||!(await VideoEncoder.isConfigSupported(cfg)).supported)throw Error('H.264 desteği için güncel masaüstü Chrome veya Edge kullan.')
     let audioCfg,codec
-    if(hasVoice){
+    if(hasAudio){
       for(const type of ['mp4a.40.2','opus']){
-        const candidate={codec:type,numberOfChannels:1,sampleRate:rate,bitrate:128000}
+        const candidate={codec:type,numberOfChannels:channels,sampleRate:rate,bitrate:hasMusic?192000:128000}
         if(window.AudioEncoder&&(await AudioEncoder.isConfigSupported(candidate)).supported){
           audioCfg=candidate;codec=type==='opus'?'opus':'aac';break
         }
@@ -366,17 +427,21 @@ async function render(){
     }
     const target=new Mp4Muxer.ArrayBufferTarget()
     const mux=new Mp4Muxer.Muxer({target,video:{codec:'avc',width:canvas.width,height:canvas.height,frameRate:fps},
-      ...(hasVoice?{audio:{codec,numberOfChannels:1,sampleRate:rate}}:{}),fastStart:'in-memory',firstTimestampBehavior:'offset'})
+      ...(hasAudio?{audio:{codec,numberOfChannels:channels,sampleRate:rate}}:{}),fastStart:'in-memory',firstTimestampBehavior:'offset'})
     video=new VideoEncoder({output:(chunk,meta)=>mux.addVideoChunk(chunk,meta),error:onError})
     video.configure(cfg)
-    if(hasVoice){
-      const samples=mix(),size=codec==='opus'?960:1024
+    if(hasAudio){
+      const samples=hasVoice?mix():null,size=codec==='opus'?960:1024
+      if(hasMusic)await audio()
+      const stereo=hasMusic?Score.mixer(seq,musicConfig(),await getMusic(),samples):null
+      const length=Math.ceil(seq.duration*rate)
       speech=new AudioEncoder({output:(chunk,meta)=>mux.addAudioChunk(chunk,meta),error:onError})
       speech.configure(audioCfg)
-      for(let i=0;i<samples.length;i+=size){
+      for(let i=0;i<length;i+=size){
         check()
-        const data=samples.subarray(i,i+size)
-        const block=new AudioData({numberOfFrames:data.length,numberOfChannels:1,format:'f32',sampleRate:rate,timestamp:Math.round(i*1e6/rate),data})
+        const n=Math.min(length-i,size)
+        const data=stereo?stereo(i,n):samples.subarray(i,i+n)
+        const block=new AudioData({numberOfFrames:n,numberOfChannels:channels,format:'f32',sampleRate:rate,timestamp:Math.round(i*1e6/rate),data})
         speech.encode(block);block.close()
         while(speech.encodeQueueSize>64){await wait(5);check()}
       }
@@ -396,7 +461,7 @@ async function render(){
     }
     await video.flush();check();mux.finalize()
     download(fileName()+'.mp4',target.buffer,'video/mp4')
-    status('MP4 hazır. 1080p  ·  '+(hasVoice?'Kendi kayıtların  ·  '+codec.toUpperCase():'Sessiz video'))
+    status('MP4 hazır. 1080p  ·  '+([hasVoice&&'Anlatım',hasMusic&&'Fon müziği',hasAudio&&codec.toUpperCase()].filter(Boolean).join('  ·  ')||'Sessiz video'))
   }catch(e){status(e.message)}
   finally{
     for(const encoder of [speech,video])if(encoder&&encoder.state!=='closed')encoder.close()
@@ -423,7 +488,7 @@ async function init(){
   const d=parse(text)
   try{db=await openDB()}catch{}
   await document.fonts.load('800 102px Manrope')
-  activate(d,text,await loadTakes(d.id))
+  activate(d,text,await loadTakes(d.id),true)
   lock(false)
   if(!db)notice('Tarayıcıya kalıcı kayıt kapalı, çalışmanı yedekle.')
 }

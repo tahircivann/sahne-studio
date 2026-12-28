@@ -1,0 +1,32 @@
+'use strict'
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const Score=require('../web/score.js'),Tech=require('../web/tech.js')
+const doc=require('../web/jsyaml.js').load(fs.readFileSync('examples/ai-002/bolum.yaml','utf8'))
+const audio=Float32Array.from([.5,.1,-.2,.1])
+const track={sampleRate:100,numberOfChannels:2,getChannelData:ch=>ch?audio.map(x=>-x):audio}
+const library=Object.fromEntries(Tech.plan(doc).list.map(q=>[q.id,{id:q.id,text:q.text,duration:1.75}]))
+for(let cut=0;cut<=doc.shorts.length;cut++){
+  const m=Score.settings(doc.music,cut)
+  const seq=Tech.plan(doc,cut),spoken=Tech.plan(doc,cut,library)
+  const curve=Score.envelope(seq,m)
+  assert.equal(curve[0],0)
+  assert(curve.at(-1)<.00001)
+  assert.equal(curve[300],1)
+  assert.equal(spoken.list.at(-1).take,library.n3)
+  const speech=Score.envelope(spoken,m),gain=10**(-m.duck/20)
+  // The music stays low between back-to-back sentences, including after seeking.
+  assert(speech.slice(100,-200).every(v=>Math.abs(v-gain)<1e-5))
+  assert(Math.abs(Score.envelope(spoken,m,2.2)[0]-gain)<1e-5)
+  const mix=Score.mixer(seq,m,track,null)
+  const out=mix(300,8)
+  assert.equal(out[0],.25)
+  assert.equal(out[1],-.25)
+  assert.deepEqual(out.subarray(0,8),out.subarray(8))
+  const voice=new Float32Array(400).fill(.25)
+  const mixed=Score.mixer(spoken,m,track,voice)(300,4)
+  assert(Math.abs(mixed[0]-(.25+.25*gain))<1e-5)
+  assert.equal(voice[300],.25)
+  assert.equal(Score.mixer(seq,{...m,volume:0},track,voice)(300,1)[0],.25)
+}
+console.log('Stereo döngü, seviye geçişleri ve altı kurgunun ortak kayıtları doğrulandı.')

@@ -10,6 +10,15 @@ sources:
 # Kayıtlı cümlelerin süresi otomatik hesaplanır. Süreler saniye cinsinden.
 lead: 0.12
 tail: 0.28
+# Fon müziği. Ses düzeyi yüzde, geçiş ve başlangıç süreleri saniyedir.
+music:
+  enabled: true
+  volume: 50
+  duck_db: 10
+  fade_in: 0.65
+  fade_out: 1.8
+  # Ana video, ardından beş Short için başlangıçlar
+  offsets: [0, 0, 10, 25, 40, 45]
 scenes:
   - art: orbit
     duration: 12

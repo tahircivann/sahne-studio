@@ -34,7 +34,7 @@ async function run(cut) {
     }
     return
   }
-  const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,'-framerate',rate,'-i','pipe:0','-an','-vcodec','libx264','-threads','2','-pix_fmt','yuv420p','-preset','veryfast','-crf','18','-movflags','+faststart',name+'.mp4'],{stdio:['pipe','ignore','inherit']})
+  const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,'-framerate',rate,'-i','pipe:0',...require('./music-track.cjs')(seq),'-vcodec','libx264','-threads','2','-pix_fmt','yuv420p','-preset','veryfast','-crf','18','-movflags','+faststart',name+'.mp4'],{stdio:['pipe','ignore','inherit']})
   const done=once(ff,'close')
   const frames=Math.ceil(seq.duration*fps-1e-6)
   for(let f=0;f<frames;f++){

@@ -32,6 +32,10 @@ canvas{display:block;width:100%;height:auto}.short canvas{height:100%;width:auto
 .toolbar{margin-bottom:14px}
 .controls{margin:12px 0 16px}
 input[type=range]{accent-color:var(--mint);min-width:70px;flex:1;cursor:pointer}
+.music{padding:10px 14px;margin:0 0 16px;border:1px solid var(--line);border-radius:11px;background:#0a1827}
+.music input[type=checkbox]{accent-color:var(--mint)}
+.music output{font-variant-numeric:tabular-nums;min-width:42px;text-align:right;color:var(--mint)}
+.music small{width:100%;font-size:12px}
 #clock{font-variant-numeric:tabular-nums;color:var(--soft)}
 #prompt{margin:16px 0 12px;font-size:clamp(20px,1.66vw,26px);font-weight:700;line-height:1.45;min-height:3em}
 #lines{max-height:clamp(236px,33vh,440px);overflow-y:auto;scrollbar-color:#466178 transparent}
@@ -69,7 +73,13 @@ summary{cursor:pointer;color:var(--ink)}
 <div class="toolbar"><select id="cut" aria-label="Kurgu"></select><label><input id="captions" type="checkbox" checked> Altyazı</label></div>
 <div id="frame"><canvas id="screen" width="1920" height="1080" aria-label="Hareketli video önizlemesi"></canvas></div>
 <div class="controls"><button id="play">▶ İzle</button><input id="seek" aria-label="Video konumu" type="range" min="0" max="285" step=".01" value="0"><span id="clock"></span></div>
-<div class="row"><button id="export" class="primary">MP4 indir</button><button id="wav">Ses · WAV</button><button id="srt">Altyazı · SRT</button><button id="stopJob" hidden>İptal</button></div>
+<div class="row music">
+<label><input id="music" type="checkbox" checked> Fon müziği</label>
+<input id="volume" type="range" min="0" max="100" step="1" value="50" aria-label="Müzik seviyesi">
+<output id="volumeText" for="volume"></output>
+<small id="musicHint">Anlatım sırasında otomatik kısılır.</small>
+</div>
+<div class="row"><button id="export" class="primary">MP4 indir</button><button id="wav">Anlatım · WAV</button><button id="srt">Altyazı · SRT</button><button id="stopJob" hidden>İptal</button></div>
 <div id="status" role="status"></div>
 </article>
 <article class="card">
@@ -87,7 +97,8 @@ summary{cursor:pointer;color:var(--ink)}
 </div>
 <details><summary>Kayıt ve dışa aktarma nasıl çalışır?</summary>
 <p>Bir cümleyi seç. Kaydet düğmesine bas, mikrofon açılıp sayaç başlayınca oku. Durdur ve kaydet düğmesine bas. Dinle ile kontrol et, gerekirse tekrar kaydet. Sonraki ile ilerle. Bir ses dosyasını tek bir cümleye de ekleyebilirsin.</p>
-<p>Aynı kimlikteki cümle bütün kurgularda aynı kaydı kullanır. Kayıt değişirse süreler, görüntü ve altyazılar otomatik güncellenir. Eksik satırlar sessiz kalır. Satır silme ve yeniden kayıt o satırın kullanıldığı tüm videoları etkiler.</p>
+<p>Aynı kimlikteki cümle bütün kurgularda aynı kaydı kullanır. Kayıt değişirse süreler, görüntü ve altyazılar otomatik güncellenir. Eksik satırlarda anlatım yoktur. Satır silme ve yeniden kayıt o satırın kullanıldığı tüm videoları etkiler.</p>
+<p>Fon müziği İzle ve MP4 indir ile kullanılır. Mikrofon açıkken, tek cümleyi dinlerken ve Anlatım · WAV çıktısında müzik yoktur. Ses seviyesi ana video ve tüm Shorts için ortaktır.</p>
 <p>Kayıtlar bu tarayıcıda saklanır. Tarayıcı verileri silindiğinde kaybolabilir. Kayıtları yedekle ile sesli proje dosyanı bilgisayarına kaydet. Cihaz, tarayıcı veya adres değiştirirken Yedek aç ile taşı. Kişisel yedeği paylaşma. YAML sadece şablonu içerir.</p>
 <p>Güncel masaüstü Chrome veya Edge önerilir. Mikrofon engellenirse site iznini kontrol et veya bir ses dosyası seç. MP4 için tarayıcının H.264 ve sesli çıktıda AAC ya da Opus desteği gerekir. Video işlenirken sekmeyi açık tut.</p>
 </details>
@@ -96,5 +107,8 @@ summary{cursor:pointer;color:var(--ink)}
 <script src="jsyaml.js"></script>
 <script src="mp4mux.js"></script>
 <script src="tech.js"></script>
+<script type="text/plain" id="soundtrack"></script>
+<script src="audio.js"></script>
+<script src="score.js"></script>
 <script src="narration.js"></script>
 </body></html>

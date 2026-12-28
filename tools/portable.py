@@ -25,7 +25,8 @@ def build_tech():
     if "</script" in source.lower():
         raise ValueError("Invalid script delimiter in template")
     doc = doc.replace('id="source"></script>', 'id="source">' + source + '</script>')
-    for name in ("jsyaml.js", "mp4mux.js", "tech.js", "narration.js"):
+    doc = doc.replace('id="soundtrack"></script>', 'id="soundtrack">' + encoded("ai-002.mp3") + '</script>')
+    for name in ("jsyaml.js", "mp4mux.js", "tech.js", "audio.js", "score.js", "narration.js"):
         doc = doc.replace(f'<script src="{name}"></script>', f"<script>{text(name)}</script>")
     licenses = "\n".join(text(name) for name in
                          ("mp4mux.LICENSE.txt", "OFL.txt", "jsyaml.LICENSE.txt"))

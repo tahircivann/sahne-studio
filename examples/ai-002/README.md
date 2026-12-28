@@ -10,12 +10,18 @@
 4. **Kayıtları yedekle** ile sesleri ve senaryoyu birlikte bilgisayarına kaydet. Taşımak için **Yedek aç** kullan. Aynı satırda mevcut bir kayıt varsa içe aktarma öncesinde onay istenir.
 5. Üstteki listeden ana videoyu veya beş dikey kurgudan birini seç. **İzle** ile kontrol et. **MP4 indir** seçili kurguyu oluşturur. İşlem sırasında sekmeyi açık tut. Her çıktı için kurguyu ayrı seç. **Altyazı** seçeneği görüntüye yazı ekler. YouTube’a ayrıca altyazı yükleyeceksen yazıyı kapatıp **SRT** indir. **WAV** seçili kurgunun 48 kHz mono sesini verir.
 
-İlk açılışta 61 cümle sessizdir. Kayıtsız ana kurgu 4 dakika 45 saniye, dikeyler yaklaşık 31–36 saniye sürer. Boş cümleler videoda sessiz kalır. Her sesli cümlenin süresi kayda göre değişir. Bir cümlenin kaydını değiştirirsen bağlı kurguların süreleri ve altyazıları da değişir. Önceden indirdiğin videoları yenilemek için tekrar dışa aktar.
+İlk açılışta fon müziği açık, 61 anlatım satırı boştur. Kayıtsız ana kurgu 4 dakika 45 saniye, dikeyler yaklaşık 31–36 saniye sürer. Boş satırlarda yalnızca açıksa fon müziği duyulur. Her sesli cümlenin süresi kayda göre değişir. Bir cümlenin kaydını değiştirirsen bağlı kurguların süreleri ve altyazıları da değişir. Önceden indirdiğin videoları yenilemek için tekrar dışa aktar.
+
+## Fon müziği
+
+**Fon müziği** kutusu ve yanındaki kaydırıcı altı kurguya birlikte uygulanır. Varsayılan düzey %50’dir. Anlatım başlamadan hemen önce müzik 10 dB kısılır. Kısa duraklamalarda da düşük kalır. Mikrofon açıkken, **Dinle** ve **Anlatım · WAV** ile yalnızca konuşma kullanılır. **İzle** ve **MP4 indir** seçilen müzik ayarlarını kullanır. Kayıtlar aynı tarayıcı ve adresteki tüm kurgularda ortaktır.
+
+Müzik bu bölüm için Sound ile üretilen 80 saniyelik özgün, sözsüz bir döngüdür. Dosya pakete gömülüdür. Çalmak ve dışa aktarmak için abonelik ya da harici müzik servisi gerekmez. YAML içindeki `music` alanı açma, ses düzeyi, anlatımda kısma, giriş ve çıkış sürelerini belirler. `offsets` sırasıyla ana video ve beş dikey kurgunun döngü içindeki başlangıç saniyeleridir.
 
 ## Ses ve gizlilik
 
 - Mikrofonu ağızdan yaklaşık bir karış uzakta, hafif yana çevirerek tut. Seviyeyi kontrol et. Yüksek ses uyarısı alırsan uzaklaş. Filtre, kayıtta oluşmuş sert bozulmaları tamamen gideremez.
-- Tarayıcı düşük frekansları süzer, boş kenarları kısaltır, tıklamaları önlemek için kısa geçişler uygular ve tepe seviyesini sınırlar. Cümle arası paylar YAML dosyasındaki lead ve tail ayarlarından gelir.
+- Tarayıcı düşük frekansları süzer, konuşma düzeyini dengeler, uygun kısa dijital kesintileri onarmayı dener, boş kenarları kısaltır, tıklamaları önlemek için kısa geçişler uygular ve tepe seviyesini sınırlar. Cümle arası paylar YAML dosyasındaki lead ve tail ayarlarından gelir.
 - Mikrofon engellenirse site iznini kontrol et. Yerel sunucuyu kullanmak için depo dizininde `python studio.py --open` çalıştırabilir veya kayıt için başka bir uygulamadan ses dosyası seçebilirsin.
 - Kayıtlar tarayıcıdaki IndexedDB alanında saklanır. Adres, cihaz, tarayıcı veya profil değiştiğinde görünmeyebilir. Kapatmadan önce özel **.sahne** dosyanı indir. Site verilerini silmek yerel kopyayı da siler. Kişisel ses dosyalarını ve yedeği GitHub’a yükleme.
 - Video çıktısı tarayıcının WebCodecs desteğini kullanır. H.264 ve destekleniyorsa AAC, aksi durumda Opus kullanılır. Sesli çıktıda kodlayıcı eksikse başka bir masaüstü tarayıcısı dene. WAV ve SRT ayrı alınabilir.
@@ -26,7 +32,7 @@
 
 Tek HTML üretmek için depo kökünde `python tools/portable.py` çalıştır. Çıktı `dist/ai-002.html`. Kişisel kayıtlar dahil edilmez. Kurguları doğrulamak için `node tests/tech.cjs` kullan.
 
-Sunucusuz ve sessiz toplu render isteğe bağlıdır. Node.js, Python 3, fontTools, FFmpeg ve @napi-rs/canvas gerektirir.
+Fon müziğiyle toplu render isteğe bağlıdır. Sessiz görüntü için YAML dosyasında `music.enabled` değerini `false` yap. Node.js, Python 3, fontTools, FFmpeg ve @napi-rs/canvas gerektirir.
 
 ```sh
 python3 -m pip install fonttools
