@@ -33,6 +33,10 @@ Stüdyoda açmak için üretilen `proje.sahne` veya `studio.yaml` dosyasını se
 python -m tools.lesson examples/kodlama/ada-sayisi/bolum.yaml --preview --out output/ada-plan
 ```
 
+### Blender ile 3D film
+
+`kind: sinema` yazan bir bölüm Blender ile haber ve hikâye filmi üretir. Kamera ve sayılar anlatımdaki cümlelere bağlıdır. [Kılavuz](docs/sinema.md) · [Yapay zekâ ve 2027 örneği](examples/yapay-zeka-2027/bolum.yaml)
+
 ### Tek sahnenin anlatımını iyileştir
 
 Yerel Ollama modeliyle [yalnızca seçtiğin sahne için öneri al](docs/anlatim.md). `anlatim.yaml` dosyasından sahneyi, talimatı ve çıktı token sınırını seç. İlk komut çevrimdışı önizleme yapar. İkinci komut karşılaştırma, kullanım ölçümü ve sessiz bir taslak oluşturur.

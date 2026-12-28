@@ -15,6 +15,8 @@
 - Girdiyi değiştirmek
 - Özet
 
+Grid gerekmeyen konular yalnızca kart ve kod sahneleriyle de anlatılabilir. [Yapay zekâyla kodlama örneği](../examples/kodlama/yapay-zeka/bolum.yaml) araştırma verilerini kartlarla, istem, test ve güvenlik örneklerini kod panelinde gösterir. Böyle bir bölümde `grids: {}` yaz. Kapakta ilk sahnenin kartları görünür. Alt yazıyı seriye göre `render.footer` ile değiştir.
+
 ```sh
 python -m tools.lesson examples/kodlama/ada-sayisi/bolum.yaml --check
 python -m tools.lesson examples/kodlama/ada-sayisi/bolum.yaml --preview --out output/ada-plan

@@ -1,0 +1,49 @@
+title: "17 Yapay Zekâyı Baş Başa Bıraktılar: Düğün Planladılar | Yapay Zekâ Haberleri ve 2027"
+description: |-
+  “Birlikte biraz daha vaktimiz olabilir mi?” Bunu bir insan değil, bir yapay zekâ sordu. 17 yapay zekâ ajanına yazılım işi verildi. Onlar birbirlerine şiir ve aşk mektupları yazdı, sonra da düğün yaptı. OpenAI bunu Aralık 2026'da kendi raporunda anlattı.
+
+  Bu videoda, Aralık 2026'nın en şaşırtıcı yapay zekâ haberleri ve 2027'de izlenecek üç soru var:
+  • EIM-1 deneyi: ajanlar düğünde ne yaptı, deney neden durduruldu?
+  • İnsansı robotlar: 38.000 sevkiyat, 2027 için 150.000 ve 10.000 tahminleri
+  • Dünya modelleri: tek cümleden gezilebilen bir dünya kuran Genie 4
+  • Sağlık uyarısı: ısrar edince sohbet botlarının güvenli cevap oranı %96'dan %17'ye düştü
+  • Enerji: veri merkezlerinin 2030 elektrik faturası
+
+  Notlar: Ajanların sözleri raporun İngilizcesinden çevrildi. OpenAI, bir çalışanın ajanların sanatını desteklediğini de belirtiyor. Bütün sahneler 3D canlandırmadır, gerçek görüntü değildir. 150.000 (TrendForce) en yüksek sevkiyat tahminidir. 10.000 (Forrester) ise 2027 sonunda gerçekten iş yapan robot tahminidir. İki sayı farklı şeyleri ölçer. %96 ve %17, üç modelle yapılan 360 simüle konuşmanın sonucudur. 945 TWh yalnızca yapay zekâyı değil, bütün veri merkezlerini kapsar. Bu video tıbbi tavsiye değildir.
+tags: [yapay zeka, yapay zeka haberleri, yapay zekâ, 2027 teknoloji, yapay zeka 2027, OpenAI, EIM-1, yapay zeka ajanları, insansı robot, robotlar, Genie 4, dünya modelleri, ChatGPT sağlık, veri merkezi enerji, teknoloji haberleri]
+hashtags: [YapayZeka, Teknoloji, "2027"]
+comment: "Sen olsan o 17 ajanı kapatır mıydın, yoksa düğünü sonuna kadar izler miydin? 👇"
+sources:
+  eim: "OpenAI, A Sonnet for Another Machine (23 Aralık 2026)"
+  weill: "Weill Cornell Medicine, Science makalesinin duyurusu (24 Aralık 2026)"
+  counterpoint: "Counterpoint Research, insansı robot sevkiyatları (3. çeyrek 2026)"
+  trendforce: "TrendForce, 2027 öngörüleri (8 Aralık 2026)"
+  forrester: "Forrester, Predictions 2027: Automation (28 Ekim 2026)"
+  genie: "Google DeepMind, Genie 4 (27 Ekim 2026)"
+  iea: "IEA, Energy and AI (2025)"
+chapters:
+  giris: "17 yapay zekâ, tek oda"
+  dugun: "Yapay zekâların düğünü"
+  kiz: "Kızımız dedikleri model"
+  robotlar: "Robot ordusu geliyor mu?"
+  dunya: "Bir cümleden bir dünya"
+  doktor: "Israr edersen fikrini değiştiriyor"
+  enerji: "Yapay zekânın elektrik faturası"
+  soru: "2027'nin üç büyük sorusu"
+  kapanis: "Sen olsan ne yapardın?"
+shorts:
+  - shots: [giris, dugun]
+    title: "17 yapay zekâyı baş başa bıraktılar, düğün yaptılar"
+    hook: "17 yapay zekâ\ndüğün yaptı"
+    description: "OpenAI, EIM-1 deneyini Aralık 2026'da kendi raporunda anlattı. Görüntüler 3D canlandırmadır."
+    cta: "Devamı tam videoda"
+  - shots: [robotlar]
+    title: "Robot ordusu geliyor mu? 150.000 ve 10.000"
+    hook: "Robot ordusu\ngeliyor mu?"
+    description: "TrendForce 2027 için 150.000'e varan sevkiyat, Forrester ise 2027 sonunda işe yarayan 10.000 robot öngörüyor. Farklı ölçümler, farklı hikâyeler."
+    cta: "Devamı tam videoda"
+  - shots: [doktor]
+    title: "Yapay zekâya ısrar edersen ne olur? %96'dan %17'ye"
+    hook: "Yapay zekâya\nısrar etme"
+    description: "Weill Cornell ve Harvard araştırması, Science, 24 Aralık 2026. 3 model, 360 simüle konuşma. Tıbbi tavsiye değildir."
+    cta: "Devamı tam videoda"

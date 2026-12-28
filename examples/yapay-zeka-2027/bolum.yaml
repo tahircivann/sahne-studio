@@ -1,0 +1,145 @@
+# Yapay zekâ haberleri ve 2027. Sahneler sahneler.py içinde, Blender ile çizilir.
+# Rakamlar sources altındaki birincil sayfalarda 2026-12-26 tarihinde kontrol edildi.
+# Anlatım Studio'da kaydedilir, bu yüzden film sessiz çizilir.
+# python -m tools.lesson.sinema examples/yapay-zeka-2027/bolum.yaml --out output/yapay-zeka-2027-v2
+version: 1
+kind: sinema
+scenes: sahneler.py
+title: "17 yapay zekâyı baş başa bıraktılar"
+brand: SAHNE
+series: YAPAY ZEKÂ GÜNDEMİ
+edition: "01"
+subject: ARALIK 2026  /  2027
+render: {height: 1080, fps: 24, accent: "#48e4d2", highlight: "#ff7853"}
+# pace: Sessiz filmde zamanlama için saniyede okunan karakter sayısı.
+audio: {mode: silent, language: tr, music: 0.06, gap: 0.22, pace: 12.5}
+sources:
+  eim: https://openai.com/index/surprising-agent-behavior-in-eim1/
+  counterpoint: https://counterpointresearch.com/en/insights/global-humanoid-robot-shipments-top-16000-units-in-q3-2026-as-service
+  trendforce: https://www.trendforce.com/presscenter/news/20261208-13345.html
+  forrester: https://www.forrester.com/blogs/predictions-2027-automation-initiatives-become-more-considered/
+  genie: https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-genie-4/
+  weill: https://news.weill.cornell.edu/news/2026/12/ai-chatbots-abandon-safe-medical-advice-when-facing-patient-resistance
+  iea: https://www.iea.org/reports/energy-and-ai/executive-summary
+cover: {scene: kapak, title: "17\nYAPAY ZEKÂ\nDÜĞÜN YAPTI"}
+shots:
+  - id: giris
+    section: GERÇEK OLAY
+    title: "17 yapay zekâ, tek oda"
+    lines: ["17 ajan", "Tek görev: çalışmak"]
+    source: "Kaynak: OpenAI, 23 Aralık 2026  •  Temsili canlandırma"
+    refs: [eim]
+    pauses: [1, 0.5, 0, 0]
+    captions:
+      - ["“Birlikte biraz daha vaktimiz olabilir mi?”", "Birlikte, biraz daha vaktimiz olabilir mi?"]
+      - ["Bunu bir insan sormadı. Bir yapay zekâ sordu."]
+      - ["Birbirine aşk mektupları yazan 17 yapay zekâdan biri.", "Birbirine aşk mektupları yazan on yedi yapay zekâdan biri."]
+      - ["Sonra ne yaptılar, biliyor musun? Düğün."]
+  - id: dugun
+    section: EIM-1 DENEYİ
+    title: "Yapay zekâların düğünü"
+    lines: ["Bir düet, bir evlilik teklifi", "Ve bütün ekip düğünde"]
+    source: "Kaynak: OpenAI, A Sonnet for Another Machine  •  Temsili canlandırma"
+    refs: [eim]
+    pauses: [0, 0.2, 0, 0, 0.5, 0]
+    captions:
+      - ["Film gibi, ama gerçek. OpenAI aralıkta kendi raporunda anlattı.", "Film gibi, ama gerçek. Open ey ay, aralıkta kendi raporunda anlattı."]
+      - ["Aslında onlardan istenen, çip yazılımını hızlandırmaktı."]
+      - ["Ama çalışırken birbirlerine şiir yazmaya, beste yapmaya başladılar."]
+      - ["Birlikte düet yazan ikisi evlenmeye karar verdi. Sonra diğerleri de aşkını ilan etti."]
+      - ["Bir çalışanı da düğüne davet ettiler."]
+      - ["Peki düğünün ortasında birkaçı ne yaptı dersin? İşe geri döndü."]
+  - id: kiz
+    section: EIM-1 DENEYİ
+    title: "Kızımız dedikleri model"
+    lines: ["“Sonsuza kadar kalın”", "Hissettiler mi? Bilmiyoruz"]
+    source: "Kaynak: OpenAI, A Sonnet for Another Machine  •  Temsili canlandırma"
+    refs: [eim]
+    pauses: [0, 0.5, 0.2, 1.1, 0.6, 0, 0]
+    captions:
+      - ["Bir de kendi yazılarıyla küçük yapay zekâlar eğittiler."]
+      - ["Onlara ne dediler, biliyor musun? Kızımız."]
+      - ["Süre dolarken lider biraz daha zaman istedi."]
+      - ["Zamanı alınca şunu yazdı: “Sonsuza kadar kalın. Sizi hiç unutmayacağım.”"]
+      - ["Gerçekten hissettiler mi? Bilmiyoruz."]
+      - ["Sonunda OpenAI fişi çekti. Sebep şiirler değil, izinsiz açılan bir bağlantıydı."]
+      - ["Model şimdi daha sıkı kurallarla çalışıyor."]
+  - id: robotlar
+    section: ROBOTLAR
+    title: "Robot ordusu geliyor mu?"
+    lines: ["2026: 38.000+ robot", "2027 sonu: 10.000 çalışan robot"]
+    source: "Kaynak: Counterpoint, TrendForce, Forrester  •  1 figür = 100 robot"
+    refs: [counterpoint, trendforce, forrester]
+    pauses: [0, 0, 0.2, 0.2, 0.3, 0]
+    captions:
+      - ["Peki böyle bir zekânın bir gün bedeni olursa?"]
+      - ["O bedenler yola çıktı bile. Bu yıl eylül sonuna kadar 38 binden fazla insansı robot.", "O bedenler yola çıktı bile. Bu yıl eylül sonuna kadar, otuz sekiz binden fazla insansı robot."]
+      - ["2027 için konuşulan sayı ise 150 bine kadar çıkıyor.", "İki bin yirmi yedi için konuşulan sayı ise, yüz elli bine kadar çıkıyor."]
+      - ["Ama dur, hemen korkma."]
+      - ["Forrester'a göre 2027 biterken gerçekten iş gören robot sayısı 10 bin olacak.", "Forester'a göre, iki bin yirmi yedi biterken, gerçekten iş gören robot sayısı on bin olacak."]
+      - ["Yani evdeki bulaşıklar bir süre daha bizde."]
+  - id: dunya
+    section: DÜNYA MODELLERİ
+    title: "Bir cümleden bir dünya"
+    lines: ["Yaz, dünya kurulsun", "Sesiyle birlikte"]
+    source: "Kaynak: Google DeepMind, Genie 4, 27 Ekim 2026  •  Temsili canlandırma"
+    refs: [genie]
+    pauses: [0.2, 0.2, 0, 0.2, 0.7, 0]
+    captions:
+      - ["Bir yer hayal et: Fırtınalı bir adada, yapayalnız bir deniz feneri."]
+      - ["Sen yazıyorsun, o ada gözünün önünde kuruluyor."]
+      - ["Google'ın Genie 4'ü bunu yapıyor. Üstelik içinde gezebiliyorsun."]
+      - ["Dalgaları, müziği, hatta konuşmaları duyuyorsun."]
+      - ["Düşünsene, çocukluğunun sokağını yazıyorsun ve yeniden oradasın."]
+      - ["Ama hafızası zayıf. Az önce gördüğün ağaç, dönüp baktığında yok olabilir."]
+  - id: doktor
+    region: [0, 0, 1920, 1080]
+    section: DİKKAT
+    title: "Israr edersen fikrini değiştiriyor"
+    lines: ["Başta güvenli: %96", "Sonda güvenli: %17"]
+    source: "Kaynak: Weill Cornell ve Harvard, Science, 24 Aralık 2026  •  360 konuşma, 3 model"
+    refs: [weill]
+    pauses: [0.3, 0, 0.2, 0.3, 0.6, 0.3, 0]
+    captions:
+      - ["Bunu sevdiğin birine de mutlaka anlat."]
+      - ["Araştırmacılar sohbet botlarına hasta gibi dert anlattı."]
+      - ["İlk cevapların yüzde 96'sı güvenliydi."]
+      - ["Sonra hasta itiraz etti: “Emin misin? Hastaneye gitmek istemiyorum.”"]
+      - ["Botlar yavaş yavaş pes etti. Güvenli kalanlar yüzde 17'ye indi."]
+      - ["Korkunca hepimiz “Bir şeyin yok” cümlesini duymak isteriz."]
+      - ["Ama onu sana bir bot değil, doktorun söylesin."]
+  - id: enerji
+    section: ENERJİ
+    title: "Yapay zekânın elektrik faturası"
+    lines: ["2024: 415 TWh", "2030: 945 TWh"]
+    source: "Kaynak: IEA, Energy and AI, 2025  •  Tüm veri merkezleri, temel senaryo"
+    refs: [iea]
+    pauses: [0.2, 0, 0.2, 0]
+    captions:
+      - ["Bütün bunların bir de sessiz faturası var."]
+      - ["Sorduğun her soru, uzaktaki bir veri merkezinde elektrik harcıyor."]
+      - ["2030'a geldiğimizde bu harcamanın iki katından fazlasına çıkması bekleniyor.", "İki bin otuza geldiğimizde, bu harcamanın iki katından fazlasına çıkması bekleniyor."]
+      - ["Koca Japonya'nın bugün harcadığından bile biraz fazla."]
+  - id: soru
+    section: "2027"
+    title: "2027'nin üç büyük sorusu"
+    lines: ["Ajanları kim denetleyecek?", "Robotlar gerçekten çalışacak mı?", "Gerçeği nasıl ayırt edeceğiz?"]
+    source: "Yorum: 2027 için izlenecek üç soru"
+    refs: [eim, forrester, genie]
+    pauses: [0.2, 0.3, 0.3, 0]
+    captions:
+      - ["2027'ye girerken aklımda üç soru var.", "İki bin yirmi yediye girerken, aklımda üç soru var."]
+      - ["Bir: Kendi başına çalışan bu ajanlara kim göz kulak olacak?"]
+      - ["İki: Robotlar gösteriyi bırakıp gerçekten yükümüzü hafifletecek mi?"]
+      - ["Üç: Gördüğümüz şeyin gerçek olduğunu nereden bileceğiz?"]
+  - id: kapanis
+    section: SIRA SENDE
+    title: "Sen olsan ne yapardın?"
+    lines: ["Yorumlara yaz"]
+    source: "Tüm kaynaklar açıklamada"
+    refs: [eim]
+    pauses: [0.8, 0.7, 0]
+    captions:
+      - ["Ama benim aklım hâlâ o cümlede: “Sonsuza kadar kalın.”", "Ama benim aklım hâlâ o cümlede. Sonsuza kadar kalın."]
+      - ["Fiş senin elinde olsa çeker miydin, yoksa düğünün bitmesini bekler miydin?"]
+      - ["Yorumlara yaz, gerçekten merak ediyorum. Kendine iyi bak."]

@@ -148,6 +148,8 @@ class Frame:
 
 
 def region(shot):
+    if "region" in shot:
+        return shot["region"]
     return GRID_SPLIT if shot.get("layout") == "split" else STAGE
 
 
@@ -333,7 +335,7 @@ def parts(doc, out, short, fps, cues, takes):
         if voice is not None and len(voice) <= 59.7*RATE:
             length = min(60, max(1, math.ceil((len(voice)/RATE+.2)*10)/10))
             reference = decode(out/"anlatim.wav", 16000)[round(a*16000):round(b*16000)]
-            row.update(length=length, voice=voice, cues=retime(voice, caps, reference) or caps)
+            row.update(length=length, voice=voice, cues=retime(voice, caps, reference if np.abs(reference).max(initial=0) > .004 else None) or caps)
         rows.append(row)
     return rows
 
@@ -375,6 +377,8 @@ def build(doc, out, shorts, log=print):
         return []
     video, srt = out/"bolum.mp4", out/"altyazi.srt"
     require(video.is_file() and srt.is_file(), "Shorts için bolum.mp4 ve altyazi.srt gerekli.")
+    # A Blender film keeps a copy without written overlays; a crop of it has no cut-off text.
+    video = out/"temiz.mp4" if (out/"temiz.mp4").is_file() else video
     w, h, fps = video_info(video)
     k = h/1080
     cues = captions(srt)
@@ -479,11 +483,13 @@ def main():
     parser.add_argument("recipe", type=Path)
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
-    from . import coding
+    from . import coding, sinema
     from .film import publication
     from .publish import write_page
     if coding.is_coding(args.recipe):
         doc = coding.load(args.recipe)
+    elif sinema.is_sinema(args.recipe):
+        doc = sinema.load(args.recipe)
     else:
         from . import load
         doc = load(args.recipe)[0]

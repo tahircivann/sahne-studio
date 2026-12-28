@@ -47,6 +47,10 @@ ISLANDS = ["#b48cff", "#ffd166", "#5cb8ff", "#7ee081", "#ff9ad5", "#f4a261"]
 CODE = dict(keyword="#c792ea", builtin="#7fdbca", method="#82aaff", string="#c3e88d", number="#f78c6c",
             comment="#6a8aa5", function="#ffcb6b", op="#89ddff", name="#dce6f2")
 BUILTINS = set(dir(builtins)) | {"deque", "defaultdict", "heapq", "Counter"}
+LANGUAGES = {".py": "PYTHON", ".md": "MARKDOWN", ".txt": "METİN"}
+# Python 3.12+ splits f-strings (3.14+ also t-strings) into these tokens; all are drawn as strings.
+STRING_PARTS = {getattr(tokenize, n) for n in ("FSTRING_START", "FSTRING_MIDDLE", "FSTRING_END",
+                "TSTRING_START", "TSTRING_MIDDLE", "TSTRING_END") if hasattr(tokenize, n)}
 # A monospaced face for code: an explicit file, then common system fonts. Index pairs are regular, bold.
 MONO = [(os.environ.get("SAHNE_MONO", ""), None, 0, 0), (str(WEB/"mono.ttf"), str(WEB/"mono-bold.ttf"), 0, 0),
         ("/System/Library/Fonts/Menlo.ttc", None, 0, 1), ("/System/Library/Fonts/SFNSMono.ttf", None, 0, 0),
@@ -332,8 +336,11 @@ def describe(doc):
 
 # Drawing -------------------------------------------------------------------------------------------
 
-def tokens(lines):
+def tokens(lines, python=True):
     """(line, column, text, kind) for Python source, plain text if it does not tokenize."""
+    if not python:
+        # Prompts and notes: only headings are coloured.
+        return [(i, 0, line, "comment" if line.startswith("#") else "name") for i, line in enumerate(lines, 1)]
     source = "\n".join(lines) + "\n"
     out, previous = [], None
     try:
@@ -342,7 +349,7 @@ def tokens(lines):
             if tok.type == tokenize.NAME:
                 kind = ("keyword" if keyword.iskeyword(tok.string) else "function" if previous == "def"
                         else "method" if previous == "." else "builtin" if tok.string in BUILTINS else "name")
-            elif tok.type == tokenize.STRING:
+            elif tok.type == tokenize.STRING or tok.type in STRING_PARTS:
                 kind = "string"
             elif tok.type == tokenize.NUMBER:
                 kind = "number"
@@ -615,9 +622,12 @@ class Design:
         longest = max(len(line)-indent for line in shown) + digits + 2
         advance = mono(100).getlength("M")/100
         size = max(17, min(30, int((w-2*pad)/(longest*advance))))
+        while size > 17 and mono(round(size*self.s)).getlength("M"*longest)/self.s > w-2*pad:
+            size -= 1
         height = size*1.5
         visible = max(1, int((h-header-2*pad)//height))
-        width = size*advance
+        # The drawn step of a letter, so text after a long string stays in its column.
+        width = mono(round(size*self.s)).getlength("M")/self.s
         image = Image.new("RGBA", (round(w*self.s), round((len(shown)*height+2*pad)*self.s)), (0, 0, 0, 0))
         g = ImageDraw.Draw(image)
         f = mono(round(size*self.s))
@@ -625,7 +635,7 @@ class Design:
         for i in range(len(shown)):
             g.text((round(pad*self.s), round((pad+i*height+height/2)*self.s)), str(first+i).rjust(digits),
                    font=f, fill="#4b6a85", anchor="lm")
-        for line, col, piece, kind in tokens(spec["lines"]):
+        for line, col, piece, kind in tokens(spec["lines"], spec["file"].endswith(".py")):
             if first <= line <= last and piece:
                 col -= indent
                 if col < 0:
@@ -664,7 +674,7 @@ class Design:
             cx = x+28+k*22
             g.ellipse(self.box(cx-6, y+header/2-6, cx+6, y+header/2+6), rgb(color, 170))
         self.text(g, x+104, y+header/2, found["file"], 21, MUTE, face=lambda n: mono(n))
-        self.text(g, x+w-24, y+header/2, "PYTHON", 18, "#6f8aa3", 800, "rm")
+        self.text(g, x+w-24, y+header/2, LANGUAGES.get(Path(found["file"]).suffix, ""), 18, "#6f8aa3", 800, "rm")
         now, before, since = self.focus(shot, sec)
         u = ease((sec-since)/.3)
         visible, count = found["visible"], found["count"]
@@ -920,6 +930,9 @@ class Design:
             final = dict(board, view={"grid": board["view"]["grid"]}, final=replay(traverse(rows, "bfs"))[-1])
             final.pop("window", None)
             self.grid(g, final, STAGE, 0.)
+        elif self.static(shot) and not shot["view"].get("code"):
+            # No grid in the episode: the first shot's cards or cases.
+            self.stage(image, g, shot, 0.)
         self.text(g, 78, 214, shot["section"]+"   /   "+self.doc["edition"], 31, self.accent, 800)
         for i, line in enumerate(shot["title"].splitlines()):
             self.text(g, 70, 380+i*155, line, 133, WHITE if i == 0 else self.accent, 800, limit=645)

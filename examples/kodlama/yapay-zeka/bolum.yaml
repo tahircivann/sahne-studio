@@ -1,0 +1,291 @@
+# Yapay zekâyla kodlama: veriler ve dört kural. Kartlar, kod ve anlatım bu dosyadan çizilir.
+# Sayılar sources altındaki birincil kaynaklardan alındı (2026-12-26).
+# python -m tools.lesson examples/kodlama/yapay-zeka/bolum.yaml --check
+# python -m tools.lesson examples/kodlama/yapay-zeka/bolum.yaml --voicebox "Profil adım" --out output/yapay-zeka
+version: 1
+kind: kod
+title: "Yapay zekâyla kodlama: Seni hızlandıran 4 kural"
+brand: SAHNE
+series: YAPAY ZEKÂ İLE KODLAMA
+edition: "01"
+subject: VERİ  /  BAĞLAM · PLAN · TEST
+render: {height: 1080, fps: 30, accent: "#48e4d2", highlight: "#ff7853", footer: "YAPAY ZEKÂ İLE KODLAMA     /     VERİ VE YÖNTEM"}
+audio: {mode: silent, language: tr, music: 0.07, gap: 0.25}
+sources:
+  copilot: https://arxiv.org/abs/2302.06590
+  metr: https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+  jetbrains: https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/
+  so2025: https://survey.stackoverflow.co/2025/ai
+  dora: https://dora.dev/dora-report-2025/
+  rehber: https://code.claude.com/docs/en/best-practices
+  veracode: https://www.veracode.com/reports/2025-genai-code-security-report/
+  paket: https://arxiv.org/abs/2406.10279
+  soru: https://leetcode.com/problems/number-of-islands/
+grids: {}
+code:
+  istem:
+    file: istem.md
+    text: |
+      # Zayıf istem
+      login sayfası yaz
+
+      # Güçlü istem
+      Amaç: Flask uygulamasına e-posta ve parolayla giriş ekle.
+      Bağlam: auth/routes.py ve templates/base.html dosyalarına bak.
+      Kısıt: Yeni paket ekleme. Parolayı mevcut hash fonksiyonuyla doğrula.
+      Doğrulama: tests/test_auth.py içine başarılı ve hatalı giriş
+        testleri yaz, pytest ile çalıştır.
+      Önce planını yaz. Onayımdan sonra kodla.
+  test:
+    file: test_islands.py
+    text: |
+      from islands import num_islands
+
+      def test_bos_matris():
+          assert num_islands([]) == 0
+
+      def test_tek_kara():
+          assert num_islands([["1"]]) == 1
+
+      def test_capraz_ayri_ada():
+          grid = [["1", "0"],
+                  ["0", "1"]]
+          assert num_islands(grid) == 2
+
+      def test_girdi_degismez():
+          grid = [["1", "1"], ["0", "1"]]
+          kopya = [satir[:] for satir in grid]
+          num_islands(grid)
+          assert grid == kopya
+
+      # İstem: "Bu testleri geçir. Testleri değiştirme."
+  sql:
+    file: kullanici.py
+    text: |
+      # Önerilen kod: SQL injection açığı
+      def kullanici_bul(db, ad):
+          sorgu = f"SELECT * FROM users WHERE name = '{ad}'"
+          return db.execute(sorgu).fetchall()
+
+      # ad = "x' OR '1'='1"  → bütün kullanıcılar döner
+
+      # Güvenli: parametreli sorgu
+      def kullanici_bul(db, ad):
+          sorgu = "SELECT * FROM users WHERE name = ?"
+          return db.execute(sorgu, (ad,)).fetchall()
+  ipucu:
+    file: mulakat.md
+    text: |
+      # Çözümü değil, ipucunu iste
+      Number of Islands sorusunda takıldım.
+      Çözümü yazma. Bana yalnızca bir ipucu ver.
+
+      # Kendi çözümünü yazdıktan sonra
+      Bu kodu bir mülakatçı gibi incele:
+      - Hangi uç durumu kaçırdım?
+      - Zaman ve bellek karmaşıklığım doğru mu?
+      - Sözlü açıklamamın zayıf yeri neresi?
+shots:
+  - id: giris
+    section: YAPAY ZEKÂ İLE KODLAMA
+    title: "Aynı araç,\nzıt sonuç"
+    lines: ["%55,8 daha hızlı", "%19 daha yavaş", "Fark: yöntem"]
+    view:
+      cards:
+        - {label: "GitHub: hızlı", value: "%55,8", note: "95 geliştirici, sıfırdan küçük bir HTTP sunucusu"}
+        - {label: "METR: yavaş", value: "%19", note: "16 deneyimli geliştirici, kendi büyük projeleri"}
+        - {label: Fark, value: Yöntem, note: "Bağlam, plan, test ve dikkatli inceleme"}
+    captions:
+      - ["Yapay zekâ kodlamayı hızlandırıyor mu? İki ciddi deney iki zıt cevap verdi."]
+      - ["Birinde geliştiriciler görevi %55,8 daha hızlı bitirdi.", "Birinde geliştiriciler görevi yüzde elli beş virgül sekiz daha hızlı bitirdi."]
+      - ["Ötekinde deneyimli geliştiriciler yapay zekâyla %19 daha yavaş çalıştı.", "Ötekinde deneyimli geliştiriciler yapay zekâyla yüzde on dokuz daha yavaş çalıştı."]
+      - ["Bu videoda verilere bakıp farkı yaratan şeyi bulacağız: Aracı nasıl kullandığın."]
+      - ["Sonunda yarın kendi projende deneyebileceğin dört kural olacak."]
+    refs: [copilot, metr]
+
+  - id: veri
+    section: VERİ
+    title: "Herkes\nkullanıyor"
+    lines: ["2026: %90 her hafta ajan kullanıyor", "%68 her gün kullanıyor", "2025: %46 doğruluğuna güvenmiyor"]
+    view:
+      cards:
+        - {label: Haftalık kullanım, value: "%90", note: "JetBrains 2026, 15.000+ geliştirici"}
+        - {label: Günlük kullanım, value: "%68", note: "Kodlama ajanını işte her gün kullananlar"}
+        - {label: Güvenmeyen, value: "%46", note: "Stack Overflow 2025: çıktının doğruluğuna"}
+    captions:
+      - ["Önce tabloya bakalım. JetBrains'in 2026 anketine 15.000'den fazla geliştirici katıldı.", "Önce tabloya bakalım. Cetbreyns'in iki bin yirmi altı anketine on beş binden fazla geliştirici katıldı."]
+      - ["Profesyonellerin %90'ı işte en az haftada bir yapay zekâ kodlama ajanı kullanıyor.", "Profesyonellerin yüzde doksanı işte en az haftada bir yapay zekâ kodlama ajanı kullanıyor."]
+      - ["%68'i her gün kullanıyor.", "Yüzde altmış sekizi her gün kullanıyor."]
+      - ["Ama güven aynı hızda artmıyor."]
+      - ["Stack Overflow 2025 anketinde geliştiricilerin %46'sı çıktının doğruluğuna güvenmiyor.", "Stek overflov iki bin yirmi beş anketinde geliştiricilerin yüzde kırk altısı çıktının doğruluğuna güvenmiyor."]
+      - ["Yani neredeyse herkes kullanıyor ama çoğu kişi sonuca tam güvenmiyor."]
+    refs: [jetbrains, so2025]
+
+  - id: paradoks
+    section: PARADOKS
+    title: "Hızlı mı,\nyavaş mı?"
+    lines: ["Küçük, yeni görev: %55,8 daha hızlı", "Büyük, tanıdık proje: %19 daha yavaş", "Hissedilen: %20 daha hızlı"]
+    view:
+      cards:
+        - {label: Süre (dakika), value: "71 / 161", note: "HTTP sunucusu: Copilot ile ve Copilot olmadan"}
+        - {label: Büyük projeler, value: "+%19", note: "246 gerçek görev, 2025 başındaki araçlarla"}
+        - {label: Hissedilen hız, value: "+%20", note: "Yavaşlayan geliştiricilerin kendi tahmini"}
+    captions:
+      - ["Peki bu iki deney neden farklı sonuç verdi?"]
+      - ["GitHub'ın deneyinde 95 geliştirici sıfırdan küçük bir HTTP sunucusu yazdı.", "Githab'ın deneyinde doksan beş geliştirici sıfırdan küçük bir eyç ti ti pi sunucusu yazdı."]
+      - ["Copilot kullananlar ortalama 71 dakikada bitirdi. Kullanmayanlar 161 dakikada.", "Kopaylat kullananlar ortalama yetmiş bir dakikada bitirdi. Kullanmayanlar yüz altmış bir dakikada."]
+      - ["METR deneyinde ise deneyimli geliştiriciler kendi büyük projelerinde 246 gerçek görev çözdü.", "Metr deneyinde ise deneyimli geliştiriciler kendi büyük projelerinde iki yüz kırk altı gerçek görev çözdü."]
+      - ["Yapay zekâ serbest olunca görevler %19 daha uzun sürdü.", "Yapay zekâ serbest olunca görevler yüzde on dokuz daha uzun sürdü."]
+      - ["En ilginci: Aynı geliştiriciler deneyden sonra %20 hızlandıklarını düşünüyordu.", "En ilginci: Aynı geliştiriciler deneyden sonra yüzde yirmi hızlandıklarını düşünüyordu."]
+    refs: [copilot, metr]
+
+  - id: buyutec
+    section: NEDEN?
+    title: "Yapay zekâ\nbir büyüteç"
+    lines: ["Hızlı geri bildirim → kazanç", "Sıkı bağlı sistem → az kazanç", "\"Neredeyse doğru\" kod en pahalısı"]
+    view:
+      cards:
+        - {label: DORA 2025, value: Büyüteç, note: "Ekibin iyi ve kötü yanlarını büyütür"}
+        - {label: Neredeyse doğru, value: "%66", note: "En büyük şikâyet: neredeyse doğru ama tam değil"}
+        - {label: Hata ayıklama, value: "%45", note: "Hata ayıklama daha uzun sürüyor"}
+    captions:
+      - ["Google'ın DORA raporu bunu iyi özetliyor: Yapay zekâ bir büyüteç gibi çalışıyor.", "Guugıl'ın Dora raporu bunu iyi özetliyor: Yapay zekâ bir büyüteç gibi çalışıyor."]
+      - ["İyi testleri ve hızlı geri bildirimi olan ekiplerde kazancı büyütüyor."]
+      - ["Sıkı bağlı sistemlerde ve yavaş süreçlerde ise kazanç çok az kalıyor."]
+      - ["Stack Overflow'da en büyük şikâyet (%66): Neredeyse doğru ama tam olmayan çözümler.", "Stek overflov'da en büyük şikâyet, yüzde altmış altı: Neredeyse doğru ama tam olmayan çözümler."]
+      - ["%45'i de yapay zekânın yazdığı kodda hata ayıklamanın daha uzun sürdüğünü söylüyor.", "Yüzde kırk beşi de yapay zekânın yazdığı kodda hata ayıklamanın daha uzun sürdüğünü söylüyor."]
+      - ["Yani sorun yazmak değil, doğrulamak. Dört kural tam da bunun için."]
+    refs: [dora, so2025]
+
+  - id: baglam
+    section: "KURAL 1: BAĞLAM VER"
+    title: "İyi istem bir\ngörev tanımıdır"
+    lines: ["Amaç: ne olacak?", "Bağlam: hangi dosyalar?", "Kısıt: neye dokunmayacak?", "Doğrulama: nasıl anlayacağız?"]
+    view: {code: istem}
+    focus: ["", 1-2, "5", "6", "7", 8-9, "10"]
+    captions:
+      - ["Birinci kural: Yapay zekâya bir iş arkadaşına anlatır gibi görev ver."]
+      - ["\"Login sayfası yaz\" demek yetmez. Hangi uygulama, hangi dosyalar, hangi kurallar?", "Lojin sayfası yaz demek yetmez. Hangi uygulama, hangi dosyalar, hangi kurallar?"]
+      - ["Güçlü bir istem önce amacı söyler."]
+      - ["Sonra bakılacak dosyaları gösterir. Böylece model projeni tahmin etmek zorunda kalmaz."]
+      - ["Kısıtları yazar: Yeni paket ekleme, mevcut hash fonksiyonunu kullan.", "Kısıtları yazar: Yeni paket ekleme, mevcut heş fonksiyonunu kullan."]
+      - ["En önemlisi, işin bittiğini nasıl anlayacağınızı söyler: Testleri yaz ve çalıştır."]
+      - ["Son satır ikinci kurala bağlanıyor: Önce plan, sonra kod."]
+    refs: [rehber]
+
+  - id: plan
+    section: "KURAL 2: ÖNCE PLAN"
+    title: "Keşfet,\nplanla, kodla"
+    lines: ["Keşfet: kodu okut, değiştirtme", "Planla: adımları yazdır, sen onayla", "Belirsizse: model sana soru sorsun", "Kodla ve testlerle doğrula"]
+    view:
+      cards:
+        - {label: 1. Keşfet, value: Oku, note: "İlgili dosyaları okut, henüz değişiklik yok"}
+        - {label: 2. Planla, value: Onayla, note: "Planı sen oku, yanlış anlamayı burada yakala"}
+        - {label: 3. Kodla, value: Doğrula, note: "Testleri çalıştır, sonra küçük bir commit at"}
+    captions:
+      - ["İkinci kural: İş büyük ya da belirsizse doğrudan koda geçme."]
+      - ["Önce ilgili dosyaları okut ama henüz hiçbir şeyi değiştirtme."]
+      - ["Ne istediğin net değilse rolleri değiştir: Model sana soru sorsun."]
+      - ["Claude Code rehberi, cevapları bir dosyaya yazdırıp kodu yeni oturumda yazdırmayı öneriyor.", "Klod Kod rehberi, cevapları bir dosyaya yazdırıp kodu yeni oturumda yazdırmayı öneriyor."]
+      - ["Planı sen oku. Yanlış anlaşılan bir şartı burada düzeltmek, kodda düzeltmekten kolay."]
+      - ["Tek satırlık bir düzeltmede plana gerek yok. Plan, birden fazla dosyaya dokunan işler için."]
+    refs: [rehber]
+
+  - id: test
+    section: "KURAL 3: TESTLE DOĞRULA"
+    title: "Önce test,\nsonra kod"
+    lines: ["Beklenen davranışı testle yaz", "Testin önce kırıldığını gör", "Kodu yapay zekâya yazdır", "Testleri değiştirmesine izin verme"]
+    view: {code: test}
+    focus: ["", 3-7, 9-12, 14-18, "", "20", ""]
+    captions:
+      - ["Üçüncü kural en güçlüsü: Ne istediğini test olarak yaz."]
+      - ["Önceki bölümdeki Number of Islands sorusunu düşün. Boş matris sıfır, tek kara bir döndürmeli.", "Önceki bölümdeki Nambır of Aylınds sorusunu düşün. Boş matris sıfır, tek kara bir döndürmeli."]
+      - ["Çaprazdan değen iki kara iki ayrı ada sayılmalı."]
+      - ["Fonksiyon girdi matrisini de değiştirmemeli."]
+      - ["Testleri çalıştır ve önce kırıldıklarını gör. Sonra kodu yapay zekâya yazdır."]
+      - ["Bir şart da ekle: Testleri değiştirme. Yoksa model testi koda uydurabilir."]
+      - ["Testler geçince modelin sözüne değil, çalışan bir kanıta güvenirsin."]
+    refs: [rehber, soru]
+
+  - id: kucuk
+    section: "KURAL 4: KÜÇÜK ADIMLAR"
+    title: "Her farkı\nsen oku"
+    lines: ["Bir istek, bir değişiklik", "Her diff'i satır satır oku", "Yeni iş, yeni oturum", "Anlamadığın kodu birleştirme"]
+    view:
+      cards:
+        - {label: Diff boyutu, value: Küçük, note: "Okuyabileceğin kadar: bir istek, bir commit"}
+        - {label: Bağlam, value: Temiz, note: "Odaklı bağlam daha iyi cevap verir"}
+        - {label: Sorumluluk, value: Sende, note: "Birleştirdiğin kod senin kodun"}
+    captions:
+      - ["Dördüncü kural: Küçük adımlarla ilerle."]
+      - ["Bütün özelliği tek istekte yazdırırsan yüzlerce satırlık bir farkı okuman gerekir."]
+      - ["Küçük bir değişiklikte hatayı hemen görürsün. Her adımda commit at, geri dönmek kolaylaşır.", "Küçük bir değişiklikte hatayı hemen görürsün. Her adımda komit at, geri dönmek kolaylaşır."]
+      - ["Bağlamı da temiz tut. Rehbere göre her yeni işe temiz bir oturumla başlamak daha iyi cevap verir."]
+      - ["Aynı hatayı iki kez düzelttiysen üçüncüyü deneme. Yeni oturumda daha iyi bir istem yaz."]
+      - ["En önemlisi: Anlamadığın kodu birleştirme. Birleştirdiğin kod senin kodun."]
+    refs: [rehber]
+
+  - id: guvenlik
+    section: "DİKKAT: GÜVENLİK"
+    title: "Çalışan kod\ngüvenli değildir"
+    lines: ["Zafiyet testlerinin %45'inde açık", "Kullanıcı girdisini sorguya yapıştırma", "Parametreli sorgu kullan", "Ayrıca güvenlik incelemesi iste"]
+    view: {code: sql}
+    focus: ["", "", "", 2-4, "6", 8-11, ""]
+    captions:
+      - ["Bir kodun çalışması, güvenli olduğu anlamına gelmez."]
+      - ["Veracode yüzü aşkın modeli, açık yakalamak için hazırlanmış 80 görevle sınadı.", "Verakod yüzü aşkın modeli, açık yakalamak için hazırlanmış seksen görevle sınadı."]
+      - ["Testlerin %45'inde model OWASP Top 10 listesinden bir açık ekledi.", "Testlerin yüzde kırk beşinde model, o vasp top ten listesinden bir açık ekledi."]
+      - ["Klasik bir örnek: Kullanıcının yazdığı adı doğrudan sorgu metnine koymak."]
+      - ["Saldırgan ad yerine böyle bir metin yazarsa bütün kullanıcıları görür."]
+      - ["Çözüm parametreli sorgu. Veritabanı girdiyi komut olarak değil, veri olarak işler."]
+      - ["Giriş, dosya ve sorgu kodunda modelden ayrıca bir güvenlik incelemesi iste."]
+    refs: [veracode]
+
+  - id: paket
+    section: "DİKKAT: UYDURMA PAKET"
+    title: "Var olmayan\npaketler"
+    lines: ["Ticari modeller: ort. %5,2", "Açık modeller: ort. %21,7", "Kurmadan önce paketi doğrula"]
+    view:
+      cards:
+        - {label: Ticari modeller, value: "%5,2", note: "Önerilen paketlerin ortalama uydurma oranı"}
+        - {label: Açık modeller, value: "%21,7", note: "16 model, 576.000 kod örneği"}
+        - {label: Slopsquatting, value: Tuzak, note: "Uydurma adla zararlı paket yayınlanır"}
+    captions:
+      - ["Bir tuzak daha var: Model bazen hiç var olmayan bir paket önerir."]
+      - ["USENIX Security 2025'te yayımlanan bir çalışma 16 modeli 576.000 kod örneğiyle inceledi.", "Yu sen iks Sekürıti iki bin yirmi beşte yayımlanan bir çalışma on altı modeli beş yüz yetmiş altı bin kod örneğiyle inceledi."]
+      - ["Uydurma paket oranı ticari modellerde ortalama en az %5,2, açık modellerde %21,7 çıktı.", "Uydurma paket oranı ticari modellerde ortalama en az yüzde beş virgül iki, açık modellerde yüzde yirmi bir virgül yedi çıktı."]
+      - ["Saldırgan bu uydurma adla zararlı bir paket yayınlayabilir. Buna slopsquatting deniyor.", "Saldırgan bu uydurma adla zararlı bir paket yayınlayabilir. Buna slap skuoting deniyor."]
+      - ["pip install yazmadan önce paketin gerçekten var olduğuna ve bakımının sürdüğüne bak.", "Pip instol yazmadan önce paketin gerçekten var olduğuna ve bakımının sürdüğüne bak."]
+    refs: [paket]
+
+  - id: mulakat
+    section: MÜLAKATA HAZIRLIK
+    title: "Cevabı değil,\nipucunu iste"
+    lines: ["Önce ipucu iste, çözümü değil", "Kodunu kendin yaz", "Sonra mülakatçı gibi inceletsin", "Uç durumları ona buldur"]
+    view: {code: ipucu}
+    focus: ["", 1-3, "", 5-6, 7-9, ""]
+    captions:
+      - ["Mülakata hazırlanıyorsan yapay zekâyı farklı kullan."]
+      - ["Çözümü hemen isteme. Takıldığın yeri söyle ve yalnızca bir ipucu iste."]
+      - ["Kodunu kendin yaz. Mülakatta yanında yapay zekâ olmayacak."]
+      - ["Sonra modelden kodunu bir mülakatçı gibi incelemesini iste."]
+      - ["Kaçırdığın uç durumları, karmaşıklık hesabını ve açıklamanın zayıf yerini sorsun."]
+      - ["Böylece yapay zekâ seni tembelleştirmez. Her gün yanında bir mülakat partnerin olur."]
+    refs: [soru]
+
+  - id: ozet
+    section: ÖZET
+    title: "Akılda\nkalsın"
+    lines: ["Bağlam ver: amaç, dosya, kısıt", "Önce plan, sonra kod", "Ne istediğini test olarak yaz", "Küçük adım, her diff'i oku", "Güvenliği ve paketleri doğrula"]
+    view:
+      cards:
+        - {label: Ver, value: Bağlam, note: "Amaç, dosyalar, kısıtlar ve doğrulama"}
+        - {label: Kur, value: Plan+test, note: "Kodlamadan önce adımları ve kanıtı belirle"}
+        - {label: Oku, value: Her diff, note: "Güvenliği ve paketleri de kontrol et"}
+    captions:
+      - ["Özetleyelim: Yapay zekâ bir büyüteç. Yöntemin iyiyse seni hızlandırır."]
+      - ["Bağlam ver: Amaç, dosyalar, kısıtlar ve doğrulama."]
+      - ["Önce plan, sonra kod. Ne istediğini test olarak yaz."]
+      - ["Küçük adımlarla ilerle ve her farkı oku. Güvenliği ve paketleri ayrıca kontrol et."]
+      - ["Sen yapay zekâyı kodlamada nasıl kullanıyorsun? Yorumlara yaz. Bir sonraki videoda görüşmek üzere."]
+    refs: [dora, metr]

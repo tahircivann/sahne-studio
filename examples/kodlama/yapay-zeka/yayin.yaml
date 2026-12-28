@@ -1,0 +1,56 @@
+title: "Yapay Zekâyla Kodlama: Seni Hızlandıran 4 Kural | Veriler, Plan, Test, Güvenlik"
+description: |-
+  Yapay zekâ kodlamayı hızlandırıyor mu? Bir deneyde geliştiriciler %55,8 daha hızlı bitirdi, başka birinde deneyimli geliştiriciler %19 daha yavaş çalıştı. Bu videoda farkı yaratan şeye bakıyoruz: aracı nasıl kullandığın.
+
+  Önce verilere bakıyoruz: JetBrains 2026 anketine göre profesyonel geliştiricilerin %90'ı her hafta yapay zekâ kodlama ajanı kullanıyor. Stack Overflow 2025 anketinde ise %46'sı çıktının doğruluğuna güvenmiyor. DORA 2025 raporunun dediği gibi, yapay zekâ bir büyüteç.
+
+  Ardından dört kural:
+  1. Bağlam ver: amaç, dosyalar, kısıtlar ve doğrulama
+  2. Önce plan: keşfet, planı onayla, sonra kodla
+  3. Testle doğrula: ne istediğini test olarak yaz, testleri değiştirtme
+  4. Küçük adımlar: her diff'i oku, bağlamı temiz tut
+
+  Son olarak iki tuzak: güvenlik açıkları (SQL injection örneği) ve var olmayan paketler (slopsquatting). Mülakata hazırlanıyorsan yapay zekâyı cevap makinesi yerine mülakat partneri olarak nasıl kullanacağını da anlatıyoruz.
+tags: [yapay zeka, yapay zekâ ile kodlama, AI coding, kodlama ajanı, Claude Code, GitHub Copilot, prompt, test driven development, TDD, yazılım geliştirme, güvenlik, SQL injection, kodlama mülakatı]
+hashtags: [YapayZeka, Kodlama, YazılımGeliştirme]
+comment: "Sen yapay zekâyı kodlamada en çok ne için kullanıyorsun? Seni en çok hangi hatası yaktı? Bu dört kuraldan hangisini zaten uyguluyorsun? Yorumlara yaz."
+sources:
+  copilot: GitHub Copilot deneyi (Peng ve ark., 2023)
+  metr: METR, deneyimli açık kaynak geliştiricileri (2025)
+  jetbrains: JetBrains Developer Ecosystem Survey 2026
+  so2025: Stack Overflow Developer Survey 2025, AI
+  dora: DORA 2025, State of AI-assisted Software Development
+  rehber: Claude Code best practices
+  veracode: Veracode 2025 GenAI Code Security Report
+  paket: Paket halüsinasyonları (USENIX Security 2025)
+  soru: Number of Islands (LeetCode 200)
+chapters:
+  giris: "Aynı araç, zıt sonuç"
+  veri: "Veriler: herkes kullanıyor, az kişi güveniyor"
+  paradoks: "%55,8 hızlı mı, %19 yavaş mı?"
+  buyutec: Yapay zekâ bir büyüteç
+  baglam: "Kural 1: Bağlam ver"
+  plan: "Kural 2: Önce plan"
+  test: "Kural 3: Testle doğrula"
+  kucuk: "Kural 4: Küçük adımlar"
+  guvenlik: "Dikkat: güvenlik açıkları"
+  paket: "Dikkat: var olmayan paketler"
+  mulakat: Mülakat hazırlığında yapay zekâ
+  ozet: Özet
+# Dikey 1080 × 1920 kısa videolar. Her biri bölümün art arda sahnelerinden kesilir; #Shorts ve hashtags eklenir.
+shorts:
+  - shots: [paradoks]
+    title: "Yapay zekâ seni %19 yavaşlatabilir mi? METR deneyi"
+    hook: "Hızlı mı,\nyavaş mı?"
+    description: "GitHub deneyinde Copilot kullananlar %55,8 daha hızlıydı. METR deneyinde deneyimli geliştiriciler kendi projelerinde %19 daha yavaş çalıştı ama hızlandıklarını düşündü."
+    cta: "Tam video: Yapay zekâyla kodlama"
+  - shots: [test]
+    title: "Yapay zekâya kodu değil, testi ver"
+    hook: "Önce test,\nsonra kod"
+    description: "Ne istediğini test olarak yaz, önce kırıldığını gör, sonra kodu yapay zekâya yazdır. Tek şart: Testleri değiştirmesin."
+    cta: "Tam video: Yapay zekâyla kodlama"
+  - shots: [paket]
+    title: "Yapay zekâ var olmayan paket önerebilir: slopsquatting"
+    hook: "Var olmayan\npaketler"
+    description: "USENIX Security 2025: Uydurma paket oranı ticari modellerde ortalama en az %5,2, açık modellerde %21,7. pip install yazmadan önce paketi doğrula."
+    cta: "Tam video: Yapay zekâyla kodlama"

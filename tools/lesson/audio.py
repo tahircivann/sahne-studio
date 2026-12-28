@@ -93,15 +93,17 @@ def plan(doc,folder,out,voice=None):
                     clip[-fade:]*=ramp[::-1]
                 gain = min(.91/max(abs(clip).max(),1e-6), .139/max(np.sqrt(np.mean(clip**2)),1e-6))
                 clip *= gain
-            frames = max(math.ceil(len(clip)/spf),math.ceil(max(1.3,len(text)/17)*fps))
+            frames = max(math.ceil(len(clip)/spf),math.ceil(max(1.3,len(text)/(opts.get("pace",17) if mode=="silent" else 17))*fps))
             end = position+frames
             a,b = (total+position)/fps,(total+end)/fps
             subs.append(f"{len(subs)+1}\n{stamp(a)} --> {stamp(b)}\n{text}\n")
             shot["cues"].append(dict(start=position/fps,end=end/fps,text=text))
             notes.append(f"{stamp(a)}  {name}  {text}")
             chunks.append((position*spf,clip))
-            position=end+round(opts.get("gap",.23)*fps)
-        length = end+round(.52*fps)
+            # A shot may ask for extra silence after a sentence: pauses: [0, .8]
+            rest = round(dict(enumerate(shot.get("pauses",[]),1)).get(i,0)*fps)
+            position=end+rest+round(opts.get("gap",.23)*fps)
+        length = end+rest+round(.52*fps)
         if length>60*fps or total+length>600*fps:
             raise ValueError("Sahne 60 sn, bölüm 600 sn sınırını aşamaz.")
         track = np.zeros(length*spf,dtype=np.float32)

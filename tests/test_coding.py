@@ -190,6 +190,11 @@ class CodingTests(unittest.TestCase):
         kinds = {(piece, kind) for _, _, piece, kind in coding.tokens(['for r in range(rows):  # her satır', '    x = "1" + 0'])}
         for pair in [("for", "keyword"), ("range", "builtin"), ("# her satır", "comment"), ('"1"', "string"), ("0", "number")]:
             self.assertIn(pair, kinds)
+        # An f-string keeps its text on every Python version, not only the names inside the braces.
+        text = "".join(p for _, _, p, k in coding.tokens(['q = f"WHERE name = \'{ad}\'"']) if k == "string")
+        self.assertIn("WHERE name = '", text)
+        # A prompt in a .md panel is not coloured as Python.
+        self.assertEqual({k for *_, k in coding.tokens(["# Başlık", "Bu for bir istem."], False)}, {"comment", "name"})
         # Unbalanced code still draws, as plain text.
         self.assertEqual(coding.tokens(["print((1"])[0][3], "name")
 
