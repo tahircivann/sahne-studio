@@ -368,7 +368,7 @@ function seats(){
     for(let k=0;k<lines.length;k++)
       txt(lines[k],x,y+(k-(lines.length-1)/2)*size*1.38,size,white,'center',max,600)
   }
-  function draw(canvas,seq,time,sub=true){
+  function draw(canvas,seq,time,sub=true,cover=false){
     const v=seq.cut>0,W=v?1080:1920,H=v?1920:1080
     const q=seq.at(time),{s,i}=q
     j=q.j;u=clamp((time-q.start)/q.len);p=(j+u)/q.count;t=p*s.duration
@@ -383,19 +383,19 @@ function seats(){
     let x=v?75:99,y=v?133:85
     for(let k=0;k<3;k++)box(x+k*14,y-11-k*5,9,24+k*5,4,cyan)
     left(seq.doc.series,x+65,y,26,white,470,800)
-    txt(v?'SHORT  /  '+pad(seq.cut):'BÖLÜM  '+seq.doc.episode+'      /      '+pad(i+1)+'  —  '+pad(seq.doc.scenes.length),W-x,y,26,dim,'right')
-    const dy=v?256:294
+    if(!cover)txt(v?'SHORT  /  '+pad(seq.cut):'BÖLÜM  '+seq.doc.episode+'      /      '+pad(i+1)+'  —  '+pad(seq.doc.scenes.length),W-x,y,26,dim,'right')
+    const dy=cover?(v?355:370):(v?256:294)
     box(x,dy-3,53,6,3,cyan)
     left(s.label.toLocaleUpperCase('tr-TR'),x+78,dy,27,cyan,560,800)
     const titles=s.title.split('|')
     titles.forEach((part,k)=>left(part,x,dy+(v?105:124)+k*(v?110:121),v?99:102,k?cyan:white,v?900:635,800))
-    if(!v){
+    if(!v&&!cover){
       let n=seq.doc.scenes.length
       for(let a=0;a<n;a++)box(x+a*30,694,21,a===i?15:6,3,a<=i?cyan:line)
     }
     c.save()
-    const scale=(v?.842:.936)*(.977+.035*p)
-    c.translate(v?505:1281,(v?875:480)+4*sin(t*.8))
+    const scale=(v?.842:.936)*(.977+.035*p)*(cover?1.05:1)
+    c.translate(v?505:1281,(cover?(v?1150:550):(v?875:480))+4*sin(t*.8))
     c.scale(scale,scale)
     art[s.art]()
     c.restore()
@@ -403,6 +403,7 @@ function seats(){
       if(!v)box(80,869,1760,1.8,0,'#31516b')
       caption(q.text,v?486:960,v?1410:954,v?850:1710,v?45:44)
     }
+    if(cover){c.restore();return}
     const a=v?73:96,b=v?1639:1040,L=v?837:1728
     box(a,b,L,5,2,line)
     box(a,b,L*clamp(time/seq.duration),5,2,cyan)

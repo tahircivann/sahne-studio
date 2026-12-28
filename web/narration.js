@@ -14,6 +14,19 @@ function download(name,data,type){
   a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
+let preset
+const publication=YouTubePrep.bind({
+  getSeq:()=>seq,getPreset:()=>preset,
+  onSwitch:()=>{if(pending)return false; stop();return true},
+  seek:select,
+  saveFile:(name,data,type)=>download(fileName()+'-'+name,data,type),
+  saveImage:()=>{
+    const image=document.createElement('canvas'),name=fileName()+'-kapak.jpg'
+    image.width=canvas.width;image.height=canvas.height
+    Tech.draw(image,seq,pos,false,true)
+    image.toBlob(blob=>{if(blob)download(name,blob,'image/jpeg')},'image/jpeg',.93)
+  }
+})
 function openDB(){
   return new Promise((ok,fail)=>{
     const req=indexedDB.open('sahne-cumleler',1)
@@ -83,6 +96,7 @@ function rebuild(at){
     $('lines').append(btn)
   })
   select(at)
+  publication.refresh()
   const missing=seq.list.length-recorded()
   status(missing?missing+' cümle için kayıt bekleniyor. Kayıt ekledikçe video süresi sesine uyar.':'Tüm kayıtlar hazır. Seçili kurguyu kendi sesinle indirebilirsin.')
 }
@@ -471,7 +485,7 @@ async function render(){
 }
 $('export').onclick=render
 window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||!seq||e.target.matches('input,select,textarea'))return
+  if(publication.opened()||e.ctrlKey||e.altKey||e.metaKey||e.repeat||!seq||e.target.matches('input,select,textarea'))return
   const key=e.key.toLowerCase()
   if(key==='r'&&!$('rec').disabled){e.preventDefault();$('rec').click()}
   else if(key==='escape'&&session)$('discard').click()
@@ -486,10 +500,12 @@ async function init(){
   lock(true)
   const text=$('source').textContent.trim()?$('source').textContent:await (await fetch('ai-002.yaml')).text()
   const d=parse(text)
+  preset=d
   try{db=await openDB()}catch{}
   await document.fonts.load('800 102px Manrope')
   activate(d,text,await loadTakes(d.id),true)
   lock(false)
+  publication.start()
   if(!db)notice('Tarayıcıya kalıcı kayıt kapalı, çalışmanı yedekle.')
 }
 init().catch(err=>status('Proje açılamadı. '+err.message))

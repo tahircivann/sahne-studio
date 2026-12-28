@@ -12,6 +12,18 @@
 
 İlk açılışta fon müziği açık, 61 anlatım satırı boştur. Kayıtsız ana kurgu 4 dakika 45 saniye, dikeyler yaklaşık 31–36 saniye sürer. Boş satırlarda yalnızca açıksa fon müziği duyulur. Her sesli cümlenin süresi kayda göre değişir. Bir cümlenin kaydını değiştirirsen bağlı kurguların süreleri ve altyazıları da değişir. Önceden indirdiğin videoları yenilemek için tekrar dışa aktar.
 
+## YouTube’a hazırla
+
+Kayıt yaptığın sekmenin üst çubuğundan **YouTube’a hazırla** düğmesini seç. [GitHub Pages sürümünde doğrudan aç](https://tahircivann.github.io/sahne-studio/ai-002.html#youtube). Farklı bir adreste çalıştıysan **Yedek aç** ile kendi kayıtlarını taşı.
+
+- Açılır listeden ana videoyu veya bir Short’u seç. Kayıt sayısını kontrol et. **İzle** ile sesi dinle ve **MP4 indir** ile seçili videoyu kaydet. Eksik satırlara dönmek için **Cümle kaydına dön** düğmesini kullan.
+- Başlığı, açıklamayı, etiketleri ve sabit yorumu düzenle. Her kurgunun düzenlemeleri tarayıcıda ayrı tutulur. Metinleri taşımak için **Metinleri indir · TXT** kullan. Ses yedeği kişisel yayın metni düzenlemelerini içermez.
+- Bölümler kayıt sürelerinden hesaplanır. On saniyeden kısa aralıklar birleştirilir. En az üç geçerli bölüm varsa ana videonun açıklamasını kopyalarken veya indirirken zamanlar eklenebilir. Dikey kurgulara zaman listesi eklenmez.
+- Önizlemede istediğin kareye gel ve **Bu kareyi kapak olarak indir** düğmesini kullan. JPEG çıktısında altyazı ve oynatma çizgisi bulunmaz.
+- **YouTube Studio** bağlantısı yeni sekme açar. Videoyu ve gerekiyorsa SRT dosyasını oradan yükle. Bu uygulama otomatik paylaşım yapmaz.
+
+Şablonun varsayılan yayın metinleri YAML içindeki `youtube` ve `shorts[].youtube` alanlarından gelir. Bölüm isimlerini `scenes[].chapter` ile belirleyebilirsin.
+
 ## Fon müziği
 
 **Fon müziği** kutusu ve yanındaki kaydırıcı altı kurguya birlikte uygulanır. Varsayılan düzey %50’dir. Anlatım başlamadan hemen önce müzik 10 dB kısılır. Kısa duraklamalarda da düşük kalır. Mikrofon açıkken, **Dinle** ve **Anlatım · WAV** ile yalnızca konuşma kullanılır. **İzle** ve **MP4 indir** seçilen müzik ayarlarını kullanır. Kayıtlar aynı tarayıcı ve adresteki tüm kurgularda ortaktır.

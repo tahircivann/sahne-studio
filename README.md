@@ -6,7 +6,7 @@ Sahne Studio, Türkçe anlatımlı eğitim videoları ve 3D montaj dersleri haz�
 
 ## Kodlama bitiyor mu? · Cümle cümle seslendirme
 
-[Şablonu aç](https://tahircivann.github.io/sahne-studio/ai-002.html) · [Senaryo ve kurgu](examples/ai-002/bolum.yaml) · [Kayıt ve render kılavuzu](examples/ai-002/README.md)
+[Şablonu aç](https://tahircivann.github.io/sahne-studio/ai-002.html) · [YouTube hazırlığı](https://tahircivann.github.io/sahne-studio/ai-002.html#youtube) · [Senaryo ve kurgu](examples/ai-002/bolum.yaml) · [Kayıt ve render kılavuzu](examples/ai-002/README.md)
 
 Yerel Studio’da **Şablonlar → Kodlama bitiyor mu?** bölümünü aç. 14 sahne ve 5 dikey kurgu hazır. Her cümleyi bir kez kaydetmen yeterli. Projeyi seslerinle birlikte saklamak için **Kayıtları yedekle** düğmesini kullan.
 

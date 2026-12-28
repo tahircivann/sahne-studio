@@ -58,10 +58,31 @@ summary{cursor:pointer;color:var(--ink)}
 #shared{margin-bottom:12px;color:#a6d8ed;font-size:13px}
 @media(max-width:1000px){.layout{grid-template-columns:1fr}#frame.short{height:42vh}.card{padding:14px}header{gap:7px}.logo{width:100%}button,select{padding:9px 11px}main{margin:15px auto}#prompt{min-height:0}#lines{max-height:330px}}
 @media(max-width:530px){.layout{gap:12px}body{font-size:13px}.card{padding:12px}header{padding:12px 4%}#cut{flex-basis:100%}#clock{font-size:12px}input[type=range]{width:100px}}
+[hidden]{display:none!important}
+#publish{display:inline-flex;gap:8px;align-items:center}
+#publish[aria-pressed=false]::before{content:"";width:21px;height:15px;background:#d74049;mask:none;border-radius:5px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 15'%3E%3Cpath fill='white' d='M8 4l6 3.5L8 11z'/%3E%3C/svg%3E")}
+#ytPanel{min-width:0}
+#ytPanel h2{margin-bottom:3px}
+#ytPanel .field{margin-top:12px}
+#ytPanel .field label{margin-right:auto;font-size:15px}
+#ytPanel textarea{width:100%;resize:vertical;display:block;margin:6px 0 0;padding:10px 12px;color:var(--ink);font:500 14px/1.5 Manrope,sans-serif;background:#091523;border:1px solid #334964;border-radius:10px}
+#ytPanel textarea:focus{outline:2px solid var(--mint)}
+#ytPanel .field button,#ytChapters button{min-height:32px;padding:5px 10px;color:var(--mint);font-size:13px}
+#ytPanel input{accent-color:var(--mint)}
+#ytPanel .warn{color:#ffd390}
+#ytPanel .ytLink{display:inline-block;text-decoration:none;padding:11px 15px;border-radius:10px}
+#ytPanel #ytInfo{min-height:21px;margin:12px 0 0;color:var(--mint);font-size:13px}
+#ytTimes{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:5px;margin-top:8px}
+#ytTimes button{text-align:left;font-variant-numeric:tabular-nums}
+#ytCoverHint,#ytIncludeLabel{display:block;margin-top:8px}
+#ytIncludeLabel{font-size:13px;color:var(--soft)}
+#ytChapters .row{justify-content:space-between}
+@media(max-width:530px){#ytPanel .field label{font-size:14px}#ytPanel .field .row{gap:6px}#ytPanel .field small{font-size:11px}}
 </style>
 </head>
 <body>
 <header><div class="logo"><b>SAHNE</b> STUDIO</div>
+<button id="publish" class="primary" aria-pressed="false" aria-controls="ytPanel">YouTube’a hazırla</button>
 <button id="save">Kayıtları yedekle</button><button id="load">Yedek aç</button>
 <button id="yaml">YAML indir</button><button id="openYaml">YAML aç</button>
 <input type="file" id="backupFile" accept=".sahne,.json" hidden>
@@ -81,8 +102,40 @@ summary{cursor:pointer;color:var(--ink)}
 </div>
 <div class="row"><button id="export" class="primary">MP4 indir</button><button id="wav">Anlatım · WAV</button><button id="srt">Altyazı · SRT</button><button id="stopJob" hidden>İptal</button></div>
 <div id="status" role="status"></div>
+<div id="ytAssets" hidden>
+<hr><button id="ytCover">Bu kareyi kapak olarak indir</button>
+<small id="ytCoverHint"></small>
+<div id="ytChapters">
+<hr><div class="row"><h2>Bölümler</h2><button id="ytCopyTimes">Bölümleri kopyala</button></div>
+<div id="ytTimes"></div>
+</div>
+</div>
 </article>
-<article class="card">
+<article id="ytPanel" class="card" hidden>
+<div class="kicker" id="ytCut"></div>
+<h2>YouTube hazırlığı</h2>
+<small id="ytTakes"></small>
+<div class="field"><div class="row"><label for="yt-title">Başlık</label><small id="yt-count-title"></small>
+<button id="yt-copy-title" aria-label="Başlık · Kopyala">Kopyala</button></div>
+<textarea id="yt-title" rows="2"></textarea></div>
+<div class="field"><div class="row"><label for="yt-description">Açıklama</label><small id="yt-count-description"></small>
+<button id="yt-copy-description" aria-label="Açıklama · Kopyala">Kopyala</button></div>
+<textarea id="yt-description" rows="6"></textarea></div>
+<label id="ytIncludeLabel"><input type="checkbox" id="ytInclude" checked> Kopyalarken ve indirirken bölümleri açıklamaya ekle</label>
+<div class="field"><div class="row"><label for="yt-tags">Etiketler</label><small id="yt-count-tags"></small>
+<button id="yt-copy-tags" aria-label="Etiketler · Kopyala">Kopyala</button></div>
+<textarea id="yt-tags" rows="2"></textarea></div>
+<div class="field"><div class="row"><label for="yt-comment">Sabit yorum</label><small id="yt-count-comment"></small>
+<button id="yt-copy-comment" aria-label="Sabit yorum · Kopyala">Kopyala</button></div>
+<textarea id="yt-comment" rows="2"></textarea></div>
+
+<hr>
+<div class="row"><button id="ytSave">Metinleri indir · TXT</button>
+<a class="primary ytLink" href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 13L13 3M5 3H13V11" stroke="currentColor" fill="none" stroke-width="2"/></svg></a></div>
+<div id="ytInfo" role="status"></div>
+<textarea id="ytManual" aria-label="Elle kopyalanacak metin" rows="4" readonly hidden></textarea>
+</article>
+<article class="card" id="recorder">
 <section><h2>Cümle kaydı</h2><span id="count"></span></section>
 <progress id="progress" max="61" value="0"></progress>
 <div class="row"><span id="where" class="kicker"></span><button id="prev" title="Önceki cümle">←</button><button id="next">Sonraki →</button></div>
@@ -95,7 +148,7 @@ summary{cursor:pointer;color:var(--ink)}
 <div id="lines"></div>
 </article>
 </div>
-<details><summary>Kayıt ve dışa aktarma nasıl çalışır?</summary>
+<details id="recordHelp"><summary>Kayıt ve dışa aktarma nasıl çalışır?</summary>
 <p>Bir cümleyi seç. Kaydet düğmesine bas, mikrofon açılıp sayaç başlayınca oku. Durdur ve kaydet düğmesine bas. Dinle ile kontrol et, gerekirse tekrar kaydet. Sonraki ile ilerle. Bir ses dosyasını tek bir cümleye de ekleyebilirsin.</p>
 <p>Aynı kimlikteki cümle bütün kurgularda aynı kaydı kullanır. Kayıt değişirse süreler, görüntü ve altyazılar otomatik güncellenir. Eksik satırlarda anlatım yoktur. Satır silme ve yeniden kayıt o satırın kullanıldığı tüm videoları etkiler.</p>
 <p>Fon müziği İzle ve MP4 indir ile kullanılır. Mikrofon açıkken, tek cümleyi dinlerken ve Anlatım · WAV çıktısında müzik yoktur. Ses seviyesi ana video ve tüm Shorts için ortaktır.</p>
@@ -110,5 +163,6 @@ summary{cursor:pointer;color:var(--ink)}
 <script type="text/plain" id="soundtrack"></script>
 <script src="audio.js"></script>
 <script src="score.js"></script>
+<script src="youtube.js"></script>
 <script src="narration.js"></script>
 </body></html>

@@ -2,6 +2,21 @@ id: ai-002
 title: Kodlama Bitiyor mu? Yapay Zekâ Çağında Yazılımcının Geleceği
 series: SAHNE  /  TEKNOLOJİ
 episode: '02'
+youtube:
+  description: |-
+    Yapay zekâ kod yazabiliyorsa bir yazılımcının işi nerede başlıyor? VS Code’un Agents penceresinde bir hatayı araştırma, test yazma ve belgeleri güncelleme işlerinin nasıl paylaşıldığına bakıyoruz.
+
+    Sonra bir konserin son koltuğunu aynı anda almaya çalışan iki kişiyi düşünelim. Bilet kimin olacak? Ya ödeme sırasında sunucu durursa? Bu örnek üzerinden sistem tasarımını ve bugün yazılıma başlarken öğrenmeye değer yedi beceriyi konuşuyoruz.
+
+    VS Code arayüzü bu video için temsili olarak çizildi.
+
+    Kaynaklar
+    https://code.visualstudio.com/docs/agents/run/agents-window
+    https://www.instagram.com/reel/Dhew7xKP8bJ/
+
+    #YapayZekâ #Yazılım #VSCode
+  tags: [yapay zeka, yazılım, kodlama, VS Code, yapay zeka ajanları, sistem tasarımı, yazılım kariyeri, yazılım öğrenmek]
+  comment: Bugün yazılım öğrenmeye başlasaydın ilk hangi beceriyi seçerdin? Neden?
 sources:
   - https://www.instagram.com/reel/Dhew7xKP8bJ/
   - https://code.visualstudio.com/docs/agents/run/agents-window
@@ -21,6 +36,7 @@ music:
   offsets: [0, 0, 10, 25, 40, 45]
 scenes:
   - art: orbit
+    chapter: Kodlama bitiyor mu?
     duration: 12
     label: Büyük soru
     title: Kodlama|bitiyor mu?
@@ -28,6 +44,7 @@ scenes:
       a1: Bugün yazılım öğrenmeye başlasaydın hâlâ Python veya JavaScript öğrenir miydin?
       a2: Peki ya birkaç yıl sonra kod yazmak için sadece konuşmak yeterli olsaydı?
   - art: morph
+    chapter: Yazılımcının değişen rolü
     duration: 16
     label: Dönüşüm
     title: Yazılımcının|işi değişiyor.
@@ -36,6 +53,7 @@ scenes:
       b2: Yapay zekâ hayatımıza girdikçe kod yazma becerisinin önemi azalıyor mu?
       b3: Gelecekte yazılımcılar hangi becerilere ihtiyaç duyacak?
   - art: chip
+    chapter: Makine kodu ve Assembly
     duration: 18
     label: Bir adım geriye
     title: Makinenin|dilinde
@@ -45,6 +63,7 @@ scenes:
       c3: İşlemcinin iki sayıyı toplaması için bile hangi verinin nereye gideceğini tek tek tarif ediyorlardı.
       c4: Ekrandaki üç komut, beşle üçü topluyor.
   - art: layers
+    chapter: Programlama dilleri
     duration: 18
     label: Soyutlama
     title: Bir katman|yukarı
@@ -53,6 +72,7 @@ scenes:
       d2: C, Java, Python ve JavaScript gibi dillerle birlikte yazılım geliştirmek daha erişilebilir hâle geldi.
       d3: Bugün işlemcinin bütün ayrıntılarını bilmeden de karmaşık uygulamalar geliştirebiliyoruz.
   - art: speech
+    chapter: Doğal dille kod yazmak
     duration: 19
     label: Yeni bir arayüz
     title: Konuşarak|kod yazmak
@@ -63,6 +83,7 @@ scenes:
       e4: Ajan mevcut kodu inceleyip bir değişiklik önerebiliyor.
       e5: Peki bu değişikliğin doğru olduğuna kim karar verecek?
   - art: editor
+    chapter: VS Code’da Agents penceresi
     duration: 30
     label: VS Code
     title: Agents|penceresi
@@ -75,6 +96,7 @@ scenes:
       f6: Ortada seçtiğimiz ajana görev veriyor, ilerlemesini aynı konuşmadan takip ediyoruz.
       f7: Sağdaki değişiklik görünümünde de ajanın hangi dosyada neyi değiştirdiğini satır satır inceleyebiliyoruz.
   - art: parallel
+    chapter: Üç ajanla paralel çalışma
     duration: 30
     label: Paralel çalışma
     title: Bir yazılımcı,|üç ajan
@@ -86,6 +108,7 @@ scenes:
       g5: Ayrı çalışma alanlarında bu üç görev aynı anda ilerleyebiliyor.
       g6: Benim işim her birinin ne yapacağını belirlemek, gerektiğinde müdahale etmek ve sonuçları birlikte değerlendirmek.
   - art: tests
+    chapter: Bir ajan hatayı nasıl bulur?
     duration: 25
     label: Araçlar ve izinler
     title: Bir ajan nasıl|çalışıyor?
@@ -96,6 +119,7 @@ scenes:
       h4: Örneğin test iki biletin de satıldığını gösterirse hata mesajına dönüp çözümünü yeniden düzenleyebiliyor.
       h5: Ajanın neler yapabileceği, erişebildiği araçlara ve verdiğimiz izinlere bağlı.
   - art: seats
+    chapter: İki alıcı, tek koltuk
     duration: 27
     label: Gerçek bir problem
     title: İki alıcı,|tek koltuk
@@ -107,6 +131,7 @@ scenes:
       i5: İkisinden de para çekilirse ne olacak?
       i6: Sistemin bu durumda nasıl davranması gerektiğine kim karar verecek?
   - art: transaction
+    chapter: Çift satışı önlemek
     duration: 23
     label: Sistem mimarisi
     title: Tek koltuk,|tek işlem
@@ -117,6 +142,7 @@ scenes:
       j4: Diğer kişi ise koltuğun artık müsait olmadığını görüyor.
       j5: Peki ilk alıcının ödemesi yarım kalırsa koltuğu ne kadar bekleteceğiz?
   - art: servers
+    chapter: Sunucu durursa ne olur?
     duration: 17
     label: Dayanıklılık
     title: Sunucu|durursa?
@@ -125,6 +151,7 @@ scenes:
       k2: Bir yük dengeleyici arızayı fark edip yeni istekleri sağlıklı sunucuya yönlendirebilir.
       k3: Ama yarım kalan bir ödemeyi tekrar denediğimizde müşteriden iki kez para çekilmemesini de tasarlamamız gerekir.
   - art: need
+    chapter: Kullanıcı neye ihtiyaç duyuyor?
     duration: 17
     label: Ürün düşüncesi
     title: İnsanlar ne|istiyor?
@@ -134,6 +161,7 @@ scenes:
       l3: Belki de alıcının tek istediği, ödeme sırasında koltuğunun kaç dakika daha güvende olduğunu bilmek.
       l4: Bunu öğrenmenin yolu kullanıcıyı dinlemekten geçiyor.
   - art: skills
+    chapter: Yedi temel beceri
     duration: 23
     label: Kariyer
     title: Yedi temel|beceri
@@ -144,6 +172,7 @@ scenes:
       m4: Yapay zekâ araçlarının verdiği sonuçları doğrulamayı da mutlaka öğrenirdim.
       m5: Son olarak geliştirdiğim ürünün kimin hangi sorununu çözdüğünü sorgulardım.
   - art: closing
+    chapter: Beş yıl sonra nasıl kod yazacağız?
     duration: 10
     label: Söz sizde
     title: Beş yıl|sonra?
@@ -154,11 +183,41 @@ scenes:
 shorts:
   - title: Kodlama bitiyor mu?
     cues: [a1, a2, e1, e2, e3, e4, e5, n3]
+    youtube:
+      description: |-
+        Yazılım öğrenmek için hâlâ Python bilmek gerekiyor mu? Bir koltuk rezervasyonunu doğal dille tarif edince geliştiriciye hangi kararlar kalıyor?
+
+        #Shorts #YapayZekâ #Kodlama
+      comment: Bugün ilk olarak hangi programlama dilini öğrenirdin?
   - title: Bir yazılımcı, üç ajan
     cues: [g1, f4, g2, g3, g4, g5, g6, n3]
+    youtube:
+      description: |-
+        VS Code’da bir ajana hatayı araştırma, diğerine test yazma, üçüncüsüne de belgeleri güncelleme görevi verirsek yazılımcı ne yapar?
+
+        #Shorts #VSCode #Yazılım
+      comment: İlk olarak hangi işi bir ajana bırakırdın?
   - title: Bir yapay zekâ ajanı nasıl çalışıyor?
     cues: [h1, h2, h3, h4, h5, e5, n3]
+    youtube:
+      description: |-
+        Bir ajanın proje dosyalarını inceleyip hatalı bir testi düzeltmesine kadar geçen süreci tek bir rezervasyon örneğinde izleyelim.
+
+        #Shorts #YapayZekâ #Yazılım
+      comment: Bir ajanın hangi işlemlerden önce onay istemesini istersin?
   - title: Son koltuğu kim alacak?
     cues: [i2, i3, i4, i5, j1, j2, j3, j4, n3]
+    youtube:
+      description: |-
+        İki kişi son konser biletini aynı anda almak isterse ne olur? Tek bir veritabanı işlemi çift satışı nasıl önleyebilir?
+
+        #Shorts #SistemTasarımı #Veritabanı
+      comment: Ödeme yarım kalırsa koltuğu kaç dakika ayırırdın?
   - title: Geleceğin yazılımcısı için yedi beceri
     cues: [b3, m1, m2, m3, m4, m5, n1, n3]
+    youtube:
+      description: |-
+        Kod okumaktan kullanıcıyı anlamaya kadar yazılım öğrenirken odaklanacağım yedi beceriyi sıraladım.
+
+        #Shorts #Yazılım #Kariyer
+      comment: Bu listeye sekizinci beceri olarak ne eklerdin?
